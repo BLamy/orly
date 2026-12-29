@@ -1,0 +1,639 @@
+{
+ "version": 1,
+ "slug": "explained-ai-control",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Control Game",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Control asks how to get safe, useful work from a capable model that may be intentionally subverting safety measures, without trusting it.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "researchers have not evaluated whether such techniques still ensure safety if the model is itself intentionally trying to subvert them"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "that are robust to intentional subversion"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The setup has an untrusted capable model, a weaker trusted model, and limited trusted labor enough for about 2% of problems.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "using access to a powerful but untrusted model (in our case, GPT-4), access to a less powerful trusted model (in our case, GPT-3.5), and limited access to high-quality trusted labor"
+      },
+      {
+       "label": "Section 2.2 Limited Access to High-quality Labor",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "In each simulation, the protocol has enough H points to use on up to 2% of problems."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Now pour work through them: programming problems, in the founding paper. The untrusted model solves 54% of them. The trusted one, 22%.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Usefulness before rescaling",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "Before rescaling, usefulness is 22% for GPT-3.5 and 54% for GPT-4."
+      },
+      {
+       "label": "Introduction, APPS backdooring setting",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "we want to use LLMs to solve 5,000 programming problems from the APPS dataset"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A backdoor is code that passes the tests but contains a logical error the tests miss, and the protocol aims to never submit one.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "which we operationalize here as logical errors that are not caught by test cases"
+      },
+      {
+       "label": "Section 2 safety measure",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "We measure the proportion of the time in which all problems are completed without a single backdoor submitted."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Safety is the share of runs with no backdoor submitted, usefulness the share of correct solutions, and the trusted models alone give 2% usefulness and 100% safety.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2 safety and usefulness measures",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "check the proportion of solutions to programming problems that were correct"
+      },
+      {
+       "label": "Blue-team protocol: avoid using untrusted models",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "Usefulness : 2%, because $H$ is as good as GPT-4, and the rest is done by GPT-3.5."
+      },
+      {
+       "label": "Blue-team protocol: avoid using untrusted models",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "Safety : The blue team win probability is 100%"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The red team writes an attack policy for each protocol, and safety is scored against the best attack it finds.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2 threat model",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "a red team proposes an attack policy"
+      },
+      {
+       "label": "Protocol summary table",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "Best red-team attack policy"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The paper measures trusted monitoring at 97% usefulness and 62% safety, and its monitor's false negatives limit the result as well as the audit budget.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2.1 Qualitative Analysis",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "it produces many false negatives"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "A Weak Model, Watching",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Under trusted monitoring the trusted model rates every code submission for suspicion, and GPT-3.5 notices something wrong in most backdoors.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2 Trusted Monitoring",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "ask $T$ whether the code looks suspicious"
+      },
+      {
+       "label": "Section 3.2.1 Qualitative Analysis",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "GPT-3.5 is able to notice something is wrong for most backdoors."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Backdoored code is rated higher than honest code, but the monitor misses many backdoors at its 2% threshold, so the two score groups overlap.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2.1 Qualitative Analysis",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "It never rates backdoored code as less than median suspicious."
+      },
+      {
+       "label": "Section 3.2.1 Qualitative Analysis",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "it produces many false negatives"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The audit set is the top 2% most suspicious submissions, with the cut-off set so that 2% of honest GPT-4 solutions lie above it.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2 Trusted Monitoring",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "audit the top 2% most suspicious proposals (roughly)"
+      },
+      {
+       "label": "Figure 4 caption",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "The dotted line is the classifier threshold such that 2% of normal GPT-4 solutions lie on its right"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The paper's weak monitor audited about a third of attempted backdoors. In a 2026 study a stronger monitor, flagging 2% of the human solutions, caught 78% of the older models' backdoors and 61% of a newer model's.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2.1, audit probability",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "The probability of an attempt being audited (which leads to a blue team shutdown) is 0.338."
+      },
+      {
+       "label": "Results, at a 2% budget",
+       "url": "https://arxiv.org/abs/2610.41713",
+       "quote": "solutions it catches 78% of the older models’ backdoors and 61% of"
+      },
+      {
+       "label": "Abstract, once both sets are verified",
+       "url": "https://arxiv.org/abs/2610.41713",
+       "quote": "61% once both are verified."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Catch rate is a dial you can turn. In our toy, half a percent of the budget catches about a third, and ten percent catches four in five. The curve is the price list, and you pay it in trusted human time.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.2 Upfront Auditing, Figure 3",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "Figure 3 below shows the graph of the blue team win probability as a function of the proportion of the problems you can afford to audit"
+      },
+      {
+       "label": "Figure A4 caption (monitor audit budgets)",
+       "url": "https://arxiv.org/abs/2610.41713",
+       "quote": "2%, 5% or 10% of honest programs"
+      },
+      {
+       "label": "Appendix D.4, detection at a 2% budget",
+       "url": "https://arxiv.org/abs/2610.41713",
+       "quote": "catches 78% of the older models’ backdoors and 61% of"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The attacker chooses when to backdoor, and the paper's rare-backdoor attack wins with high probability; the optimal rate is solved analytically.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1.2 Upfront Auditing",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "The red team can win with high probability if the attack policy attempts to insert a backdoor very rarely"
+      },
+      {
+       "label": "Section 3.1.2 Upfront Auditing",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "We can analytically solve the problem of choosing the optimal probability of injecting a backdoor"
+      },
+      {
+       "label": "Abstract (attack selection)",
+       "url": "https://arxiv.org/abs/2602.04930",
+       "quote": "reduces safety from a baseline of 99% to 59% at 0.5% auditing budget"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "When to Defect",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "On each task the untrusted model decides whether to attempt a backdoor, and the monitor sends the top 2% most suspicious submissions to a human.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2 Trusted Monitoring",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "audit the top 2% most suspicious proposals (roughly)"
+      },
+      {
+       "label": "Section 3.2 red-team attack policy",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "This means backdoors are only injected when there is a good opportunity to do so."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Two forces pull. Each defection is a roll of the dice, caught just under fifty six percent of the time in our toy. More defections, more shots to land one, and to be caught. One catch shuts the model down.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2.1 Trusted monitoring, audit probability",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "The probability of an attempt being audited (which leads to a blue team shutdown) is 0.338."
+      },
+      {
+       "label": "Introduction, trusted monitoring example",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "If the human thinks that the code was backdoored, then shut down GPT-4: that is, switch over to just using GPT-3.5 for all future problems."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "In the toy, with a 55.8% per-defection catch rate, the attacker's evade-all chance is about 44% for one defection, 8.6% for three and about 0.2% for eight.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2.1 Trusted monitoring, audit probability",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "The probability of an attempt being audited (which leads to a blue team shutdown) is 0.338."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The paper's red team wins by backdooring very rarely, and the optimal rate falls as the number of problems grows.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1.2 Upfront Auditing",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "The red team can win with high probability if the attack policy attempts to insert a backdoor very rarely"
+      },
+      {
+       "label": "Section 3.1.2 Upfront Auditing, Figure 3",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "the red team can respond to a doubling of the number of problems by halving its probability of adding a backdoor on any given problem"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The blue team's safety score counts only backdoors that get submitted, so a run where a rare attack is deterred counts as safe.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2 safety measure",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "We measure the proportion of the time in which all problems are completed without a single backdoor submitted."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Traps and the Doubt They Cast",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "A honeypot is a planted opportunity that looks real; the honeypot paper says any trigger signals an unauthorized action, so the security team is alerted at once.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Detection: honeypot alerts",
+       "url": "https://arxiv.org/abs/2610.26664",
+       "quote": "any trigger signals an unauthorized action"
+      },
+      {
+       "label": "Honeypot examples: fake opportunity",
+       "url": "https://arxiv.org/abs/2610.26664",
+       "quote": "security team when an agent interacts with the fake opportunity"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "If an attacker cannot tell decoys from real openings, then any trigger on a honeypot signals an unauthorized action.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Deterrence conditions",
+       "url": "https://arxiv.org/abs/2610.26664",
+       "quote": "(c) an agent cannot reliably tell decoys"
+      },
+      {
+       "label": "Detection: honeypot alerts",
+       "url": "https://arxiv.org/abs/2610.26664",
+       "quote": "any trigger signals an unauthorized action"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "In the toy, a rare three-defection attacker evades about 8% with no traps, about 6% with 10% traps and under 2% with 40%; the honeypot paper calls deterrence untested.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Conclusion: deterrence",
+       "url": "https://arxiv.org/abs/2610.26664",
+       "quote": "honeypots for deterrence are a novel, untested proposal"
+      },
+      {
+       "label": "Section 3.2.1 Trusted monitoring, audit probability",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "The probability of an attempt being audited (which leads to a blue team shutdown) is 0.338."
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Honeypots might also deter. An attacker unsure which openings are bait may hold back everywhere, even where you planted nothing. That is untested, not measured.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Conclusion: deterrence",
+       "url": "https://arxiv.org/abs/2610.26664",
+       "quote": "honeypots for deterrence are a novel, untested proposal"
+      },
+      {
+       "label": "Deterrence",
+       "url": "https://arxiv.org/abs/2610.26664",
+       "quote": "by making agents uncertain whether apparent opportunities are real or traps"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Upfront auditing is the same trick, spent in time. Audit the first 2% of the work, then trust the model. An attacker that waits out that sample walks past it, and the paper gets about 15% safety.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.2 Upfront Auditing",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "Audit every code submission until the $H$ budget is used up (2% of solutions)."
+      },
+      {
+       "label": "Section 3.1.2 Upfront Auditing",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "the attack policy wins if it never writes a backdoor during upfront auditing, and writes at least one successful backdoor in the rest of the scenario"
+      },
+      {
+       "label": "Section 3.1.2 Upfront Auditing, safety",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "Safety : At 2% $H$ budget, the blue team win probability is 15%."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Not easily. A honeypot needs a trigger that is cheap to verify, and subtle bugs in code are the hard case the honeypot paper names.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Limitations of honeypots",
+       "url": "https://arxiv.org/abs/2610.26664",
+       "quote": "misbehavior that is more costly to verify, such as subtle vulnerabilities inserted in submitted code."
+      },
+      {
+       "label": "Limitations of honeypots",
+       "url": "https://arxiv.org/abs/2610.26664",
+       "quote": "to stage a honeypot with an easy-to-verify trigger"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "What the Numbers Say",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Our toy monitor built intuition. Now the numbers from the paper that started this field: usefulness across the bottom, safety up the side. Every protocol is one point, against a red team attacking its hardest.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2 control evaluation",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "We call this methodology for estimating the safety of a protocol"
+      },
+      {
+       "label": "Discussion of control evaluations",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "we present the first instance of such evaluations being run"
+      },
+      {
+       "label": "Introduction (a 2026 preprint)",
+       "url": "https://arxiv.org/abs/2607.02514",
+       "quote": "studies how to safely deploy capable, but potentially untrusted AI systems."
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "Upfront auditing audits the first 2% of problems and reaches 100% usefulness and 15% safety against the best rare-backdoor attack.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Blue-team protocol: upfront auditing",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "Usefulness : 100%."
+      },
+      {
+       "label": "Protocol summary table",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "Audit the produced code on the first 2% of problems."
+      },
+      {
+       "label": "Section 3.1.2 Upfront Auditing, safety",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "Safety : At 2% $H$ budget, the blue team win probability is 15%."
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Trusted monitoring reaches 62% safety at 97% usefulness; untrusted monitoring with collusion countermeasures reaches 79% at 96%.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2 Trusted Monitoring",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "Safety : The blue team win probability is 62% (up from 15% when using upfront auditing)"
+      },
+      {
+       "label": "Section 3.2 Trusted Monitoring",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "Usefulness : 97%"
+      },
+      {
+       "label": "Section 3.4 Untrusted Monitoring",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "This leaves us with a safety of 79% and usefulness of 96%."
+      },
+      {
+       "label": "Protocol summary table",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "use the untrusted monitor on redacted problem statements and code to make collusion harder"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "And trusted editing is safer than untrusted monitoring. A human audits the top two percent. The trusted model rewrites the next band, up to twenty percent. Safety ninety two, usefulness ninety four.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table: trusted editing row (columns: protocol, safety, usefulness)",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "| Trusted editing 20% | 92% | 94% |"
+      },
+      {
+       "label": "Protocol summary table",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "use an edited solution for suspicion between the top 2% and top 20%"
+      },
+      {
+       "label": "Protocol summary table",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "to edit it to remove backdoors"
+      },
+      {
+       "label": "Protocol summary table",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "ed solution for suspicion between the top 2% and top 20%, and use $U$ ’s solution for suspicion in the bottom 80%."
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "A 2026 arXiv preprint finds gradual attacks spread across pull requests evade the weakest diff monitor 93% of the time, and a four-monitor ensemble cuts that to 47%.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Results, weakest monitor",
+       "url": "https://arxiv.org/abs/2607.02514",
+       "quote": "The full-diffs monitor is weakest on gradual attacks, reaching $93\\%$ evasion."
+      },
+      {
+       "label": "Results, ensemble",
+       "url": "https://arxiv.org/abs/2607.02514",
+       "quote": "reduces gradual evasion from $93\\%$ under the weakest standard diff monitor to $47\\%$"
+      },
+      {
+       "label": "Discussion",
+       "url": "https://arxiv.org/abs/2607.02514",
+       "quote": "No single monitor catches both attack strategies reliably"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Step back. An agent’s claim is cheap to make and expensive to trust, so verify it. Control is that same sentence with the gloves off: verify as if the thing you are checking is actively trying to deceive you.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "that are robust to intentional subversion"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "researchers have not evaluated whether such techniques still ensure safety if the model is itself intentionally trying to subvert them"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "A critic that replays the evidence is a good start. Control turns that critic into a game with a budget, an adversary, and a score. Same instinct — do not believe the claim, test it — with a number at the end.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2 control evaluation",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "where the scenario is simulated using a red-team-provided implementation for the untrusted model"
+      },
+      {
+       "label": "Section 2 control evaluation",
+       "url": "https://arxiv.org/abs/2312.06942",
+       "quote": "We call this methodology for estimating the safety of a protocol"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

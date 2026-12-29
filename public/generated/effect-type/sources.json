@@ -1,0 +1,924 @@
+{
+ "version": 1,
+ "slug": "effect-type",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A Recipe, Not a Meal",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "Calling a function runs its body at once. MDN defines a function as a subprogram that can be called, and its body as a sequence of statements.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "MDN: Functions, Description",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions",
+       "quote": "composed of a sequence of statements called the function body"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Now wrap that same code in the sync constructor. Out comes an immutable value: a little object holding your function. And look at the console. Nothing happened.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Effect.ts: sync",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "export const sync: <A>(thunk: LazyArg<A>) => Effect<A> = core.sync"
+      },
+      {
+       "label": "internal/core.ts: sync",
+       "url": "https://unpkg.com/effect@3/src/internal/core.ts",
+       "quote": "effect.effect_instruction_i0 = thunk"
+      },
+      {
+       "label": "The Effect Type: Immutability",
+       "url": "https://effect.website/docs/getting-started/the-effect-type/",
+       "quote": "Effect values are immutable, and every function in the Effect library produces a new Effect value."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Copying an Effect, listing it or passing it to a function runs nothing, because the guide says Effect values do not act themselves.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "The Effect Type: Modeling Interactions",
+       "url": "https://effect.website/docs/getting-started/the-effect-type/",
+       "quote": "These values do not perform any actions themselves, they simply model or describe effectful interactions."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "An Effect describes a workflow or job, and the guide says it is lazily executed. The interface doc says 'describes a workflow or job' without the word 'lazily', so the caption's quotation is not the source's exact words.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Effect.ts: Effect interface doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "defines a value that describes a workflow or job,"
+      },
+      {
+       "label": "The Effect Type: opening",
+       "url": "https://effect.website/docs/getting-started/the-effect-type/",
+       "quote": "The Effect type is a description of a workflow or operation that is lazily executed."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "runSync runs the effect at once on this thread. The message 'Fiber #0' shows that the synchronous run is a fiber, and the fiber calls the sync thunk.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Effect.ts: runSync doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Executes an effect synchronously, running it immediately and returning the"
+      },
+      {
+       "label": "Effect.ts: runSync doc, error example",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "AsyncFiberException: Fiber #0 cannot be resolved synchronously. This is caused by using runSync on an effect that performs async work"
+      },
+      {
+       "label": "internal/fiberRuntime.ts: OP_SYNC",
+       "url": "https://unpkg.com/effect@3/src/internal/fiberRuntime.ts",
+       "quote": "const value = internalCall(() => op.effect_instruction_i0())"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "A run reads the description without changing it, so the same value can be run again. The repeat and retry docs run one effect many times.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "The Effect Type: Immutability",
+       "url": "https://effect.website/docs/getting-started/the-effect-type/",
+       "quote": "Effect values are immutable, and every function in the Effect library produces a new Effect value."
+      },
+      {
+       "label": "Effect.ts: repeat doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "This function executes an effect repeatedly in an infinite loop."
+      },
+      {
+       "label": "Effect.ts: retry doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Effect.runPromise(Effect.retry(task, { times: 5 }))"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Creating an Effect does not run it; running it is a separate step, done by a runtime function. The guide says creation does not run it immediately.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "The Effect Type: opening",
+       "url": "https://effect.website/docs/getting-started/the-effect-type/",
+       "quote": "run immediately, but instead defines a program that can succeed"
+      },
+      {
+       "label": "The Effect Type: Execution",
+       "url": "https://effect.website/docs/getting-started/the-effect-type/",
+       "quote": "which interprets it into actual interactions with the external world."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Three Slots in the Type",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The signature shows what a program yields (A), which expected errors it can fail with (E), and what it needs (R). A defect made with Effect.die is typed Effect<never>, so it is not in E.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Effect.ts: Effect interface",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "export interface Effect<out A, out E = never, out R = never>"
+      },
+      {
+       "label": "Effect.ts: die",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "export const die: (defect: unknown) => Effect<never> = core.die"
+      },
+      {
+       "label": "The Effect Type: Error parameter",
+       "url": "https://effect.website/docs/getting-started/the-effect-type/",
+       "quote": "Represents the expected errors that can occur when executing an effect."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A is the success value. The guide defines the Success parameter as the value an effect succeeds with when executed.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "The Effect Type: Success parameter",
+       "url": "https://effect.website/docs/getting-started/the-effect-type/",
+       "quote": "Represents the type of value that an effect can succeed with when executed."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "E holds the errors the program admits it can produce, typed. The guide defines the Error parameter as the expected errors.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "The Effect Type: Error parameter",
+       "url": "https://effect.website/docs/getting-started/the-effect-type/",
+       "quote": "Represents the expected errors that can occur when executing an effect."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "R is the context a program needs. runSync accepts only Effect<A, E>, with R fixed to never, so a program that still needs a service cannot be run until the service is provided.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "The Effect Type: Requirements parameter",
+       "url": "https://effect.website/docs/getting-started/the-effect-type/",
+       "quote": "Represents the contextual data required by the effect to be executed."
+      },
+      {
+       "label": "Effect.ts: runSync signature",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "export const runSync: <A, E>(effect: Effect<A, E>) => A"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Effect.succeed(42) has type Effect<number, never, never>. Its error parameter is never, so the type says it cannot fail. 'Forty two' is the doc's own 42.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Effect.ts: succeed doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "const success = Effect.succeed(42)"
+      },
+      {
+       "label": "Effect.ts: succeed doc, type comment",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Effect<number, never, never>"
+      },
+      {
+       "label": "Effect.ts: succeed",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "export const succeed: <A>(value: A) => Effect<A> = core.succeed"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Fail with an error and the slots flip: now the success chute seals, and the error channel carries the type of the failure. Not some vague exception. A type.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Effect.ts: fail",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "export const fail: <E>(error: E) => Effect<never, E> = core.fail"
+      },
+      {
+       "label": "Effect.ts: fail doc, type comment",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Effect<never, Error, never>"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "tryPromise's catch function maps the rejection to an error of type E, and the result is Effect<Response, Error, never> in the doc's example.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Effect.ts: tryPromise doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "function maps it to an error of type `E`."
+      },
+      {
+       "label": "Effect.ts: tryPromise doc, custom error example",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Effect<Response, Error, never>"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "A service a program uses goes into R. Effect.service(Database) has type Effect<S, never, I> in the v4 source. v3.22.6 has no Effect.service, but a service yielded in a generator also goes into R, as the provideService doc shows.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "internal/effect.ts (v4): service",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "2390",
+       "quote": "export const service = <I, S>(service: Context.Key<I, S>): Effect.Effect<S, never, I> => service"
+      },
+      {
+       "label": "Effect.ts: provideService doc, program",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "const random = yield* Random"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "After Effect.provideService, the doc's program has type Effect<void, never, never> and can be run.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Effect.ts: provideService doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "const runnable = Effect.provideService(program, Random, {"
+      },
+      {
+       "label": "Effect.ts: provideService doc, type comment",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Effect<void, never, never>"
+      },
+      {
+       "label": "Effect.ts: provideService doc, run",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Effect.runPromise(runnable)"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "A throw inside Effect.sync becomes a defect. The type does not show it, and nothing in E catches it. You can handle it with catchAllDefect; if you don't, the run fails with it.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Effect.ts: sync doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "will be treated as a \"defect\"."
+      },
+      {
+       "label": "Effect.ts: sync doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "which can be further managed or logged using tools like"
+      },
+      {
+       "label": "Effect.ts: die doc, output",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "(FiberFailure) Error: Cannot divide by zero"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Pipes and Plumbing",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "pipe reads the steps left to right, where nested calls read from the inside out.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Building Pipelines: pipe",
+       "url": "https://effect.website/docs/getting-started/building-pipelines/",
+       "quote": "the operations are sequenced from left to right, rather than nesting them inside out."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "map applies a function to the value inside an effect, and the result is a new effect. The docs do not say the function must be pure; 'pure' is the book's gloss.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Effect.ts: map doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "applies it to the value contained within an"
+      },
+      {
+       "label": "Effect.ts: map doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "creating a new effect with the transformed value."
+      },
+      {
+       "label": "Effect.ts: andThen doc, example",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Effect.map((amount) => amount * 2)"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "map returns another Effect and runs nothing. In v3 it is built as flatMap with a sync step inside (core.ts:1048).",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "internal/core.ts: map",
+       "url": "https://unpkg.com/effect@3/src/internal/core.ts",
+       "quote": "flatMap(self, (a) => sync(() => f(a)))"
+      },
+      {
+       "label": "Effect.ts: map doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "creating a new effect with the transformed value."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "flatMap sequences effects, so the result of one can be used in the next step, and the next step can be an effect that depends on the value.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Effect.ts: flatMap doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "used in the next step."
+      },
+      {
+       "label": "Effect.ts: andThen doc, example",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Effect.succeed(total - (total * discountRate) / 100)"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "flatMap creates an EffectPrimitive tagged OP_ON_SUCCESS, which is the OnSuccess tag, holding the previous effect as i0 and the function as i1. It runs nothing.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "internal/core.ts: flatMap",
+       "url": "https://unpkg.com/effect@3/src/internal/core.ts",
+       "quote": "const effect = new EffectPrimitive(OpCodes.OP_ON_SUCCESS) as any"
+      },
+      {
+       "label": "internal/core.ts: flatMap",
+       "url": "https://unpkg.com/effect@3/src/internal/core.ts",
+       "quote": "effect.effect_instruction_i0 = self"
+      },
+      {
+       "label": "internal/core.ts: flatMap",
+       "url": "https://unpkg.com/effect@3/src/internal/core.ts",
+       "quote": "effect.effect_instruction_i1 = f"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The doc's own example runs map(amount * 2) and then flatMap(applyDiscount(amount, 5)) on 100 and prints 190. The discount is total minus total times 5 over 100: 200 less 10 is 190.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Effect.ts: andThen doc, example",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Effect.promise(() => Promise.resolve(100))"
+      },
+      {
+       "label": "Effect.ts: andThen doc, example",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Effect.map((amount) => amount * 2)"
+      },
+      {
+       "label": "Effect.ts: andThen doc, example",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Effect.succeed(total - (total * discountRate) / 100)"
+      },
+      {
+       "label": "Effect.ts: andThen doc, output",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "// Output: 190"
+      },
+      {
+       "label": "Effect.ts: andThen doc, example",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "const fetchDiscountRate = Effect.promise(() => Promise.resolve(5))"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "With a discount rate of zero, applyDiscount fails into the error channel. The doc fails with a plain Error, not a DiscountRateError; that name is the book's own.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Effect.ts: andThen doc, example",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "discountRate === 0"
+      },
+      {
+       "label": "Effect.ts: andThen doc, example",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Effect.fail(new Error(\"Discount rate cannot be zero\"))"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "map transforms the value and flatMap chains another effect, and everything stays a description until it is run. 'Most of the plumbing' is the book's judgment, not something the docs count.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "The Effect Type: Modeling Interactions",
+       "url": "https://effect.website/docs/getting-started/the-effect-type/",
+       "quote": "These values do not perform any actions themselves, they simply model or describe effectful interactions."
+      },
+      {
+       "label": "Effect.ts: flatMap doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "used in the next step."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Run Loop",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "A description runs only when a fiber runs it. The runFork doc calls the fiber a lightweight, cooperative thread of execution.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Effect.ts: runFork doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "a lightweight, cooperative thread of execution that can"
+      },
+      {
+       "label": "The Effect Type: Modeling Interactions",
+       "url": "https://effect.website/docs/getting-started/the-effect-type/",
+       "quote": "These values do not perform any actions themselves, they simply model or describe effectful interactions."
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Every node is an EffectPrimitive carrying an _op tag. flatMap makes OnSuccess nodes and succeed makes the Success leaf. map is itself a flatMap with a sync step, so the middle node's continuation returns a Sync node, not the bare doubling.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "internal/core.ts: EffectPrimitive",
+       "url": "https://unpkg.com/effect@3/src/internal/core.ts",
+       "quote": "constructor(readonly _op: Primitive[\"_op\"]) {}"
+      },
+      {
+       "label": "internal/core.ts: succeed",
+       "url": "https://unpkg.com/effect@3/src/internal/core.ts",
+       "quote": "const effect = new EffectPrimitiveSuccess(OpCodes.OP_SUCCESS) as any"
+      },
+      {
+       "label": "internal/core.ts: flatMap",
+       "url": "https://unpkg.com/effect@3/src/internal/core.ts",
+       "quote": "const effect = new EffectPrimitive(OpCodes.OP_ON_SUCCESS) as any"
+      },
+      {
+       "label": "internal/effect.ts (v4): OnSuccess tag",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1671",
+       "quote": "op: \"OnSuccess\","
+      },
+      {
+       "label": "internal/fiberRuntime.ts: OP_ON_SUCCESS",
+       "url": "https://unpkg.com/effect@3/src/internal/fiberRuntime.ts",
+       "quote": "[OpCodes.OP_ON_SUCCESS](op: core.Primitive & { _op: OpCodes.OP_ON_SUCCESS }) {"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The fiber keeps a _stack of continuations and runs a while (true) loop that evaluates the current node until it gets an exit.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "internal/fiberRuntime.ts: stack",
+       "url": "https://unpkg.com/effect@3/src/internal/fiberRuntime.ts",
+       "quote": "private _stack: Array<core.Continuation> = []"
+      },
+      {
+       "label": "internal/fiberRuntime.ts: runLoop",
+       "url": "https://unpkg.com/effect@3/src/internal/fiberRuntime.ts",
+       "quote": "runLoop(effect0: Effect.Effect<any, any, any>): Exit.Exit<any, any> | YieldedOp {"
+      },
+      {
+       "label": "internal/fiberRuntime.ts: runLoop",
+       "url": "https://unpkg.com/effect@3/src/internal/fiberRuntime.ts",
+       "quote": "while (true) {"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "When it evaluates an OnSuccess node, the fiber pushes that node onto the stack and returns its inner effect, so the machine goes down the tree.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "internal/fiberRuntime.ts: OP_ON_SUCCESS",
+       "url": "https://unpkg.com/effect@3/src/internal/fiberRuntime.ts",
+       "quote": "[OpCodes.OP_ON_SUCCESS](op: core.Primitive & { _op: OpCodes.OP_ON_SUCCESS }) {"
+      },
+      {
+       "label": "internal/fiberRuntime.ts: OP_ON_SUCCESS",
+       "url": "https://unpkg.com/effect@3/src/internal/fiberRuntime.ts",
+       "quote": "return op.effect_instruction_i0"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "On reaching a success value, the fiber pops the next continuation and calls it with the value, so the answer climbs back up, changed at each step.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "internal/fiberRuntime.ts: getNextSuccessCont",
+       "url": "https://unpkg.com/effect@3/src/internal/fiberRuntime.ts",
+       "quote": "getNextSuccessCont() {"
+      },
+      {
+       "label": "internal/fiberRuntime.ts: OnSuccess continuation",
+       "url": "https://unpkg.com/effect@3/src/internal/fiberRuntime.ts",
+       "quote": "return internalCall(() => cont.effect_instruction_i1(value))"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "A finished effect ends in an exit: Success with the value, or Failure with the cause. Effect.never runs indefinitely and never produces any result, so it has no exit.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Effect.ts: never doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "runs indefinitely and never produces any result"
+      },
+      {
+       "label": "Effect.ts: runSyncExit doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "it returns a `Failure` containing a `Cause` that explains"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "runSync runs the effect right away on the current thread and returns the answer.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Effect.ts: runSync doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Executes an effect synchronously, running it immediately and returning the"
+      },
+      {
+       "label": "Effect.ts: runSync signature",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "export const runSync: <A, E>(effect: Effect<A, E>) => A"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "runSync throws when the effect does async work, and the message names Fiber #0 as the fiber that could not be resolved synchronously.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Effect.ts: runSync doc, important note",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "will result in exceptions being thrown"
+      },
+      {
+       "label": "Effect.ts: runSync doc, error example",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "AsyncFiberException: Fiber #0 cannot be resolved synchronously. This is caused by using runSync on an effect that performs async work"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "runPromise returns the result as a Promise. The running-effects guide says runFork is the base function for all the other run functions, so runPromise starts a fiber.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Effect.ts: runPromise doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Executes an effect and returns the result as a `Promise`."
+      },
+      {
+       "label": "Running Effects",
+       "url": "https://effect.website/docs/getting-started/running-effects/",
+       "quote": "It is the base function"
+      },
+      {
+       "label": "Running Effects",
+       "url": "https://effect.website/docs/getting-started/running-effects/",
+       "quote": "for all other run functions."
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "The runFork doc repeats Console.log every 200 milliseconds, using Schedule.spaced, and interrupts the fiber after 500 ms.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Effect.ts: runFork doc, example",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Schedule.spaced(\"200 millis\")"
+      },
+      {
+       "label": "Effect.ts: runFork doc, example",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "setTimeout(() => {"
+      },
+      {
+       "label": "Effect.ts: runFork doc, example",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Effect.runFork(Fiber.interrupt(fiber))\n * }, 500)"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "A walk that never finishes, like Effect.never, has no exit.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Effect.ts: never doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "runs indefinitely and never produces any result"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Why Lazy Wins",
+   "claims": [
+    {
+     "id": "c5-1",
+     "claim": "A promise's process is already happening when the promise exists; MDN says promises represent processes that are already happening. 'Same event' is the book's gloss.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "MDN: Promise, Note",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise",
+       "quote": "Promises in JavaScript represent processes that are already happening, which can be chained with callback functions."
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "A promise settles once and keeps that state; a rejected promise is spent. MDN says a settled promise is no longer pending, and does not say 'forever'.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "MDN: Promise, Description",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise",
+       "quote": "A promise is said to be settled if it is either fulfilled or rejected, but not pending."
+      },
+      {
+       "label": "MDN: Promise, Description",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise",
+       "quote": "The eventual state of a pending promise can either be fulfilled with a value or rejected with a reason (error)."
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Promise<T> has one type parameter, and its rejection handler receives reason as any. The type says nothing about what can go wrong.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "TypeScript lib.es5.d.ts: then",
+       "url": "https://unpkg.com/typescript@5/lib/lib.es5.d.ts",
+       "quote": "onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): Promise<TResult1 | TResult2>;"
+      },
+      {
+       "label": "MDN: Promise.prototype.catch, reason",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/catch",
+       "quote": "The value that the promise was rejected with."
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "An Effect is inert until a runtime runs it, so creating it and executing it are separate moments. 'Where the power lives' is the book's view.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "The Effect Type: opening",
+       "url": "https://effect.website/docs/getting-started/the-effect-type/",
+       "quote": "run immediately, but instead defines a program that can succeed"
+      },
+      {
+       "label": "The Effect Type: Execution",
+       "url": "https://effect.website/docs/getting-started/the-effect-type/",
+       "quote": "which interprets it into actual interactions with the external world."
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "retry runs the same effect again after a failure, so the same description is attempted more than once. The attempt counts are the book's example.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Effect.ts: retry doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Effect.runPromise(Effect.retry(task, { times: 5 }))"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "On timeout the fiber is interrupted and its abort signal fires. A promise can't cancel itself, so the request stops only if the signal is passed to fetch.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "MDN: Promise, Description",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise",
+       "quote": "Promise itself has no first-class protocol for cancellation"
+      },
+      {
+       "label": "Effect.ts: tryPromise doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "An optional `AbortSignal` can be provided to allow for interruption of the"
+      },
+      {
+       "label": "internal/core.ts: async, on interrupt",
+       "url": "https://unpkg.com/effect@3/src/internal/core.ts",
+       "quote": "controllerRef.abort()"
+      },
+      {
+       "label": "Effect.ts: timeout doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "with a `TimeoutException`. This is useful for preventing tasks from hanging"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "catchTag recovers from one named error, and the type keeps the rest. 'A checked branch, not a guess in a catch block' is the book's wording.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Effect.ts: catchTag doc, example",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Effect.catchTag(\"HttpError\", (_HttpError) =>"
+      },
+      {
+       "label": "Effect.ts: catchTag doc, type comment",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Effect<string, ValidationError, never>"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "So retrace the journey. An Effect is an immutable description. Its type carries success, failure, and requirements. Pipes compose bigger descriptions. Fibers walk them to an exit.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "The Effect Type: opening",
+       "url": "https://effect.website/docs/getting-started/the-effect-type/",
+       "quote": "The Effect type is a description of a workflow or operation that is lazily executed."
+      },
+      {
+       "label": "Building Pipelines: pipe",
+       "url": "https://effect.website/docs/getting-started/building-pipelines/",
+       "quote": "the operations are sequenced from left to right, rather than nesting them inside out."
+      },
+      {
+       "label": "internal/fiberRuntime.ts: runLoop",
+       "url": "https://unpkg.com/effect@3/src/internal/fiberRuntime.ts",
+       "quote": "while (true) {"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "A retry runs the whole description again, so a side effect such as a payment has to be safe to repeat, for example with an idempotency key.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "MCP.md: retry",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/MCP.md",
+       "lines": "627",
+       "quote": "retry, so make the side effect idempotent."
+      },
+      {
+       "label": "Telegram README: side effects",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/chat/telegram/README.md",
+       "lines": "94",
+       "quote": "External side effects, such as a payment, still need their own idempotency key"
+      },
+      {
+       "label": "Effect.ts: retry doc",
+       "url": "https://unpkg.com/effect@3/src/Effect.ts",
+       "quote": "Effect.runPromise(Effect.retry(task, { times: 5 }))"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

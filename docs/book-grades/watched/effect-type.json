@@ -1,0 +1,358 @@
+{
+ "slug": "effect-type",
+ "title": "Effect",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "948002ef2da9c39d",
+ "watchedAt": "2026-12-29T11:22:41.439Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7.5,
+  "clarity": 8.5,
+  "story": 8,
+  "visual": 8,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.94,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims trace to their quoted source, and the arithmetic checks out (ch3 at 1:21–1:25: 200 − 10 = 190). Two lines attribute words the source does not say: 'The source says it plainly: … lazily describes a workflow or job' (ch1 at 0:49–0:52) is stitched from two docs, and 'a typed discount rate error' (ch3 at 1:31) rests on a doc that fails with a plain Error. Ch5 'Why Lazy Wins' presents a contested comparison as settled and never names a cost of laziness.",
+  "depth": "The real mechanisms are shown: the stack machine with OnSuccess nodes and the exit (ch4 at 0:22–1:11), the flatMap node (ch3 at 1:03–1:14), a defect sitting outside E (ch2 at 1:39–1:46), and the abort signal (ch5 at 1:17–1:23). Several chapters stop at diagrams: ch3 never shows real Effect code for pipe or flatMap, and no trade-off of laziness is weighed, apart from the idempotency key at 1:55.",
+  "clarity": "Terms are shown on screen before the narration relies on them, the lines are speakable, and each beat carries one idea; the chute metaphor holds from ch2 into ch3. It slips in two places: 'fiber' is spoken in ch1 at 0:58, well before ch4 explains it, with only an on-screen gloss, and 'yield* Database' in ch2 at 1:15 is shown but never explained.",
+  "story": "The arc is clear: a value you can hold (ch1), a typed contract (ch2), composition (ch3), the machine that runs it (ch4), and why laziness pays (ch5). The chapter 1 question 'what if a program were just a value?' is answered in the chapter 5 retrace, and the chapter 5 close ('a payment needs an idempotency key', 1:55) is memorable. The chapter 1 'hold onto this picture' is not revisited until the chapter 5 retrace, and ch5 ends on a warning rather than a summary.",
+  "visual": "The frames carry the ideas: the A/E/R chutes, the socket that appears and disappears, the fiber on its rail, the stack panel, the three run doors, and the red and green exits. Captions are legible at stage size. Two small faults: at ch3 0:39 the 'map gives back an Effect' label sits partly under the console panel, and at ch4 0:18 the leaf reads 'Success / fetch amount' until it changes to 100 at 0:21, so the node's meaning shifts.",
+  "sync": "Labels land 0.1 to 0.5 s after the word, and no number comes early. The fiber appears as its name is spoken (ch2 0:36, ch4 1:25), and the AsyncFiberException banner lands with its line (ch4 1:28). The measured picture-to-sound gap is 27 to 38 ms. Nothing sits still for long.",
+  "sound": "Every chapter is inside the band: 140–149 wpm across the whole chapter, about −17.4 LUFS in all five, no slips, and pauses under 1.6 s. Held back by uneven pace. Seven lines in ch4 and three lines in each of ch1, ch2, ch3 and ch5 were hurried (up to 179 wpm) and had to be slowed to 168 before timing, so the script is too dense for the voice in places. Identifiers are spoken for the ear ('run sync', 'flat map', 'on success').",
+  "curiosity": "Each chapter closes on something the next one answers, and the sources link to the real code, such as runLoop in fiberRuntime, which the ch4 walkthrough maps onto the stack. The idempotency question and the stack-machine model give a viewer something specific to go and check in the code."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:49",
+   "severity": "major",
+   "problem": "The caption 'The source says it plainly: an Effect is a value that lazily describes a workflow or job' is presented as one quotation, but the words are stitched from two docs. The interface doc says 'describes a workflow or job' without 'lazily', and the guide says 'a description of a workflow or operation that is lazily executed'.",
+   "fix": "Quote the guide verbatim, for example 'a description of a workflow or operation that is lazily executed', or drop 'says it plainly' and mark the sentence as a paraphrase.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:31",
+   "severity": "major",
+   "problem": "The narration says 'a typed discount rate error slides out the red chute', but the source's fail call is new Error('Discount rate cannot be zero'), so the error type is plain Error. No DiscountRateError exists, and the stage shows only 'Error: Discount rate cannot be zero'.",
+   "fix": "Say that the failure is typed as Error, or show 'E = Error' on the stage. Keep 'discount rate error' only as a label for the message, not as a type.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:08",
+   "severity": "major",
+   "problem": "Last chapter's pipeline is drawn with 'fetch amount' as a synchronous Success(100) leaf, and at 1:15 to 1:21 runSync returns 190 for that same tree. The chapter 3 source's fetch is Effect.promise(() => Promise.resolve(100)), which is async. Chapter 4 line 7 then says runSync throws on async work, so a viewer learns something false and then sees it contradicted.",
+   "fix": "Show the fetch as an async node (Effect.promise) and run that pipeline with runPromise, or keep runSync and use a genuinely synchronous source such as Effect.succeed(100). Change the leaf label so it doesn't read as 'fetch amount'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:01",
+   "severity": "major",
+   "problem": "The run loop shows only the success path. The narration says a run ends in 'Failure with the full cause', but no frame shows how a failure skips the OnSuccess nodes to a handler, so the error channel is never explained at runtime.",
+   "fix": "Add a beat after 1:01 where a failing leaf pops the stack past the OnSuccess continuations to the nearest failure handler. Check that beat against the failure path in fiberRuntime.ts before recording.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:10",
+   "severity": "major",
+   "problem": "The chapter is titled 'Why Lazy Wins' and makes promises look weak (they 'shrug', 'can't cancel', 'must be rebuilt'). It names no cost of laziness, such as an Effect that is never run silently doing nothing, or the extra ceremony of typed channels, so a contested design choice is shown as settled.",
+   "fix": "Add one beat that states the price of laziness and when a plain promise is enough, or retitle the chapter to match a one-sided argument.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "'Fiber' is spoken in ch1 before ch4 explains it. The only gloss is the on-screen label 'fiber = one running program', so a newcomer may not know what the word means when it is first spoken.",
+   "fix": "Gloss it in the narration at first use, for example 'a fiber, one running program', and keep the label.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "'The source says it plainly: an Effect is a value that lazily describes a workflow or job' stitches two documents into one quotation. 'describes a workflow or job' comes from the Effect.ts interface doc and 'lazily' from the guide.",
+   "fix": "Attribute the two phrases separately, or drop 'the source says it plainly' and paraphrase.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "'The source says it plainly' is followed by a paraphrase that adds 'lazily', a word from a different guide page. A viewer hears a verbatim quote that is not verbatim.",
+   "fix": "Quote the guide sentence exactly ('The Effect type is a description of a workflow or operation that is lazily executed') and label 'a recipe, not a meal' as the book's own gloss.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The code 'yield* Database' appears on the card and is never explained. A newcomer has no way to know what the star means or why a service is 'yielded'.",
+   "fix": "Add one spoken or on-screen note, such as 'yield* asks for the service', or show the same idea without generator syntax.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The label 'map gives back an Effect' runs under the top edge of the console box, so the end of the text is hidden for about a second.",
+   "fix": "Move the label above the console or move the console down.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "Map is described as bolting on 'a pure transformation'. The docs do not require purity; the source note calls 'pure' the book's own gloss, and the stage repeats it as 'pure: value in, value out'.",
+   "fix": "Say 'a transformation' and, if purity matters, present it as advice rather than a rule of map.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The 'pure: value in, value out' label presents purity as a requirement of map. The doc never says the function must be pure; purity is the book's own gloss.",
+   "fix": "Relabel it as advice, for example 'keep it simple: value in, value out', or say 'Effect does not enforce purity'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The narration calls the zero-rate failure 'a typed discount rate error', but the doc fails with a plain Error, and the on-screen text 'Error: Discount rate cannot be zero' matches that. A viewer could look for a DiscountRateError class that does not exist.",
+   "fix": "Say 'an Error in the red channel' or 'a typed error (here a plain Error)'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The 'map gives back an Effect' label is partly hidden under the console panel for its short on-screen time (0:38 to 0:39).",
+   "fix": "Move the label above the console panel or move the panel down, so the text is fully visible.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'A pure transformation' presents purity as a rule for map. The docs do not require map's function to be pure, so a viewer may believe map rejects impure functions.",
+   "fix": "Say 'map applies a plain function to the value' and move purity to a tip, labelled as advice.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "'A typed discount rate error' suggests a named error type. The cited doc fails with a plain Error, and the stage shows only 'Error: Discount rate cannot be zero'.",
+   "fix": "Say 'a typed error slides out the red chute', or show a named error class in the example with its source.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The caption 'map gives back an Effect' runs under the console panel, so part of the words is hidden.",
+   "fix": "Move the console down, or move the caption above the pipeline.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "2:00",
+   "severity": "minor",
+   "problem": "The label 'Effect.never: no exit' stays on screen for about six seconds and no narration mentions Effect.never. The sources line for line 10 cites it, but the spoken line says only that a walk that finishes ends in an exit.",
+   "fix": "Speak it in line 10 ('a walk that never finishes, like Effect.never, has no exit') or remove the label.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The tree draws '× 2' as a single OnSuccess node. The source says map is flatMap with a sync step inside, so the middle node's continuation returns a Sync node and the doubling is not the node itself.",
+   "fix": "Label the node 'map (flatMap + sync)' or add a note that the picture simplifies map's internals.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Seven lines in ch4 (and three each in ch1, ch2, ch3 and ch5) were hurried by the voice and then time-stretched to 168 wpm before they were measured. Stretching can make speech sound processed, and the measurements do not show whether it does.",
+   "fix": "Regenerate the hurried lines at a natural pace, or listen to the stretched lines and check them before shipping.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The bottom node is labelled 'Success' with 'fetch amount' inside, and only changes to 100 at about 0:21. The node seems to change meaning while the narration is already saying 'a leaf holding the value one hundred'.",
+   "fix": "Label the leaf with its value from the start, or introduce the fetch node as a separate step before the tree is built.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The voice runs at the top of the pace band (most lines 161 to 168 wpm), and seven lines in this chapter had to be time-stretched down to 168 to fit. The processing may be audible, and the density leaves little room for a newcomer to take in each beat.",
+   "fix": "Trim the narration in the densest lines (for example 0:08 and 1:13) so they can be read at 150 to 160 wpm without stretching.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The middle node is drawn as one OnSuccess node labelled '× 2'. The cited core.ts builds map as flatMap with a Sync step, so the doubling runs in a step of its own, not as the node itself.",
+   "fix": "Label the node 'map = flatMap' and show the Sync step, or caption it 'map runs ×2 in its own step'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "The faint 'Promise' label is hidden behind the fiber ball while runPromise runs.",
+   "fix": "Move the ball off the label, or drop the label during that beat.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "Timeout is shown as interrupting the fiber and aborting the signal, but the timeout doc says it fails with a TimeoutException. That typed error is never shown in the E channel, even though the chapter is about failures staying typed.",
+   "fix": "Add a 'TimeoutException' chip to the E channel when the clock runs out, or say that timeout fails with a typed TimeoutException.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "'Caches its answer forever' goes beyond MDN, which says only that a settled promise is no longer pending.",
+   "fix": "Say 'stays settled' instead of 'forever'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The 'already running' label sits on the promise icon and is hard to read.",
+   "fix": "Offset the label so it clears the icon.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:33",
+   "severity": "minor",
+   "problem": "The closing recap takes about thirteen seconds and restates earlier chapters, which dilutes the ending.",
+   "fix": "Shorten the recap to a few seconds and end on the idempotency question.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "ch4 0:35–1:03, the fiber walking the tree. The fiber pushes discount and × 2 onto the stack as it descends, the leaf's 100 climbs back up as the stack pops, and the value reads 200 and then 190 in the same picture. It shows the mechanism behind 'a description cannot cook itself' in one unbroken motion, which a friend can follow without the code.",
+ "confidence": "medium. High confidence in the frame and stage readings and in the number checks, which I traced to the brief's evidence. Medium on sources: I checked the quotes only against the evidence text, not the documents. I could not hear the recording, so sound rests on the measured numbers. Depth and curiosity are judgment calls. I did not open the grader-*.jsonl files in the folder, so this is an independent read.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 8.5,
+   "story": 8.5,
+   "visual": 8.5,
+   "sync": 9,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6,
+   "depth": 7,
+   "clarity": 8,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most claims trace to their quoted source, and the arithmetic checks out (ch3 at 1:21–1:25: 200 − 10 = 190). Two lines attribute words the source does not say: 'The source says it plainly: … lazily describes a workflow or job' (ch1 at 0:49–0:52) is stitched from two docs, and 'a typed discount rate error' (ch3 at 1:31) rests on a doc that fails with a plain Error. Ch5 'Why Lazy Wins' presents a contested comparison as settled and never names a cost of laziness.",
+   "depth": "The real mechanisms are shown: the stack machine with OnSuccess nodes and the exit (ch4 at 0:22–1:11), the flatMap node (ch3 at 1:03–1:14), a defect sitting outside E (ch2 at 1:39–1:46), and the abort signal (ch5 at 1:17–1:23). Several chapters stop at diagrams: ch3 never shows real Effect code for pipe or flatMap, and no trade-off of laziness is weighed, apart from the idempotency key at 1:55.",
+   "clarity": "Terms are shown on screen before the narration relies on them, the lines are speakable, and each beat carries one idea; the chute metaphor holds from ch2 into ch3. It slips in two places: 'fiber' is spoken in ch1 at 0:58, well before ch4 explains it, with only an on-screen gloss, and 'yield* Database' in ch2 at 1:15 is shown but never explained.",
+   "story": "The five chapters build in order: recipe, contract, pipeline, run loop, then lazy against eager. Ch1's 'try doing that with code that already executed' is paid off by retry in ch5, and the closing line 'a payment needs an idempotency key' (ch5 at 1:52–1:57) is worth remembering. Ch5 poses its question as a rivalry but answers it one-sidedly, which weakens the arc at its end.",
+   "visual": "Frames are clean and the pictures carry the ideas: the runSync door cues (ch4 at 1:13–1:43), the OnSuccess stack with 'stack: 2 deep' (ch4 at 0:45–0:57), and the timeout against AbortSignal split (ch5 at 1:13–1:23). In ch3 at 0:39 the label 'map gives back an Effect' runs under the console box, and the 'describes a job' stamp in ch1 at 0:49–0:58 repeats the narration rather than showing it.",
+   "sync": "Labels land 0.1–0.5 s after the word they show, and no number appears early: the AsyncFiberException at 1:29 (ch4), the 190 at 1:21 (ch3), and the second 'charged' on the retry at 1:52 (ch5). Nothing holds still for long, and each chapter's final caption is complete when the picture ends. The only cue with no spoken word is 'Effect.never: no exit' in ch4 at 2:00–2:03.",
+   "sound": "Each chapter runs at 140–149 words a minute, loudness is steady at -17.3 to -17.5 LUFS, no words were slipped, and the longest pause is 1.56 s (ch1). The script is written for the ear: 'Try promise', 'A, E, and R' and 'run sync' stand in for identifiers. Some lines came out hurried and were time-stretched to 168 wpm (three each in ch1, ch2, ch3 and ch5, seven in ch4), and I cannot tell from the measurements whether that is audible.",
+   "curiosity": "Each chapter closes on something the next one answers, and the sources link to the real code, such as runLoop in fiberRuntime, which the ch4 walkthrough maps onto the stack. The idempotency question and the stack-machine model give a viewer something specific to go and check in the code."
+  },
+  {
+   "accuracy": "Most claims are traced to quotes that check out, and the chapter 3 arithmetic (200 less 10 = 190) matches the doc. The main fault is chapter 4: at 0:08 to 0:21 last chapter's pipeline is drawn with 'fetch amount' as a synchronous Success(100) leaf, and at 1:15 to 1:21 runSync returns 190 for it. The source for that fetch is Effect.promise(() => Promise.resolve(100)), which is async, and chapter 4 itself says runSync throws on async work (1:20 to 1:33). Smaller glosses: 'pure' for map's function (ch3 0:31), 'a typed discount rate error' for what the doc throws as a plain Error (ch3 1:25), and 'the source says it plainly' over a sentence stitched from two sources (ch1 0:48).",
+   "depth": "It shows real mechanisms rather than an overview: OnSuccess nodes, the continuation stack in the fiber loop, the Exit type, the three run functions, AbortSignal interruption, and the idempotency key. It stops short of what an expert would look for: no Cause, no Effect.gen or Context/Layer beyond the socket metaphor, and map is drawn as a plain OnSuccess node although the source note says it is a flatMap with a sync step. Timeout's typed TimeoutException is never named (ch5 1:12).",
+   "clarity": "Lines are short, speakable and one idea each, and the slot letters are defined on screen before use ('R = needs', 'E = errors it admits to'). Fiber is defined on screen at ch1 1:01 and again in ch4. The three names for the same slots (chutes, sockets, channels) in chapter 2 add a small load for a newcomer.",
+   "story": "The arc is clear: a value you can hold (ch1), a typed contract (ch2), composition (ch3), the machine that runs it (ch4), and why laziness pays (ch5). The chapter 1 question 'what if a program were just a value?' is answered in the chapter 5 retrace, and the chapter 5 close ('a payment needs an idempotency key', 1:55) is memorable. The chapter 1 'hold onto this picture' is not revisited until the chapter 5 retrace, and ch5 ends on a warning rather than a summary.",
+   "visual": "The frames carry the ideas: the A/E/R chutes, the socket that appears and disappears, the fiber on its rail, the stack panel, the three run doors, and the red and green exits. Captions are legible at stage size. Two small faults: at ch3 0:39 the 'map gives back an Effect' label sits partly under the console panel, and at ch4 0:18 the leaf reads 'Success / fetch amount' until it changes to 100 at 0:21, so the node's meaning shifts.",
+   "sync": "Labels land 0.1 to 0.5 s after the word, and no number comes early. The fiber appears as its name is spoken (ch2 0:36, ch4 1:25), and the AsyncFiberException banner lands with its line (ch4 1:28). The measured picture-to-sound gap is 27 to 38 ms. Nothing sits still for long.",
+   "sound": "Loudness is steady at -17.3 to -17.5 LUFS with peaks under -1.4 dB, there are no slips, pauses stay under 1.6 s, and identifiers are spoken ('Try promise', 'Run sync', 'Run fork'). Pace averages 140 to 149 wpm, but most lines run at 161 to 168, the top of the band. Nineteen of 48 lines had to be time-stretched down to 168, and one chapter 5 line measured 179 wpm. I can't judge from the measures whether the stretched lines sound processed.",
+   "curiosity": "Each chapter ends on a question or a new model: 'what if a program were just a value?', 'a recipe, not a meal', 'try doing that with code that already executed', and 'why lazy?'. The sources link to the real Effect.ts and fiberRuntime.ts, so a viewer knows exactly where to look next."
+  },
+  {
+   "accuracy": "The numbers and code check out: 200 − (200 × 5) ÷ 100 = 190 (ch3 1:21), Effect.succeed(42) typed Effect<number, never, never> (ch2 0:38–0:51), and runFork's 200 ms ticks with a 500 ms interrupt (ch4 1:46–1:55). Held back by claims that go past their sources: ch1 0:48 says 'the source says it plainly' over a paraphrase that adds 'lazily' from a different guide page; ch3 0:24 makes purity a rule for map, which the docs do not state; ch3 1:25–1:35 calls the failure 'a typed discount rate error' where the cited doc fails with a plain Error; ch5 0:23 says a settled promise is cached 'forever', which MDN does not say.",
+   "depth": "Real edge cases are shown: a throw inside sync becomes a defect that sits outside E (ch2 1:33–1:46), runSync rejects async work with AsyncFiberException (ch4 1:20–1:33), and a retry re-runs a payment (ch5 1:46–1:57). Held back by the run loop: ch4 1:01 promises an exit of 'Failure with the full cause', but the only path the viewer ever sees is success. How a failure skips the OnSuccess nodes to a handler is never drawn, even though the error channel is the book's main subject.",
+   "clarity": "Nearly every term is defined on the stage where it first matters: 'stack: continuations = what to do with the value' (ch4 0:27), 'R = needs plugged in first' (ch2 0:33), and 'idempotency key = a repeat can't charge twice' (ch5 1:55). The sentences are short and speakable, with one idea per beat. Held back a little by pipe(x, h, g, f) at ch3 0:17–0:24: the reader has to work out that the arguments run in application order, and the narration only says 'read left to right'.",
+   "story": "The arc is clear: a program as a value (ch1), the typed contract (ch2), composition (ch3), the runtime (ch4), and the question of why lazy wins (ch5). ch5 0:00 sets the question and ch5 1:46–1:57 answers it with a sharp cost. ch1 1:21 ('Everything else in this book is about composing these descriptions') is paid off in ch3. Held back by the ch5 1:33–1:46 recap, which spends thirteen seconds restating earlier chapters instead of ending on the question it raised.",
+   "visual": "Most frames carry the idea through the picture: the A/E/R chutes and the R socket (ch2 0:00–1:26), the fiber on its rail (ch1 1:05, ch3 1:10–1:39), and the runSync, runPromise and runFork doors that show how each run differs (ch4 1:13–1:56). Held back by collisions: 'map gives back an Effect' runs under the console panel at ch3 0:40, 'already running' sits on the promise icon at ch5 0:14–0:15, and the Promise label is hidden behind the fiber ball at ch4 1:38. The '7' beside a program card in ch1 0:00–0:12 is decorative and does not show that a value can be a program.",
+   "sync": "Motion lands on the words: 'hello()' is called and the console prints 'hello' within about two seconds (ch1 0:14–0:16), 190 drops out on 'one hundred ninety' (ch3 1:21–1:25), and the second charge appears on 'a retry runs it all again' (ch5 1:52–1:53). The evidence records labels 0.1–0.5 s after their word and no number early. I stop short of 9 because several beats are a fade between cards rather than something that moves with the word.",
+   "sound": "Every chapter is inside the band: 140–149 wpm across the whole chapter, about −17.4 LUFS in all five, no slips, and pauses under 1.6 s. Held back by uneven pace. Seven lines in ch4 and three lines in each of ch1, ch2, ch3 and ch5 were hurried (up to 179 wpm) and had to be slowed to 168 before timing, so the script is too dense for the voice in places. Identifiers are spoken for the ear ('run sync', 'flat map', 'on success').",
+   "curiosity": "The chapter ends on a sharp, usable question: because a retry runs everything again, a payment needs an idempotency key (ch5 1:46–1:57). The run-loop reveal (ch4 0:22–1:03) makes the stack machine worth reading in the source. Held back because the book names the stack machine but never shows what an interrupt does to its continuations, so the viewer's next question is left open."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.81,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 8,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.94,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 8.5,
+    "story": 8,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

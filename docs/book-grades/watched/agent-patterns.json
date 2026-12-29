@@ -1,0 +1,438 @@
+{
+ "slug": "agent-patterns",
+ "title": "Agent Patterns",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "6d569ca02f0f7093",
+ "watchedAt": "2026-12-29T11:21:48.370Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7,
+  "depth": 6.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.5,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most spoken claims match their quotes, and inferred lines are labelled as inferred. Three points are wrong or misleading. Ch1 0:42 says 'Nothing is running now' while the three workers are still running (the pessimist finishes at 0:51). Ch5 0:12 files the dispatcher under 'not at once' even though ch4 at 0:51 shows two specialists running together. Ch4 0:34 puts a paraphrase in quote marks ('started, will continue when it finishes') where the source says 'I will continue when it finishes'.",
+  "depth": "The real mechanisms are shown: the children table and its keys, the spawn counter going from 8 to 12, the status transitions, observe-and-send reuse, and guards on re-wake. There are no trade-offs. Chapter 2 at 1:14 to 1:26 presents a silently blank chunk as normal ('That's map-reduce') with no retry, failure or stop, and no chapter says what fan-out costs or when not to use it. An expert would want those.",
+  "clarity": "Each beat carries one idea and the lines are short and speakable. Ch1 0:42 is misleading, though, and 'entity' (ch1 0:00) and 'handler' (ch5 1:12) are used without being defined. The ch5 2x2 is the hardest picture to read: its question-one row contradicts the dispatcher's label.",
+  "story": "Strong arc. Ch1 plants 'remember that tape', ch2 to ch4 each add a shape, and ch5 pays off 'what survived: the streams' and the guards-against-repeats idea. Callbacks ('three named thinkers', 'the input decides') connect the chapters. Two threads stop short: the coding specialist never finishes (ch4 1:05), and the 4-chunk run is never merged (ch2 1:20).",
+  "visual": "The frames are clean and legible, the tape and stream language is consistent, and the final frames of chapters 3 and 5 are clear. It is held back by placeholder boxes that repeat the narration: 'one answer' in chapter 1 at 1:26 to 1:35, and '/worker/...' in every chapter 1 tape row at 0:22. In chapter 3 at 0:38 the 'noise is gone' is said while the picture only adds a clean card beside an unchanged raw input.",
+  "sync": "Labels land within about 0.3 s of the word, and spawns, checkmarks, wakes and the KILLED beat appear as they are named. The points lost: 'Nothing is running' over running workers (ch1 0:42), and about 8 s of near-still overview at the start of ch5 (0:01 to 0:09) while the narrator explains the choice.",
+  "sound": "Pace is 133 to 148 wpm per chapter and 116 to 174 wpm per line, inside the band. Loudness is steady at -17.3 to -17.5 LUFS with no slips and no music. The script is written to be heard, with short sentences and no code identifiers read aloud. Three lines in ch2 were time-stretched before timing; I cannot hear whether that left artefacts.",
+  "curiosity": "Chapters end on sharp rules (wakes can repeat, so guards matter; a tape that records every move; an unknown type is a spawn error you can see coming), and the sources give readers real code to open. The book never raises an open question, such as what happens if the process dies between a spawn and its state write. Raising one would have made a viewer want to read the code."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:73",
+   "severity": "major",
+   "problem": "The tape is rewritten, not appended. At 0:73 the three done answers are replaced by spawn rows and a 'notes found: 3 children' label; at 0:80 the spawn rows vanish, and they reappear at 0:96. A stream that records every move never loses an answer, so the 'remember that tape' payoff is undercut.",
+   "fix": "Keep the tape append-only. Put the notes in their own panel, and add a new 'send' row for the Monday question rather than swapping the answers out.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:42",
+   "severity": "major",
+   "problem": "'Nothing is running now. There's no thread waiting, no process holding the plan in memory.' is shown while the three workers are still running (bell icons, pessimist finishes at 0:51). Only the manager is idle, so the blanket claim is false as stated.",
+   "fix": "Say the manager is dark, or that nothing holds the plan in memory, and keep the workers visibly running until each finishes.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "A failed chunk is silently merged as a blank section, and the book closes with 'That's map-reduce'. An expert would call silent data loss a trade-off and expect the failure to be surfaced; the chapter presents it as the normal outcome and never names the cost.",
+   "fix": "Show the failure being surfaced (a failed-count or error marker on the merge, and a retry or fail-the-job option), and say what a silent blank costs the reader.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:15",
+   "severity": "major",
+   "problem": "The 8-chunk re-run labels its workers -1 to -8 while the counter reads 12, so the re-run looks as if it reuses round one's IDs, which is the opposite of the claim that round two cannot collide.",
+   "fix": "Label the re-run's workers -13 to -20 to match the counter, or drop the labels from the re-run.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "A failed chunk becomes a blank section and the chapter calls this normal ('That's map-reduce') with no retry, error or stop. An expert would read silent data loss as a design hazard, and no trade-off is named.",
+   "fix": "Add one sentence on the choice: retry the chunk, fail the run, or mark the gap, and say when a blank is acceptable.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "A worker that fails leaves a silently blank section, and the narration closes with 'That's map-reduce'. The cited code defaults a missing output to an empty string with no retry and no flag. The book presents silent data loss as the pattern's normal behaviour and never names it as a trade-off.",
+   "fix": "Say the gap is silent by default, then add one line on what a real reduce should do instead: retry the chunk, or mark the section as missing.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:12",
+   "severity": "major",
+   "problem": "The question-one grid puts the dispatcher under 'not at once' ('as each request comes (can overlap)'), but chapter 4 shows two specialists running at the same time. As drawn, question one has no clean answer for the switch, which weakens the decision map the chapter exists to teach.",
+   "fix": "Re-ask question one as 'Does a child have to wait for another?', or add a third row for overlapping children, and place the dispatcher there.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:35",
+   "severity": "major",
+   "problem": "The four-shape grid is recapped without the pattern names. Manager-worker, map-reduce, pipeline and dispatcher never appear on screen, so the summary's 'four shapes' cannot be named by the viewer.",
+   "fix": "Put each pattern's name under its quadrant when the grid is first shown, and say the names in the narration at that point.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:18",
+   "severity": "major",
+   "problem": "The stage puts the counter under the caption 'guards stop twins' (shield 'counter 8', 1:24-1:35), and the narration names the counter as one of the guards. A counter only stops two children sharing a name. The twin check is the children-table lookup, which the narration itself names for manager-worker and pipeline. A viewer learns a false mechanism.",
+   "fix": "Stop the counter from being a twin guard: relabel it 'no name clashes' (or drop it from the guards line), and state that the children-table check is what stops twins.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:20",
+   "severity": "major",
+   "problem": "The 2x2 files the switch (dispatcher) under 'not at once' with the caption '(can overlap)'. Question one asks whether children run all at once or one after another. Ch4 at 0:52 shows two specialists running together, so the switch fits neither answer, and the closing decision rule does not classify the fourth machine.",
+   "fix": "Make question one three-way (together, one after another, as requests arrive), or give the switch its own row, and say in the narration that a dispatcher's children can run together.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "The narration says the manager 'sends the new question' to its existing children, but no send is recorded on the tape; the Monday question appears only as a caption.",
+   "fix": "Add a 'send' row on the tape for the Monday question to each child.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "The synthesis is shown as a chip that reads 'one answer', which repeats the narration rather than showing the answer.",
+   "fix": "Show a short synthesised answer in the synth row, for example 'Ship on Monday with a rollback'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "Every tape row shows its address as '/worker/...', so the address the narration names is never shown.",
+   "fix": "Show a short full address such as /worker/optimist-7f.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "The synthesis is a box labelled 'one answer' with no text in it. The merged answer the narration describes never appears, so the step's output is never shown.",
+   "fix": "Show a short, labelled made-up merged sentence inside the box, so the viewer sees what the synthesis produced.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The 4-chunk run starts while the status pill still reads 'reducing' and run 1's merge row sits on top, although the chapter's own rule is that the status says mapping during the map.",
+   "fix": "Reset the status to 'mapping' when the new run starts, and show the pill through the spawn phase.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The 4-chunk run only spawns: no completions, no merge. 'The same code fans four ways' is shown but never finished, so the counter's second round is never shown doing anything.",
+   "fix": "Show the four results arriving and a merge of four outputs, with the status returning to done.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The '3 named workers' label runs into the left worker box for the first second of the chapter.",
+   "fix": "Move the label clear of the diagram before the diagram slides into the corner.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The narration says the map step spawns 'all at once', but the workers appear one at a time over about three seconds (the counter goes from 6 to 8).",
+   "fix": "Show all eight workers appearing in the same frame, or change the narration to match the staggered spawn.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Three lines were hurried and then time-stretched to 168 wpm in the recording, which a listener may hear as an unnatural pace. The measure does not say which lines.",
+   "fix": "Re-record those lines at a steady pace rather than stretching them.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "several lines (not pinpointed in the measurements)",
+   "severity": "minor",
+   "problem": "Line pace is uneven: three lines were spoken hurriedly and had to be slowed in the recording before timing, and the range runs from 156 to 174 wpm in ch2 and 116 to 174 wpm in ch4.",
+   "fix": "Re-record the fast lines at about 155 wpm so no audio needs processing, and check the ch4 lines that fall below 130.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "'The noise is gone' is not shown. The raw input keeps its red noise, and a clean card simply appears beside it.",
+   "fix": "Morph the raw card into the cleaned text, or fade the raw input as the preprocessor consumes it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'A re-wake can't restart it' is only a caption. The frame barely changes, and nothing is shown being refused.",
+   "fix": "Animate a re-wake arriving, the handler skipping stage_1, and the status staying at stage_2 or done.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "A leftover row of eight teal tiles from chapter 2 is faintly visible at the very start of the chapter before the stage clears.",
+   "fix": "Clear the stage before the chapter begins, or fade in from black.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The narration says 'the noise is gone', but the picture only adds a clean card beside a raw input that is unchanged, so the transformation is not drawn.",
+   "fix": "Animate the squiggles of the raw card dissolving into the cleaned card as the payload moves.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The payload card drifts across the 'analyzer' node label, hiding part of the word for about a second. It repeats at 0:57 over the 'synthesizer' label.",
+   "fix": "Route the payload card below the node, or clear it before the spawn label is drawn.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The on-stage quote 'started — will continue when it finishes' is not the tool's wording. The source says 'I will continue when it finishes', and the narrator says 'I will continue'.",
+   "fix": "Show the tool's exact text in the quote marks.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "Only the research specialist ever completes. The coding specialist stays 'running' to the end, so the two-specialists beat ends unresolved.",
+   "fix": "Complete the coding child and forward its answer, so each completion wake is shown for both specialists.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The forwarded answer is a grey chip labelled 'answer' that disappears, and nothing shows it reaching the user.",
+   "fix": "Show the response text landing in the user's inbox or in a reply bubble.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The coding task never completes and the data pull is never routed, so both are left hanging at the end of the chapter.",
+   "fix": "Finish the coding child with a wake and a response, and route the data pull to its track.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The 'answer' pill that goes to the user is blank. The specialist's answer is never shown, only a 'response saved' marker on the tape.",
+   "fix": "Put one line of labelled made-up answer text on the pill, so the forwarding step has content.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The 'one after another' label is partly covered by the rail's note icon as it appears.",
+   "fix": "Move the label clear of the rail, or delay the note icon until the label has landed.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:01",
+   "severity": "minor",
+   "problem": "The four-machines overview is almost still for about 8 s while the narrator explains the choice; little moves until the question marks appear.",
+   "fix": "Light up each machine as the narrator names it, or shorten the lead-in.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The dispatcher's panel is greyed out during the 'what survived' and twins beats with no narration explaining the state.",
+   "fix": "Label the greyed state (for example 'dispatch lost') or keep the panel lit.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The stream panels pack eight rows of small text into four quadrants. Each row is hard to read at a glance, and the four streams compete for attention.",
+   "fix": "Enlarge the text or show one stream at a time, with the others dimmed.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'Handler' is used in the narration without a definition, and the book never says what a handler is.",
+   "fix": "Define 'handler' on first use, for example as 'the function the platform calls on every wake'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The dispatcher's status reads 'waiting' in chapter 4 at 0:41 but 'dispatching' in the crash-test streams, so the same state has two names.",
+   "fix": "Use one status name in both places.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The narration says every spawn, status and result was appended 'before anything went dark', but the quoted sources only say appended 'as it happens'. The timing guarantee is not sourced.",
+   "fix": "Quote the durability sentence that supports the timing, or say 'as it happens'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The pipeline's tape shows 'spawn preprocessor' at stage_2. Ch3 at 0:46 showed the analyzer as the stage-2 spawn, so the crash test contradicts the earlier chapter.",
+   "fix": "Change the spawn row to 'spawn analyzer, input: cleaned' to match ch3.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 5, 0:51 to 1:09: the crash test. 'Kill everything' smashes the four machines, the stamp reads KILLED, and 'what survived: the streams' shows the tapes still holding every spawn and status. It pays off the 'remember that tape' line from chapter 1 and shows the whole series in one picture.",
+ "confidence": "High for the frames, the one-second sheets and the measured sync: I read every page and sheet for all five chapters. Medium for sound: I have the measurements and transcript, not the audio, so I cannot judge voice quality or time-stretch artefacts in the three ch2 lines. I checked the source quotes only against the listed text, not against the repository. I did not open the grader-*.jsonl files in the folder, so this grade comes from the evidence alone.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 9,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most spoken claims match their quotes, and inferred lines are labelled as inferred. Three points are wrong or misleading. Ch1 0:42 says 'Nothing is running now' while the three workers are still running (the pessimist finishes at 0:51). Ch5 0:12 files the dispatcher under 'not at once' even though ch4 at 0:51 shows two specialists running together. Ch4 0:34 puts a paraphrase in quote marks ('started, will continue when it finishes') where the source says 'I will continue when it finishes'.",
+   "depth": "The mechanisms are real and well chosen: the spawn counter, the status machine, the children-table guard, and wakes that can repeat. It still stays an overview. It names no costs or trade-offs (fan-out cost, what a failed worker does to manager-worker, what happens between a spawn and its state write). Ch2 1:14 to 1:26 presents a failed chunk silently merged as a blank as the correct behaviour ('That's map-reduce') and never names the data loss. An expert would hold it at 7.",
+   "clarity": "Each beat carries one idea and the lines are short and speakable. Ch1 0:42 is misleading, though, and 'entity' (ch1 0:00) and 'handler' (ch5 1:12) are used without being defined. The ch5 2x2 is the hardest picture to read: its question-one row contradicts the dispatcher's label.",
+   "story": "Strong arc. Ch1 plants 'remember that tape', ch2 to ch4 each add a shape, and ch5 pays off 'what survived: the streams' and the guards-against-repeats idea. Callbacks ('three named thinkers', 'the input decides') connect the chapters. Two threads stop short: the coding specialist never finishes (ch4 1:05), and the 4-chunk run is never merged (ch2 1:20).",
+   "visual": "A clean, consistent dark stage with clear colour roles and a legible caption. The tape is the book's central picture and it rewinds in ch1 0:73 to 0:80: the three answers are replaced by spawn rows, the spawn rows then vanish, and they return at 0:96. That undercuts 'a tape recording every move'. Ch2 1:05 shows a stale 'reducing' status while a new map starts. The ch3 re-wake (1:12) is only a caption over an almost unchanged frame. The ch5 stream panels use small text.",
+   "sync": "Labels land within about 0.3 s of the word, and spawns, checkmarks, wakes and the KILLED beat appear as they are named. The points lost: 'Nothing is running' over running workers (ch1 0:42), and about 8 s of near-still overview at the start of ch5 (0:01 to 0:09) while the narrator explains the choice.",
+   "sound": "Pace is 133 to 148 wpm per chapter and 116 to 174 wpm per line, inside the band. Loudness is steady at -17.3 to -17.5 LUFS with no slips and no music. The script is written to be heard, with short sentences and no code identifiers read aloud. Three lines in ch2 were time-stretched before timing; I cannot hear whether that left artefacts.",
+   "curiosity": "Chapters end on sharp rules (wakes can repeat, so guards matter; a tape that records every move; an unknown type is a spawn error you can see coming), and the sources give readers real code to open. The book never raises an open question, such as what happens if the process dies between a spawn and its state write. Raising one would have made a viewer want to read the code."
+  },
+  {
+   "accuracy": "Nearly every claim is tied to a quoted line that supports it, and the on-stage numbers match the narration. It is held back in chapter 2 at 1:15 to 1:19, where the re-run's workers are labelled -1 to -8 while the counter reads 12, which contradicts the spoken claim that round two cannot collide. Chapter 5 at 1:02 also says every step was appended 'before anything went dark', a timing guarantee that no quoted line states.",
+   "depth": "The real mechanisms are shown: the children table and its keys, the spawn counter going from 8 to 12, the status transitions, observe-and-send reuse, and guards on re-wake. There are no trade-offs. Chapter 2 at 1:14 to 1:26 presents a silently blank chunk as normal ('That's map-reduce') with no retry, failure or stop, and no chapter says what fan-out costs or when not to use it. An expert would want those.",
+   "clarity": "The sentences are short and speakable, and each chapter introduces one metaphor (fan, shatter, rail, switch) with the tape defined on screen. It is held back in chapter 5 at 1:35 to 1:49, where the grid of four shapes never names manager-worker, map-reduce, pipeline or dispatcher, so the summary gives the viewer no names to take away. 'Entity' is used in chapter 1 at 0:01 without a definition.",
+   "story": "The tape planted in chapter 1 ('Remember that tape', 1:37) is paid off in chapter 5 at 1:03 ('what survived: the streams'), and chapter 2 opens on chapter 1's 'three named thinkers', so the chapters chain. The crash test is a real climax and the closing line, 'Wakes can repeat, so guards matter', is worth remembering. It loses a little for the loose ends in chapter 4, where the coding task never finishes and the data pull is never routed.",
+   "visual": "The frames are clean and legible, the tape and stream language is consistent, and the final frames of chapters 3 and 5 are clear. It is held back by placeholder boxes that repeat the narration: 'one answer' in chapter 1 at 1:26 to 1:35, and '/worker/...' in every chapter 1 tape row at 0:22. In chapter 3 at 0:38 the 'noise is gone' is said while the picture only adds a clean card beside an unchanged raw input.",
+   "sync": "Labels land about 0.3 s after the word they show (measured median). The wake bells appear as 'wake me when' is said (chapter 1 at 0:35), the counter ticks with each spawn (chapter 2 at 0:20), PARENT goes dark on 'dark' (chapter 1 at 0:39), and the streams appear as the narration names them (chapter 5 at 1:03). The only lapse is chapter 2 at 0:20 to 0:23, where the workers appear one after another over about three seconds while the narration says 'all at once'.",
+   "sound": "Loudness is steady across chapters (-17.3 to -17.5 LUFS), no word was slipped in any chapter, and the pace sits in the 110 to 170 band almost everywhere (chapter 4 from 116 to 174, chapter 5 from 124 to 168). The script is written for the ear, with identifiers spoken as words. It loses a little because three hurried lines in chapter 2 were time-stretched to 168 wpm, which a listener may hear as an unnatural pace.",
+   "curiosity": "The two-question grid gives a reusable mental model: any new pattern can be placed by asking whether its children run at once and whether its set of children is fixed. The tape and the KILLED crash test make the viewer want to check what the code writes, and the sources link to the exact files. It does not leave an open question about the failure cases it skips, such as a blank chunk or a child that never reports."
+  },
+  {
+   "accuracy": "Most lines trace to a quote that supports them, for example ch1 0:00-1:08 (manager, child state, wake, re-use of children) and ch3 0:20-1:00 (stage order, one spawn per wake, no re-run of completed stages). Three things break. ch5 1:18 puts the spawn counter under 'guards stop twins', but a counter only stops two children sharing a name; the twin check is the children-table lookup. ch2 1:14 presents a silently blank chunk as what map-reduce does, and the cited code defaults a missing output to an empty string with no flag. ch5 1:03 shows the pipeline's stage-2 spawn as 'preprocessor', where ch3 0:46 showed the analyzer.",
+   "depth": "The mechanisms are explained: wake, persisted state, status guard, spawn counter, children-table check. Trade-offs and costs are missing: pipeline latency as the sum of its stages, the cost of many parallel calls, what a dispatcher does when it misroutes, and whether a silent blank is acceptable. The numbers are toy values (8 chunks, 3 workers). An expert would respect the mechanism level but would want the trade-offs named, especially where ch2 1:14 presents data loss as normal.",
+   "clarity": "Terms are defined on stage before the narration leans on them (wake at ch1 0:35, stream = the tape at 0:47), each beat carries one idea, and the lines are short enough to follow by ear. It is held back by the ch5 2x2 at 0:20: the switch is filed under 'not at once', yet ch4 at 0:52 shows two specialists running together. The decision rule the series closes on therefore does not classify the fourth machine.",
+   "story": "There is a real arc: ch1 opens on three thinkers, ch2 0:00 calls back 'the last machine had three named thinkers', ch1's 'remember that tape' (1:37) pays off in ch5 1:03 ('what survived: the streams'), and the counter and status recur in ch5. It closes on a line worth keeping: 'Wakes can repeat, so guards matter' (1:35). The weak spot is ch5, which is a recap with no new mechanism, and every chapter reuses the same fan-rail-tape visual grammar.",
+   "visual": "The frames are clean and legible at stage size, and the picture carries each idea: tape rows, rail tokens, the counter, the dispatcher's switch. Three things hold it back. The ch1 synthesis box ('one answer', 1:26-1:40) never shows any merged text. In ch3 a payload card covers the 'analyzer' label at 0:46 and the 'synthesizer' label at 0:57 for about a second. The ch4 'answer' pill at 1:02 is blank, so the forwarded answer is never shown.",
+   "sync": "Labels land a median 0.2-0.5 s after their word, none is late, no number is early, and motion lands on the spoken words: ch4 0:19 to 0:23 (the switch throws, then the spawn appears), ch2 0:54 (the status flips to reducing at 0:57), ch5 0:51 (kill everything). The only lags I saw are the ch1 '1st' check about 1-2 s after 'the pessimist finishes first' (0:49-0:51) and the ch3 card covering a label.",
+   "sound": "Whole-chapter pace is 133-148 wpm, loudness is steady at -17.3 to -17.5 LUFS with peaks at -1.5 to -1.9 dB, and no word is slipped. The script is written for the ear. It is held back by evenness: line pace runs from 116 to 174 wpm in ch4, and three hurried lines in ch2 had to be slowed in the recording itself before they could be timed.",
+   "curiosity": "The wake-and-tape model, with the rhythm 'light up, write it down, disappear', is a sharp mental model, and 'remember that tape' is a good hook. It leaves no open question for the viewer to chase: no trade-off or failure is left unresolved, and no code appears on stage, so the pull towards the sources comes only from the sources list."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 8,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.5,
+   "scores": {
+    "accuracy": 7,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

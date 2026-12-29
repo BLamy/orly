@@ -1,504 +1,750 @@
-// Why Lazy Wins
-//
-// Backing files: packages/effect/src/Effect.ts — Effect.promise (~869: "The
-// promise thunk is evaluated when the effect runs", and the thunk receives an
-// AbortSignal aborted on interruption), Effect.tryPromise (~943, catch maps
-// rejections to a typed error), Effect.retry (~4040, `Effect.retry(task,
-// policy)`), Effect.timeout (~4494), Effect.interrupt (~7244), and the
-// runFork doc example (interrupt a running fiber). Laziness per chapter 1:
-// sync/suspend thunks are "evaluated lazily when the effect runs".
-//
-// Centerpiece: the two-lane bench. Top lane: a JS Promise is already running
-// the moment it exists, settles once, caches forever, and its failure type is
-// a shrug. Bottom lane: the Effect card is inert; a flaky request fails,
-// Effect.retry hands the SAME card back — attempt two, attempt three, green.
-// Timeout interrupts the fiber and the abort signal cancels the real request.
-// Ends with the whole-book recap.
+// Effect, chapter 5: why lazy wins. A grey Promise starts the moment it is born and is spent after one rejection;
+// the cream Effect card waits until a fiber picks it up, so it can be retried, timed out and recovered by name.
+// It ends on the one card with a retry loop and a clock around it, and a payment that must not be charged twice.
+import { Timeline, ease, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
+import recording from './chapter-5.voice.json';
 import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
+  BLUE_LIT,
+  CARD_INK,
+  Card,
+  CastDefs,
+  Chute,
+  Cross,
+  DIM,
+  Dust,
+  Example,
+  FROST,
+  Fiber,
+  GOLD_LIT,
+  GREEN,
+  GREEN_LIT,
+  INK,
+  RED,
+  RED_LIT,
+  SOFT,
+  Socket,
+  Strike,
+  Tag,
+  Tick,
+  Txt,
+  TypeLine,
+  blip,
+  clamp01,
+  effectType,
+  lerp,
+  mix,
+  mono,
+  monoW,
+  path,
+  span,
+  win,
+} from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
+const voice = voiceTrack(recording);
+const UID = 'effect-type-5';
+const D = voice.duration;
 
-// ---------------------------------------------------------------------------
-// Layout — promise lane on top, effect lane below, one flaky server per lane.
-// ---------------------------------------------------------------------------
-
-const P_LANE = { chipX: 100, chipY: 148, trackY: 196, serverX: 970 } as const;
-const E_LANE = { cardX: 100, cardY: 366, trackY: 440, serverX: 970 } as const;
-const CARD_W = 300;
-const SERVER_W = 92;
-// timeout race: the request's track runs from the card to the server, and a
-// clock bar above it drains at the same pace the request advances
-const RACE_X0 = E_LANE.cardX + CARD_W;
-const RACE_X1 = E_LANE.serverX - 12;
-const RACE_Y = E_LANE.trackY - 88;
-// retry chip: sits under the track, between the card and the server
-const RETRY_X = E_LANE.cardX + CARD_W + 12;
-const RETRY_Y = E_LANE.trackY + 58;
-const RETRY_W = 300;
-
-// attempt dot: out (0..0.5) and, on failure, back (0.5..1)
-const attemptPos = (u: number, fromX: number, toX: number, bounce: boolean): number => {
-  if (!bounce) return lerp(fromX, toX, clamp01(u * 2));
-  return u <= 0.5 ? lerp(fromX, toX, u / 0.5) : lerp(toX, fromX, (u - 0.5) / 0.5);
+// ── the words ──────────────────────────────────────────────────────────────
+const w0 = { rivalry: voice.on(0, 'rivalry'), future: voice.on(0, 'future'), promise: voice.on(0, 'the promise'), lazy: voice.on(0, 'lazy') };
+const w1 = {
+  at: voice.at(1),
+  born: voice.on(1, 'born'),
+  already: voice.on(1, 'already running'),
+  creating: voice.on(1, 'Creating'),
+  starting: voice.on(1, 'starting'),
+  same: voice.on(1, 'same event'),
+  gap: voice.on(1, 'no gap'),
+};
+const w2 = {
+  at: voice.at(2),
+  settles: voice.on(2, 'settles'),
+  caches: voice.on(2, 'caches'),
+  failed: voice.on(2, 'request failed'),
+  spent: voice.on(2, 'spent'),
+  rebuild: voice.on(2, 'rebuild'),
+};
+const w3 = { at: voice.at(3), honest: voice.on(3, 'honest'), silent: voice.on(3, 'silent'), wrong: voice.on(3, 'What can go'), shrugs: voice.on(3, 'just shrugs') };
+const w4 = {
+  at: voice.at(4),
+  effect: voice.on(4, 'as an Effect'),
+  sits: voice.on(4, 'sits'),
+  fiber: voice.on(4, 'fiber'),
+  creation: voice.on(4, 'Creation'),
+  execution: voice.on(4, 'execution'),
+  gap: voice.on(4, 'that gap'),
+};
+const w5 = {
+  at: voice.at(5),
+  one: voice.on(5, 'attempt one'),
+  survives: voice.on(5, 'survives'),
+  retry: voice.on(5, 'Retry'),
+  two: voice.on(5, 'attempt two'),
+  three: voice.on(5, 'attempt three'),
+  lands: voice.on(5, 'lands'),
+};
+const w6 = {
+  at: voice.at(6),
+  races: voice.on(6, 'races'),
+  time: voice.on(6, 'time runs out'),
+  interrupted: voice.on(6, 'interrupted'),
+  signal: voice.on(6, 'its signal'),
+  only: voice.on(6, 'Only a fetch'),
+};
+const w7 = { at: voice.at(7), typed: voice.on(7, 'typed'), red: voice.on(7, 'the red channel'), recovery: voice.on(7, 'recovery'), guess: voice.on(7, 'not a guess') };
+const w8 = {
+  at: voice.at(8),
+  frozen: voice.on(8, 'immutable'),
+  success: voice.on(8, 'success'),
+  failure: voice.on(8, 'failure'),
+  requirements: voice.on(8, 'requirements'),
+  pipes: voice.on(8, 'Pipes'),
+  fibers: voice.on(8, 'Fibers'),
+};
+const w9 = {
+  at: voice.at(9),
+  retry: voice.on(9, 'retry and'),
+  timeout: voice.on(9, 'timeout'),
+  runs: voice.on(9, 'runs everything'),
+  payment: voice.on(9, 'payment'),
+  key: voice.on(9, 'idempotency'),
 };
 
-// recap mini-panels (the whole book in four cards)
-const RECAP = [
-  { x: 110, title: 'a description', code: 'op: "Sync"', note: 'creating runs nothing' },
-  { x: 402, title: 'the contract', code: 'Effect<A, E, R>', note: 'yields · fails · needs' },
-  { x: 694, title: 'the plumbing', code: 'map · flatMap · pipe', note: 'bigger descriptions' },
-  { x: 986, title: 'the run', code: 'fiber → Exit', note: 'walk the tree' },
-] as const;
-const RECAP_Y = 170;
-const RECAP_W = 184;
-const RECAP_H = 120;
+// ── layout ─────────────────────────────────────────────────────────────────
+const UP_Y = 160; // the Promise lane
+const LO_Y = 370; // the Effect lane
+const OBJ_X = 200;
+const AX0 = 470;
+const AX1 = 960;
+const SERVER = { x: 1130, y: 280, w: 120, h: 330 };
+const CARD5 = { x: 300, y: 270, w: 380, h: 220 };
+const FINAL = { x: 500, y: 250, w: 500, h: 280 };
 
-// camera marks
-// visible x-range is x ± 640/k: keep the promise chip (x 100) and the server (x ~1062) in frame
-const CAM_P: CameraState = { x: 570, y: 210, k: 1.25 };
-const CAM_P_SETTLE: CameraState = { x: 590, y: 250, k: 1.2 };
-const CAM_E: CameraState = { x: 580, y: 350, k: 1.2 };
-const CAM_LANES: CameraState = { x: 640, y: 340, k: 1.1 };
-const CAM_WIDE: CameraState = CAMERA_HOME;
-
-export interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  pU: ChannelRef<number>;
-  pFuse: ChannelRef<number>;
-  pSettle: ChannelRef<number>;
-  pType: ChannelRef<number>;
-  eU: ChannelRef<number>;
-  att1: ChannelRef<number>;
-  retryU: ChannelRef<number>;
-  att2: ChannelRef<number>;
-  att3: ChannelRef<number>;
-  cutRun: ChannelRef<number>;
-  cutU: ChannelRef<number>;
-  typesU: ChannelRef<number>;
-  laneDim: ChannelRef<number>;
-  recapU: ChannelRef<number>;
-  closeU: ChannelRef<number>;
-}
-
-export function buildScene(): Scene {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', { x: 640, y: 330, k: 1.06 }, cameraInterp);
-  const pU = tl.channel('pU', 0);
-  const pFuse = tl.channel('pFuse', 0);
-  const pSettle = tl.channel('pSettle', 0);
-  const pType = tl.channel('pType', 0);
-  const eU = tl.channel('eU', 0);
-  const att1 = tl.channel('att1', 0);
-  const retryU = tl.channel('retryU', 0);
-  const att2 = tl.channel('att2', 0);
-  const att3 = tl.channel('att3', 0);
-  const cutRun = tl.channel('cutRun', 0);
-  const cutU = tl.channel('cutU', 0);
-  const typesU = tl.channel('typesU', 0);
-  const laneDim = tl.channel('laneDim', 1);
-  const recapU = tl.channel('recapU', 0);
-  const closeU = tl.channel('closeU', 0);
-
-  // — Beat 1 · hook —
-  tl.caption({
-    at: 0.5,
-    dur: 6.0,
-    text: 'Time to settle an old rivalry. The language already has a way to talk about the future: the promise. So why does Effect insist on lazy descriptions?',
-  });
-  tl.tween(cam, CAM_LANES, { at: 0.8, dur: 2.0, ease: ease.move });
-  tl.hold(6.5, 0.5);
-
-  // — Beat 2 · a promise is born running —
-  tl.caption({
-    at: 7.2,
-    dur: 6.6,
-    text: 'Watch the moment a promise is born. It is already running. Creating a promise and starting the work are the same event; there is no gap left to make a decision in.',
-  });
-  tl.tween(pU, 1, { at: 7.4, dur: 0.7, ease: ease.enter });
-  tl.tween(cam, CAM_P, { at: 7.6, dur: 1.4, ease: ease.move });
-  tl.tween(pFuse, 1, { at: 8.4, dur: 1.6, ease: ease.linear });
-  tl.hold(13.4, 0.4);
-
-  // — Beat 3 · settles once, cached forever —
-  tl.caption({
-    at: 14.0,
-    dur: 6.6,
-    text: 'And a promise settles exactly once, then caches its answer forever. This request failed, so the promise is spent. To try again, you have to rebuild it yourself, from scratch.',
-  });
-  tl.tween(cam, CAM_P_SETTLE, { at: 14.2, dur: 1.3, ease: ease.move });
-  tl.tween(pSettle, 1, { at: 14.8, dur: 0.9, ease: ease.enter });
-  tl.hold(20.2, 0.4);
-
-  // — Beat 4 · the shrugging type —
-  tl.caption({
-    at: 20.8,
-    dur: 5.6,
-    text: 'Its type is honest about success and silent about everything else: a promise of a response. What can go wrong? The type just shrugs.',
-  });
-  tl.tween(pType, 1, { at: 21.4, dur: 0.8, ease: ease.enter });
-  tl.hold(26.0, 0.4);
-
-  // — Beat 5 · the effect lane: inert until picked up —
-  tl.caption({
-    at: 26.6,
-    dur: 7.0,
-    text: 'Now the same request as an Effect. The card just sits there, inert, until a fiber picks it up. Creation and execution are two different moments, and that gap is where the power lives.',
-  });
-  tl.tween(eU, 1, { at: 27.0, dur: 0.8, ease: ease.enter });
-  tl.tween(cam, CAM_E, { at: 27.2, dur: 1.5, ease: ease.move });
-  tl.hold(33.2, 0.4);
-
-  // — Beat 6 · retry the same card —
-  tl.caption({
-    at: 33.8,
-    dur: 7.6,
-    text: 'The server is flaky, and attempt one fails. But the description survives its own failure. Retry hands the very same card back to the runtime: attempt two fails, attempt three lands.',
-  });
-  tl.tween(att1, 1, { at: 34.2, dur: 1.6, ease: ease.linear });
-  tl.tween(retryU, 1, { at: 36.0, dur: 0.6, ease: ease.enter });
-  tl.tween(att2, 1, { at: 36.8, dur: 1.5, ease: ease.linear });
-  tl.tween(att3, 1, { at: 38.6, dur: 1.5, ease: ease.linear });
-  tl.hold(41.8, 0.4);
-
-  // — Beat 7 · timeout + interruption —
-  tl.caption({
-    at: 42.4,
-    dur: 7.2,
-    text: 'Timeout is the same trick: race the description against a clock. If time runs out, the runtime interrupts the fiber, and the abort signal reaches down to cancel the real request.',
-  });
-  tl.tween(cutRun, 0.3, { at: 43.2, dur: 1.2, ease: ease.linear });
-  tl.tween(cutU, 1, { at: 44.8, dur: 0.7, ease: ease.pop });
-  tl.hold(49.2, 0.4);
-
-  // — Beat 8 · typed all the way down —
-  tl.caption({
-    at: 49.8,
-    dur: 6.0,
-    text: 'And failures stay typed the whole way down: the red channel still names its errors, so recovery is a checked branch, not a guess in a catch block.',
-  });
-  tl.tween(typesU, 1, { at: 50.4, dur: 0.8, ease: ease.enter });
-  tl.tween(cam, CAM_LANES, { at: 50.2, dur: 1.4, ease: ease.move });
-  tl.hold(55.4, 0.4);
-
-  // — Beat 9 · recap the journey —
-  tl.caption({
-    at: 56.2,
-    dur: 7.2,
-    text: 'So retrace the journey. An Effect is a frozen description. Its type carries success, failure, and requirements. Pipes compose bigger descriptions. Fibers walk them to an exit.',
-  });
-  tl.tween(laneDim, 0, { at: 56.4, dur: 1.2, ease: ease.move });
-  tl.tween(cam, CAM_WIDE, { at: 56.4, dur: 1.6, ease: ease.move });
-  tl.tween(recapU, 1, { at: 57.2, dur: 2.6, ease: ease.move });
-  tl.hold(63.6, 0.4);
-
-  // — Beat 10 · close the book —
-  tl.caption({
-    at: 64.4,
-    dur: 7.6,
-    text: 'And because nothing runs until you say so, you get retry, timeout, and interruption almost for free. Those are the good parts. This is book one. The series continues from here.',
-  });
-  tl.tween(closeU, 1, { at: 66.0, dur: 0.9, ease: ease.enter });
-  tl.hold(71.6, 1.6);
-
-  return {
-    tl,
-    cam,
-    pU,
-    pFuse,
-    pSettle,
-    pType,
-    eU,
-    att1,
-    retryU,
-    att2,
-    att3,
-    cutRun,
-    cutU,
-    typesU,
-    laneDim,
-    recapU,
-    closeU,
-  };
+  voice.captions(tl);
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
+  return { tl, clock };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render — pure function of the sampled state.
-// ---------------------------------------------------------------------------
-
-function Server({ x, y, label }: { x: number; y: number; label: string }) {
+// ── pieces ─────────────────────────────────────────────────────────────────
+function PromiseOrb({ x, y, r, spent, opacity }: { x: number; y: number; r: number; spent: number; opacity: number }) {
+  if (opacity <= 0.01) return null;
+  const base = mix('#b9c3d1', '#5d6674', spent);
   return (
-    <g>
-      <rect x={x} y={y} width={SERVER_W} height={64} rx={10} fill={colors.PANEL} stroke={colors.GRID} />
-      {[0, 1, 2].map((i) => (
-        <line key={i} x1={x + 14} y1={y + 16 + i * 16} x2={x + SERVER_W - 14} y2={y + 16 + i * 16} stroke={colors.MUTED} strokeWidth={2} opacity={0.5} />
-      ))}
-      <text x={x + SERVER_W / 2} y={y + 84} textAnchor="middle" fill={colors.TEXT} opacity={0.85} fontSize={14}>
-        {label}
-      </text>
+    <g opacity={opacity}>
+      <ellipse cx={x} cy={y + r + 10} rx={r * 0.9} ry={r * 0.18} fill="rgba(0,0,0,0.4)" />
+      <circle cx={x} cy={y} r={r} fill={base} />
+      <circle cx={x} cy={y} r={r} fill={`url(#${UID}-orb)`} />
+      <ellipse cx={x - r * 0.32} cy={y - r * 0.4} rx={r * 0.34} ry={r * 0.2} fill="#ffffff" opacity={0.55 * (1 - spent * 0.7)} />
     </g>
   );
 }
-
-function AttemptDot({ u, n }: { u: number; n: number }) {
-  if (u <= 0.005 || u >= 0.995) return null;
-  const x = attemptPos(u, E_LANE.cardX + CARD_W, E_LANE.serverX - 12, true);
-  const returning = u > 0.5;
+function Server({ opacity, lit, label }: { opacity: number; lit: number; label: string }) {
+  if (opacity <= 0.01) return null;
+  const { x, y, w, h } = SERVER;
   return (
-    <g>
-      <circle cx={x} cy={E_LANE.trackY} r={9} fill={returning ? colors.NEGATIVE : colors.ACCENT} />
-      <text x={x} y={E_LANE.trackY - 16} textAnchor="middle" fill={returning ? colors.NEGATIVE : colors.ACCENT} fontSize={14} fontFamily="monospace">
-        attempt {n}
-      </text>
+    <g opacity={opacity}>
+      <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={14} fill="#1b2230" stroke={mix('#6b7a92', '#ffffff', lit)} strokeWidth={3} />
+      {Array.from({ length: 6 }, (_, i) => (
+        <g key={i}>
+          <rect x={x - w / 2 + 14} y={y - h / 2 + 22 + i * 50} width={w - 28} height={34} rx={6} fill="#252f40" />
+          <circle cx={x + w / 2 - 26} cy={y - h / 2 + 39 + i * 50} r={5} fill={i % 2 ? GREEN_LIT : GOLD_LIT} opacity={0.5 + 0.5 * lit} />
+        </g>
+      ))}
+      <Txt x={x} y={y + h / 2 + 30} size={26} color={SOFT}>
+        {label}
+      </Txt>
+    </g>
+  );
+}
+function Packet({ x, y, kind, opacity }: { x: number; y: number; kind: 'go' | 'bad' | 'good'; opacity: number }) {
+  if (opacity <= 0.01) return null;
+  const c = kind === 'go' ? GOLD_LIT : kind === 'bad' ? RED_LIT : GREEN_LIT;
+  return (
+    <g opacity={opacity}>
+      <circle cx={x} cy={y} r={20} fill={rgbaHex(c, 0.25)} />
+      <circle cx={x} cy={y} r={11} fill={c} />
+      {kind === 'bad' && <Cross x={x} y={y - 34} r={11} w={5} />}
+      {kind === 'good' && <Tick x={x} y={y - 34} r={12} w={5} />}
+    </g>
+  );
+}
+function rgbaHex(c: string, a: number) {
+  const h = c.replace('#', '');
+  return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`;
+}
+/** A request's flight there and back: p 0..1 out, 1..2 back */
+function flight(T: number, out: number, outDur: number, back: number, backDur: number) {
+  if (T < out) return -1;
+  if (T < out + outDur) return (T - out) / outDur;
+  if (T < back) return 1;
+  if (T < back + backDur) return 1 + (T - back) / backDur;
+  return 2;
+}
+function Axis({ y, opacity, marks, gap }: { y: number; opacity: number; marks: { x: number; label: string; color: string; p: number; below?: boolean }[]; gap?: { x0: number; x1: number; p: number; label: string; color: string } }) {
+  if (opacity <= 0.01) return null;
+  return (
+    <g opacity={opacity}>
+      <line x1={AX0} x2={AX1} y1={y} y2={y} stroke={DIM} strokeWidth={3} strokeLinecap="round" />
+      <path d={`M ${AX1} ${y - 8} L ${AX1 + 16} ${y} L ${AX1} ${y + 8} Z`} fill={DIM} />
+      <Txt x={AX1 + 26} y={y} size={22} color={DIM} anchor="start" weight={500}>
+        time
+      </Txt>
+      {marks.map((m, i) =>
+        m.p > 0.01 ? (
+          <g key={i} opacity={m.p} transform={`translate(0,${(1 - m.p) * (m.below ? 20 : -20)})`}>
+            <line x1={m.x} x2={m.x} y1={m.below ? y + 6 : y - 36} y2={m.below ? y + 36 : y - 6} stroke={m.color} strokeWidth={5} strokeLinecap="round" />
+            <Txt x={m.x} y={m.below ? y + 56 : y - 54} size={28} color={m.color}>
+              {m.label}
+            </Txt>
+          </g>
+        ) : null,
+      )}
+      {gap && gap.p > 0.01 && (
+        <g opacity={gap.p}>
+          <path d={`M ${gap.x0 + 8} ${y + 22} L ${gap.x0 + 8} ${y + 32} L ${gap.x1 - 8} ${y + 32} L ${gap.x1 - 8} ${y + 22}`} fill="none" stroke={gap.color} strokeWidth={4} />
+          <Txt x={(gap.x0 + gap.x1) / 2} y={y + 58} size={28} color={gap.color} weight={700}>
+            {gap.label}
+          </Txt>
+        </g>
+      )}
     </g>
   );
 }
 
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const pU = s.get(scene.pU);
-  const pFuse = s.get(scene.pFuse);
-  const pSettle = s.get(scene.pSettle);
-  const pType = s.get(scene.pType);
-  const eU = s.get(scene.eU);
-  const att1 = s.get(scene.att1);
-  const retryU = s.get(scene.retryU);
-  const att2 = s.get(scene.att2);
-  const att3 = s.get(scene.att3);
-  const cutRun = s.get(scene.cutRun);
-  const cutU = s.get(scene.cutU);
-  const typesU = s.get(scene.typesU);
-  const laneDim = s.get(scene.laneDim);
-  const recapU = s.get(scene.recapU);
-  const closeU = s.get(scene.closeU);
+  const T = s.get(scene.clock);
 
-  const fuseX = lerp(P_LANE.chipX + 292, P_LANE.serverX - 12, pFuse);
-  const att3X = attemptPos(att3, E_LANE.cardX + CARD_W, E_LANE.serverX - 12, false);
-  const cutX = attemptPos(cutRun, E_LANE.cardX + CARD_W, E_LANE.serverX - 12, false);
+  // ── line 0 → lanes ──
+  const toLanes = win(T, w1.at, 1.0, ease.move);
+  const orb = { x: lerp(380, OBJ_X, toLanes), y: lerp(270, UP_Y, toLanes), r: lerp(96, 62, toLanes) };
+  const bornPop = 1 + 0.15 * blip(T, w1.born - 0.1, 0.6);
+  const upperOut = win(T, w5.at, 0.8, ease.move);
+  const orbOp = win(T, 0.1, 0.5) * (1 - upperOut);
+  const vsOp = span(T, w0.rivalry - 0.2, w1.at, 0.5, 0.5);
+  const clockOp = span(T, w0.future, w1.at, 0.5, 0.5);
+  const qOp = span(T, w0.lazy - 0.1, w1.at, 0.5, 0.5);
+  const whyLazy = span(T, w0.lazy, w1.at, 0.5, 0.5);
+
+  // the Effect card: line 0 right, lower lane 1–4, centre 5–7, final 8–9
+  const card = path(T, { x: 900, y: 270, w: 330, h: 210 }, [
+    { at: w1.at, dur: 1.0, to: { x: 230, y: LO_Y, w: 300, h: 150 } },
+    { at: w4.effect - 0.4, dur: 0.8, to: { x: 240, y: LO_Y, w: 360, h: 160 } },
+    { at: w5.at, dur: 1.0, to: { x: CARD5.x, y: CARD5.y, w: CARD5.w, h: CARD5.h } },
+    { at: w8.at, dur: 1.2, to: { x: FINAL.x, y: FINAL.y, w: FINAL.w, h: FINAL.h } },
+  ]);
+  const cardTitle = T < w4.effect ? 'Effect' : T < w8.success ? 'Effect<Response, Error>' : '';
+  const cardFrost = clamp01(win(T, w4.sits, 0.8) * (1 - win(T, w4.fiber + 0.5, 0.8)) + span(T, w8.frozen, D + 1, 0.8, 0.5));
+  const cardGlow = Math.max(span(T, w4.fiber + 0.5, w5.at, 0.4, 0.5), blip(T, w5.survives, 1.4), blip(T, w5.retry + 1.6, 1.0));
+
+  // lower lane bits
+  const lowerGlow = blip(T, w4.effect, 1.2);
+  const effFiber = win(T, w4.fiber - 0.3, 1.0, ease.move);
+  const fiberLane = { x: lerp(-40, card.x, effFiber), y: card.y + card.h / 2 + 6 };
+  const fiberOp = effFiber * (1 - win(T, w7.at, 0.6));
+
+  // server
+  const serverOp = Math.max(span(T, w1.already - 0.2, w3.at, 0.5, 0.5), span(T, w4.sits, w7.at, 0.5, 0.6));
+  const serverLabel = T > w5.at ? 'server (flaky)' : 'server';
+
+  // ── line 1: promise runs at once ──
+  const req1 = flight(T, w1.already, 1.0, w2.settles - 0.8, 0.8);
+  const running = span(T, w1.already, w2.settles, 0.3, 0.3);
+  const alreadyLabel = span(T, w1.already, w1.creating - 0.3, 0.4, 0.4);
+  const upAxis = Math.max(span(T, w1.creating - 0.2, w2.at, 0.5, 0.5), span(T, w4.creation - 0.2, w5.at, 0.5, 0.5));
+  const upCreate = Math.max(win(T, w1.creating, 0.5, ease.pop) * (1 - win(T, w2.at, 0.5)), win(T, w4.creation, 0.5, ease.pop));
+  const upStart = Math.max(win(T, w1.starting, 0.5, ease.pop) * (1 - win(T, w2.at, 0.5)), win(T, w4.creation + 0.3, 0.5, ease.pop));
+  const sameRing = blip(T, w1.same, 1.2);
+  const noGap = Math.max(span(T, w1.gap, w2.at, 0.4, 0.5), span(T, w4.creation + 0.6, w5.at, 0.4, 0.5));
+
+  // ── line 2: settles once, spent, rebuilt ──
+  const rejected = win(T, w2.settles, 0.5);
+  const lock = win(T, w2.caches, 0.6, ease.pop);
+  const failedPulse = blip(T, w2.failed, 1.0);
+  const spentLabel = span(T, w2.spent, w3.at, 0.4, 0.5);
+  const settledLabel = span(T, w2.settles + 0.4, w3.at, 0.4, 0.5);
+  const orb2 = win(T, w2.rebuild, 0.6, ease.pop) * (1 - win(T, w3.at, 0.5));
+  const req2 = flight(T, w2.rebuild + 0.3, 1.0, D + 10, 1);
+  const rebuildLabel = span(T, w2.rebuild + 0.2, w3.at, 0.4, 0.5);
+
+  // ── line 3: Promise<Response> ──
+  const typeOp = span(T, w3.at + 0.1, w4.at, 0.5, 0.5);
+  const respGlow = win(T, w3.honest, 0.5);
+  const slot = win(T, w3.silent, 0.5);
+  const qPulse = 1 + 0.25 * blip(T, w3.wrong, 0.8);
+  const shrug = win(T, w3.shrugs - 0.3, 0.5);
+  const orbShrinkL3 = win(T, w3.at, 0.6) * (1 - win(T, w4.at, 0.6));
+
+  // ── line 4: the gap ──
+  const loCreate = win(T, w4.creation, 0.5, ease.pop);
+  const loRun = win(T, w4.execution, 0.5, ease.pop);
+  const loGap = win(T, w4.gap, 0.6);
+  const loAxis = span(T, w4.creation - 0.2, w5.at, 0.5, 0.5);
+  const noArrows = span(T, w4.sits + 0.3, w4.fiber, 0.4, 0.4);
+
+  // ── line 5: retry ──
+  const P0 = CARD5.x + CARD5.w / 2 + 20;
+  const P1 = SERVER.x - SERVER.w / 2 - 10;
+  const PY = CARD5.y;
+  const att = [
+    flight(T, w5.one - 0.8, 0.7, w5.one - 0.1, 0.6),
+    flight(T, w5.two - 0.9, 0.6, w5.two - 0.2, 0.5),
+    flight(T, w5.three - 0.6, 0.5, w5.three + 0.0, 0.5),
+  ];
+  const attRow = (i: number) => span(T, [w5.one + 0.4, w5.two + 0.5, w5.lands][i], w6.at, 0.3, 0.5);
+  const retryLoop = span(T, w5.retry, w6.at, 0.6, 0.5);
+  const retryCode = span(T, w5.retry + 0.3, w6.at, 0.5, 0.5);
+  const respIn = span(T, w5.lands, w6.at, 0.4, 0.5);
+
+  // ── line 6: timeout ──
+  const clockBar = span(T, w6.races - 0.2, w7.at, 0.4, 0.5);
+  const clockFill = clamp01((T - w6.races) / (w6.time + 0.6 - w6.races));
+  const slowReq = T >= w6.races && T < w6.only ? clamp01((T - w6.races) / 8) * 0.6 : -1;
+  const cut = win(T, w6.interrupted, 0.4);
+  const flag = span(T, w6.signal, w7.at, 0.4, 0.5);
+  const twoFetch = span(T, w6.only - 0.1, w7.at, 0.5, 0.5);
+  const keepGoing = clamp01((T - w6.only) / 2.4);
+  const stopAt = 0.42;
+
+  // ── line 7: typed recovery ──
+  const eChute = span(T, w7.typed - 0.3, D + 1, 0.6, 0.5);
+  const httpOut = win(T, w7.red, 0.8, ease.move);
+  const httpOp = span(T, w7.red, w8.at, 0.3, 0.5);
+  const fork = span(T, w7.recovery, w8.at, 0.6, 0.5);
+  const checked = win(T, w7.recovery + 0.6, 0.4, ease.pop);
+  const catchOp = span(T, w7.guess - 0.1, w8.at, 0.4, 0.5);
+  const catchStrike = win(T, w7.guess + 0.5, 0.5, ease.move);
+  const typeAfter = span(T, w7.recovery + 0.8, w8.at, 0.5, 0.5);
+
+  // ── line 8: the journey ──
+  const frozenLabel = span(T, w8.frozen, w9.at, 0.5, 0.5);
+  const titleU = win(T, w8.success - 0.6, 0.5);
+  const aIn = win(T, w8.success, 0.5, ease.pop);
+  const rIn = win(T, w8.requirements, 0.5, ease.pop);
+  const pipeIn = span(T, w8.pipes, w9.at, 0.7, 0.5);
+  const exitIn = span(T, w8.fibers, w9.at, 0.6, 0.5);
+  const fiberRun = win(T, w8.fibers, 1.0, ease.move);
+
+  // ── line 9: free retry and timeout; the payment ──
+  const loop9 = win(T, w9.retry, 0.6);
+  const clock9 = win(T, w9.timeout, 0.6);
+  const pay1 = win(T, w9.runs - 0.2, 0.5, ease.pop);
+  const pay2 = win(T, w9.runs + 0.6, 0.5, ease.pop);
+  const allAgain = win(T, w9.runs, 0.5);
+  const keyIn = win(T, w9.key - 0.5, 0.6, ease.pop);
+  const grey = win(T, w9.key + 0.4, 0.6);
+
+  const loop = (cx: number, cy: number, r: number, op: number, color: string, label: string, labelX: number, labelY: number) =>
+    op > 0.01 ? (
+      <g opacity={op}>
+        <g transform={`rotate(${T * 50},${cx},${cy})`}>
+          <path d={`M ${cx + r} ${cy} A ${r} ${r} 0 1 1 ${cx} ${cy - r}`} fill="none" stroke={color} strokeWidth={4} />
+          <path d={`M ${cx - 12} ${cy - r - 10} L ${cx + 2} ${cy - r} L ${cx - 12} ${cy - r + 10}`} fill="none" stroke={color} strokeWidth={4} strokeLinecap="round" />
+        </g>
+        <Txt x={labelX} y={labelY} size={28} color={color} weight={700}>
+          {label}
+        </Txt>
+      </g>
+    ) : null;
+
+  const titleParts = effectType('A', 'E', 'R');
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        {/* ================= promise lane ================= */}
-        {pU > 0.01 && (
-          <g opacity={pU * laneDim}>
-            <text x={P_LANE.chipX} y={98} fill={colors.WARM} fontSize={14} fontWeight={600}>
-              the promise lane
-            </text>
-            <rect x={P_LANE.chipX} y={P_LANE.chipY} width={292} height={52} rx={10} fill={colors.PANEL} stroke={colors.WARM} strokeWidth={1.4} />
-            <text x={P_LANE.chipX + 18} y={P_LANE.chipY + 32} fill={colors.TEXT} fontSize={14} fontFamily="monospace">
-              const p = fetch(url)
-            </text>
-            <line x1={P_LANE.chipX + 292} y1={P_LANE.trackY} x2={P_LANE.serverX} y2={P_LANE.trackY} stroke={colors.GRID} strokeWidth={6} strokeLinecap="round" opacity={0.6} />
-            <Server x={P_LANE.serverX} y={P_LANE.trackY - 32} label="the server" />
-            {/* the lit fuse: running the instant it exists */}
-            {pFuse > 0.01 && pFuse < 0.99 && (
-              <g>
-                <circle cx={fuseX} cy={P_LANE.trackY} r={9} fill={colors.WARM} />
-                <circle cx={fuseX} cy={P_LANE.trackY} r={15} fill="none" stroke={colors.WARM} strokeWidth={1.5} opacity={0.5} />
+    <g>
+      <CastDefs uid={UID} />
+      <defs>
+        <radialGradient id={`${UID}-orb`} cx="0.35" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="rgba(255,255,255,0.35)" />
+          <stop offset="0.6" stopColor="rgba(255,255,255,0)" />
+          <stop offset="1" stopColor="rgba(0,0,0,0.45)" />
+        </radialGradient>
+      </defs>
+      <Dust T={T} />
+
+      {/* ── line 0 ── */}
+      <Txt x={640} y={272} size={56} color={INK} weight={800} opacity={vsOp}>
+        vs
+      </Txt>
+      {clockOp > 0.01 && (
+        <g opacity={clockOp} transform={`translate(380,110)`}>
+          <circle r={34} fill="#1c2433" stroke={SOFT} strokeWidth={3} />
+          <line x1={0} y1={0} x2={0} y2={-22} stroke={SOFT} strokeWidth={4} strokeLinecap="round" />
+          <line x1={0} y1={0} x2={16 * Math.cos(T * 1.5)} y2={16 * Math.sin(T * 1.5)} stroke={SOFT} strokeWidth={4} strokeLinecap="round" />
+        </g>
+      )}
+      <Txt x={900} y={110} size={72} color={GOLD_LIT} weight={800} opacity={qOp}>
+        ?
+      </Txt>
+      <Txt x={900} y={430} size={34} color={GOLD_LIT} weight={700} opacity={whyLazy}>
+        why lazy?
+      </Txt>
+
+      {/* ── the server ── */}
+      <Server opacity={serverOp} lit={0.4 + 0.6 * running} label={serverLabel} />
+      <Txt x={SERVER.x - 84} y={LO_Y - 10} size={24} color={DIM} opacity={noArrows} anchor="end">
+        <tspan>nothing sent</tspan>
+      </Txt>
+
+      {/* ── the Promise lane ── */}
+      {orbOp > 0.01 && (
+        <g>
+          <g transform={`translate(${orb.x},${orb.y}) scale(${bornPop * (1 - 0.25 * orbShrinkL3)}) translate(${-orb.x},${-orb.y})`}>
+            <PromiseOrb x={orb.x} y={orb.y} r={orb.r} spent={rejected} opacity={orbOp} />
+            {running > 0.01 && (
+              <g opacity={running} transform={`rotate(${T * 220},${orb.x},${orb.y})`}>
+                <circle cx={orb.x} cy={orb.y} r={orb.r + 14} fill="none" stroke={GOLD_LIT} strokeWidth={4} strokeDasharray="40 22" />
               </g>
             )}
-            {pFuse > 0.3 && (
-              <text x={P_LANE.chipX + 320} y={P_LANE.trackY + 34} fill={colors.WARM} fontSize={12} fontStyle="italic">
-                already running — no gap between creating and starting
-              </text>
-            )}
-            {/* settled and cached */}
-            {pSettle > 0.01 && (
-              <g opacity={pSettle}>
-                <rect x={P_LANE.chipX + 340} y={P_LANE.chipY - 4} width={360} height={40} rx={10} fill="#180a10" stroke={colors.NEGATIVE} strokeWidth={1.4} />
-                <text x={P_LANE.chipX + 358} y={P_LANE.chipY + 21} fill={colors.NEGATIVE} fontSize={14} fontFamily="monospace">
-                  settled: rejected · cached forever
-                </text>
-              </g>
-            )}
-            {pType > 0.01 && (
-              <g opacity={pType}>
-                <rect x={P_LANE.chipX} y={P_LANE.chipY + 66} width={310} height={48} rx={10} fill={colors.BG} stroke={colors.GRID} />
-                <text x={P_LANE.chipX + 16} y={P_LANE.chipY + 86} fill={colors.TEXT} fontSize={12} fontFamily="monospace">
-                  {'Promise<Response>'}
-                </text>
-                <text x={P_LANE.chipX + 16} y={P_LANE.chipY + 104} fill={colors.TEXT} fontSize={12} fontFamily="monospace">
-                  errors: unknown — the type shrugs
-                </text>
+            {lock > 0.01 && (
+              <g opacity={lock * orbOp} transform={`translate(${orb.x},${orb.y + 6}) scale(${0.6 + 0.4 * lock})`}>
+                <path d="M -16 -6 L -16 -20 A 16 16 0 0 1 16 -20 L 16 -6" fill="none" stroke="#e8edf3" strokeWidth={6} />
+                <rect x={-24} y={-8} width={48} height={38} rx={6} fill="#e8edf3" />
+                <circle cx={0} cy={8} r={5} fill="#3b4250" />
               </g>
             )}
           </g>
-        )}
-
-        {/* ================= effect lane ================= */}
-        {eU > 0.01 && (
-          <g opacity={eU * laneDim}>
-            <text x={E_LANE.cardX} y={E_LANE.cardY - 22} fill={colors.ACCENT} fontSize={14} fontWeight={600}>
-              the effect lane
-            </text>
-            {/* the inert card */}
-            <rect x={E_LANE.cardX} y={E_LANE.cardY} width={CARD_W} height={110} rx={12} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.6} />
-            <rect x={E_LANE.cardX + 14} y={E_LANE.cardY + 12} width={118} height={20} rx={10} fill={colors.BG} stroke={colors.GRID} />
-            <text x={E_LANE.cardX + 73} y={E_LANE.cardY + 26} textAnchor="middle" fill={colors.ACCENT} fontSize={12} fontFamily="monospace">
-              a description
-            </text>
-            <text x={E_LANE.cardX + 16} y={E_LANE.cardY + 54} fill={colors.TEXT} fontSize={12} fontFamily="monospace">
-              Effect.tryPromise({'{'}
-            </text>
-            <text x={E_LANE.cardX + 16} y={E_LANE.cardY + 72} fill={colors.TEXT} fontSize={12} fontFamily="monospace">
-              {'  try: (signal) => fetch(url),'}
-            </text>
-            <text x={E_LANE.cardX + 16} y={E_LANE.cardY + 90} fill={colors.TEXT} fontSize={12} fontFamily="monospace">
-              {'  catch: (e) => new HttpError(e) })'}
-            </text>
-            <line x1={E_LANE.cardX + CARD_W} y1={E_LANE.trackY} x2={E_LANE.serverX} y2={E_LANE.trackY} stroke={colors.GRID} strokeWidth={6} strokeLinecap="round" opacity={0.6} />
-            <Server x={E_LANE.serverX} y={E_LANE.trackY - 32} label="the same flaky server" />
-
-            {/* attempts 1 and 2 bounce; attempt 3 lands */}
-            <AttemptDot u={att1} n={1} />
-            <AttemptDot u={att2} n={2} />
-            {att3 > 0.005 && att3 < 0.995 && (
-              <g>
-                <circle cx={att3X} cy={E_LANE.trackY} r={9} fill={colors.ACCENT} />
-                <text x={att3X} y={E_LANE.trackY - 16} textAnchor="middle" fill={colors.ACCENT} fontSize={14} fontFamily="monospace">
-                  attempt 3
-                </text>
-              </g>
-            )}
-            {att3 >= 0.995 && (
-              <g>
-                <circle cx={E_LANE.serverX + SERVER_W / 2} cy={E_LANE.trackY - 52} r={13} fill={colors.POSITIVE} />
-                <text x={E_LANE.serverX + SERVER_W / 2} y={E_LANE.trackY - 47} textAnchor="middle" fill={colors.BG} fontSize={13} fontWeight={700}>
-                  ✓
-                </text>
-              </g>
-            )}
-            {att1 > 0.5 && (
-              <text x={E_LANE.serverX - 30} y={E_LANE.trackY - 62} fill={colors.NEGATIVE} fontSize={14} fontWeight={700} opacity={clamp01((att1 - 0.5) * 4)}>
-                ✕
-              </text>
-            )}
-            {att2 > 0.5 && (
-              <text x={E_LANE.serverX - 12} y={E_LANE.trackY - 62} fill={colors.NEGATIVE} fontSize={14} fontWeight={700} opacity={clamp01((att2 - 0.5) * 4)}>
-                ✕
-              </text>
-            )}
-
-            {/* the retry chip: the SAME card loops back */}
-            {retryU > 0.01 && (
-              <g opacity={retryU}>
-                <rect x={RETRY_X} y={RETRY_Y} width={RETRY_W} height={36} rx={10} fill={colors.BG} stroke={colors.POSITIVE} strokeWidth={1.3} />
-                <text x={RETRY_X + 16} y={RETRY_Y + 23} fill={colors.POSITIVE} fontSize={14} fontFamily="monospace">
-                  Effect.retry(request, policy)
-                </text>
-                {/* loop arrow: the failed attempt leaves the server and drops into the retry chip */}
-                <path
-                  d={`M ${E_LANE.serverX + 2} ${E_LANE.trackY + 20} C ${E_LANE.serverX - 40} ${E_LANE.trackY + 34}, ${RETRY_X + RETRY_W + 60} ${RETRY_Y - 6}, ${RETRY_X + RETRY_W + 2} ${RETRY_Y + 18}`}
-                  fill="none"
-                  stroke={colors.POSITIVE}
-                  strokeWidth={1.6}
-                  strokeDasharray="6 6"
-                  opacity={0.8}
-                />
-                <text x={RETRY_X + RETRY_W / 2} y={RETRY_Y + 58} textAnchor="middle" fill={colors.POSITIVE} fontSize={12} fontStyle="italic">
-                  the very same description, run again
-                </text>
-              </g>
-            )}
-
-            {/* timeout race: the request advances while the clock bar drains; the cut lands when it runs out */}
-            {cutRun > 0.01 && (
-              <g>
-                <text x={RACE_X0} y={RACE_Y - 8} fill={colors.WARM} fontSize={14} fontFamily="monospace">
-                  Effect.timeout
-                </text>
-                <rect x={RACE_X0} y={RACE_Y} width={RACE_X1 - RACE_X0} height={8} rx={4} fill={colors.GRID} />
-                <rect x={RACE_X0} y={RACE_Y} width={(RACE_X1 - RACE_X0) * clamp01(1 - cutRun * 2)} height={8} rx={4} fill={colors.WARM} />
-                {cutU < 0.5 && <circle cx={cutX} cy={E_LANE.trackY} r={9} fill={colors.ACCENT} />}
-              </g>
-            )}
-            {/* timeout: the cut, and the abort wire racing ahead to the server */}
-            {cutU > 0.01 && (
-              <g opacity={cutU}>
-                <line x1={cutX - 9} y1={E_LANE.trackY - 13} x2={cutX + 9} y2={E_LANE.trackY + 13} stroke={colors.NEGATIVE} strokeWidth={2.5} />
-                <line x1={cutX + 9} y1={E_LANE.trackY - 13} x2={cutX - 9} y2={E_LANE.trackY + 13} stroke={colors.NEGATIVE} strokeWidth={2.5} />
-                <text x={cutX} y={E_LANE.trackY + 34} textAnchor="middle" fill={colors.NEGATIVE} fontSize={14}>
-                  fiber interrupted
-                </text>
-                <line x1={cutX + 14} y1={E_LANE.trackY - 4} x2={E_LANE.serverX - 6} y2={E_LANE.trackY - 4} stroke={colors.NEGATIVE} strokeWidth={1.4} strokeDasharray="4 5" opacity={0.9} />
-                <text x={E_LANE.serverX - 16} y={E_LANE.trackY - 26} textAnchor="end" fill={colors.NEGATIVE} fontSize={12} fontStyle="italic">
-                  abort signal cancels the real request
-                </text>
-              </g>
-            )}
-
-            {/* typed all the way down */}
-            {typesU > 0.01 && (
-              <g opacity={typesU}>
-                <rect x={E_LANE.cardX} y={E_LANE.cardY + 118} width={CARD_W} height={34} rx={10} fill={colors.BG} stroke={colors.NEGATIVE} strokeWidth={1.2} />
-                <text x={E_LANE.cardX + 16} y={E_LANE.cardY + 140} fill={colors.NEGATIVE} fontSize={14} fontFamily="monospace">
-                  {'E: HttpError — named, checked'}
-                </text>
-              </g>
-            )}
+          <Txt x={orb.x} y={orb.y + orb.r + (toLanes > 0.5 ? 34 : 44)} size={toLanes > 0.5 ? 28 : 36} color={mix('#e2e8f0', '#8b95a5', rejected)} weight={700} opacity={orbOp}>
+            Promise
+          </Txt>
+          <Txt x={orb.x + orb.r + 24} y={orb.y - 10} size={28} color={GOLD_LIT} anchor="start" opacity={alreadyLabel * (1 - rejected)}>
+            already running
+          </Txt>
+          <Txt x={orb.x + orb.r + 24} y={orb.y - 10} size={28} color={RED_LIT} anchor="start" opacity={settledLabel}>
+            settled: rejected
+          </Txt>
+          <Txt x={orb.x + orb.r + 24} y={orb.y + 28} size={28} color={DIM} anchor="start" opacity={spentLabel}>
+            spent
+          </Txt>
+          {failedPulse > 0.01 && <circle cx={orb.x} cy={orb.y} r={orb.r + 10 + 20 * failedPulse} fill="none" stroke={RED_LIT} strokeWidth={4} opacity={failedPulse} />}
+        </g>
+      )}
+      {/* request of the first promise: arc above the lane */}
+      {req1 >= 0 && req1 < 2 && T < w3.at && (
+        <Packet
+          x={req1 <= 1 ? lerp(OBJ_X + 60, SERVER.x - 70, req1) : lerp(SERVER.x - 70, OBJ_X + 60, req1 - 1)}
+          y={UP_Y - 80 - Math.sin(Math.PI * (req1 % 1)) * 30}
+          kind={req1 <= 1 ? 'go' : 'bad'}
+          opacity={1}
+        />
+      )}
+      {/* the rebuilt promise */}
+      {orb2 > 0.01 && (
+        <g>
+          <PromiseOrb x={OBJ_X + 560} y={UP_Y} r={50} spent={0} opacity={orb2} />
+          <g opacity={orb2} transform={`rotate(${T * 220},${OBJ_X + 560},${UP_Y})`}>
+            <circle cx={OBJ_X + 560} cy={UP_Y} r={64} fill="none" stroke={GOLD_LIT} strokeWidth={4} strokeDasharray="34 20" />
           </g>
-        )}
+          <Txt x={OBJ_X + 560} y={UP_Y + 86} size={26} color={SOFT} opacity={rebuildLabel}>
+            retry = build a new one
+          </Txt>
+        </g>
+      )}
+      {req2 >= 0 && req2 <= 1 && orb2 > 0.01 && (
+        <Packet x={lerp(OBJ_X + 620, SERVER.x - 70, req2)} y={UP_Y - 40} kind="go" opacity={orb2} />
+      )}
+      {/* the upper axis: create = start */}
+      <Axis
+        y={UP_Y + 8}
+        opacity={upAxis * (1 - win(T, w2.at, 0.5)) + (T > w4.at ? upAxis : 0)}
+        marks={[
+          { x: AX0 + 60, label: 'create', color: BLUE_LIT, p: upCreate },
+          { x: AX0 + 60, label: 'start', color: GOLD_LIT, p: upStart, below: true },
+        ]}
+      />
+      {sameRing > 0.01 && <circle cx={AX0 + 60} cy={UP_Y + 8} r={12 + 30 * sameRing} fill="none" stroke={INK} strokeWidth={3} opacity={sameRing} />}
+      <Txt x={AX0 + 250} y={UP_Y - 40} size={30} color={INK} weight={700} opacity={span(T, w1.same, w2.at, 0.4, 0.5) + (T > w4.at ? noGap : 0)}>
+        create = start
+      </Txt>
+      <Txt x={AX0 + 250} y={UP_Y + 50} size={30} color={RED_LIT} weight={700} opacity={noGap}>
+        no gap
+      </Txt>
 
-        {/* ================= the recap: the whole book in four cards ============ */}
-        {recapU > 0.01 && (
-          <g opacity={Math.min(1, recapU * 1.2)}>
-            {RECAP.map((r, i) => {
-              const u = clamp01(recapU * 4 - i * 0.85);
-              if (u <= 0.01) return null;
-              return (
-                <g key={r.title} opacity={u}>
-                  <rect x={r.x} y={RECAP_Y} width={RECAP_W} height={RECAP_H} rx={14} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.4} />
-                  <text x={r.x + RECAP_W / 2} y={RECAP_Y + 34} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontWeight={600}>
-                    {r.title}
-                  </text>
-                  <text x={r.x + RECAP_W / 2} y={RECAP_Y + 64} textAnchor="middle" fill={colors.ACCENT} fontSize={12} fontFamily="monospace">
-                    {r.code}
-                  </text>
-                  <text x={r.x + RECAP_W / 2} y={RECAP_Y + 94} textAnchor="middle" fill={colors.TEXT} opacity={0.8} fontSize={12}>
-                    {r.note}
-                  </text>
-                  {i < RECAP.length - 1 && (
-                    <path d={`M ${r.x + RECAP_W + 12} ${RECAP_Y + RECAP_H / 2} l 76 0 l -10 -6 m 10 6 l -10 6`} stroke={colors.GRID} strokeWidth={2} fill="none" opacity={clamp01(u * 2 - 1)} />
-                  )}
-                </g>
-              );
-            })}
-          </g>
-        )}
+      {/* line 3: the Promise's type */}
+      {typeOp > 0.01 && (
+        <g opacity={typeOp}>
+          <TypeLine
+            x={420}
+            y={UP_Y}
+            anchor="start"
+            size={52}
+            parts={[
+              ['Promise<', '#e2e8f0'],
+              ['Response', mix('#e2e8f0', GREEN_LIT, respGlow)],
+              ['>', '#e2e8f0'],
+            ]}
+          />
+          {slot > 0.01 && (
+            <g opacity={slot}>
+              <rect x={420 + monoW('Promise<Response>', 52) + 30} y={UP_Y - 36} width={150} height={72} rx={12} fill="none" stroke="#8b95a5" strokeWidth={3} strokeDasharray="10 8" />
+              <Txt x={420 + monoW('Promise<Response>', 52) + 105} y={UP_Y + 2} size={52 * qPulse} color="#8b95a5" weight={800}>
+                ?
+              </Txt>
+            </g>
+          )}
+          <Txt x={1040} y={UP_Y + 70} size={28} color={SOFT} opacity={shrug}>
+            errors: not in the type
+          </Txt>
+        </g>
+      )}
 
-        {/* ================= closing panel ================= */}
-        {closeU > 0.01 && (
-          <g opacity={closeU}>
-            <rect x={330} y={356} width={620} height={168} rx={16} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.5} />
-            <text x={640} y={412} textAnchor="middle" fill={colors.TEXT} fontSize={21}>
-              nothing runs until you say so —
-            </text>
-            <text x={640} y={452} textAnchor="middle" fill={colors.ACCENT} fontSize={21} fontWeight={700}>
-              retry · timeout · interruption, for free
-            </text>
-            <text x={640} y={496} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
-              Effect: The Good Parts · book one
-            </text>
+      {/* ── the Effect card ── */}
+      {(
+        <g>
+          <Card
+            uid={UID}
+            x={card.x}
+            y={card.y}
+            w={card.w}
+            h={card.h}
+            title={cardTitle}
+            titleSize={Math.min(cardTitle.length > 10 ? 24 : 32, (card.w - 50) / (0.6 * cardTitle.length))}
+            frost={cardFrost}
+            T={T}
+            glow={Math.max(cardGlow, lowerGlow)}
+          >
+            {T < w8.at ? (
+              <Txt x={card.x} y={card.y + card.h * 0.16} size={card.w > 360 ? 32 : 28} color={CARD_INK} font={mono} weight={700}>
+                fetch(url)
+              </Txt>
+            ) : null}
+          </Card>
+          {titleU > 0.01 && <TypeLine x={card.x} y={card.y - card.h / 2 + 28} parts={titleParts} size={38} opacity={titleU} />}
+        </g>
+      )}
+      {/* line 4: the fiber picks the card up */}
+      <Fiber uid={UID} x={fiberLane.x} y={fiberLane.y} r={20} opacity={fiberOp * (1 - cut * 0.6)} T={T} glow={1 - cut} />
+      <Txt x={fiberLane.x + 30} y={fiberLane.y + 40} size={24} color={GOLD_LIT} anchor="start" opacity={span(T, w4.fiber, w5.at, 0.4, 0.4)}>
+        fiber = one running program
+      </Txt>
+      <Txt x={card.x + card.w / 2 + 24} y={LO_Y - 40} size={28} color={FROST} anchor="start" opacity={span(T, w4.sits, w4.fiber, 0.4, 0.4)}>
+        inert
+      </Txt>
+      <Axis
+        y={LO_Y + 8}
+        opacity={loAxis}
+        marks={[
+          { x: AX0 + 60, label: 'create', color: BLUE_LIT, p: loCreate },
+          { x: AX1 - 80, label: 'run', color: GOLD_LIT, p: loRun },
+        ]}
+        gap={{ x0: AX0 + 60, x1: AX1 - 80, p: loGap, label: 'a decision goes here', color: GREEN_LIT }}
+      />
+
+      {/* ── line 5: retry ── */}
+      {att.map((p, i) => {
+        if (p < 0 || p >= 2 || T > w6.at + 0.5) return null;
+        const back = p > 1;
+        const x = back ? lerp(P1, P0, p - 1) : lerp(P0, P1, p);
+        const kind = !back ? 'go' : i === 2 ? 'good' : 'bad';
+        return <Packet key={i} x={x} y={PY} kind={kind} opacity={1} />;
+      })}
+      {T > w5.at && T < w7.at + 0.6 && (
+        <line x1={P0} x2={P1} y1={PY} y2={PY} stroke="#56627a" strokeWidth={3} strokeDasharray="6 8" opacity={(1 - twoFetch) * win(T, w5.at, 0.6) * (1 - win(T, w7.at, 0.5))} />
+      )}
+      {[0, 1, 2].map((i) => (
+        <g key={i} opacity={attRow(i)}>
+          <Txt x={560} y={110 + i * 46} size={32} color={i === 2 ? GREEN_LIT : RED_LIT} anchor="start" weight={700}>
+            {`attempt ${i + 1} ${i === 2 ? '✓' : '✗'}`}
+          </Txt>
+        </g>
+      ))}
+      {loop(CARD5.x, CARD5.y, 222, retryLoop, GOLD_LIT, '', 0, 0)}
+      <Txt x={760} y={450} size={28} color={GOLD_LIT} font={mono} weight={700} opacity={retryCode}>
+        {'retry(task, { times: 5 })'}
+      </Txt>
+      <Tag x={P0 + 10} y={PY + 52} text="Response" color={GREEN} opacity={respIn} size={24} />
+
+      {/* ── line 6: timeout ── */}
+      {clockBar > 0.01 && (
+        <g opacity={clockBar * (1 - twoFetch)}>
+          <rect x={P0} y={PY + 90} width={P1 - P0} height={22} rx={11} fill="#1c2433" stroke="#56627a" strokeWidth={2} />
+          <rect x={P0} y={PY + 90} width={(P1 - P0) * clockFill} height={22} rx={11} fill={mix(GOLD_LIT, RED_LIT, clockFill)} />
+          <Txt x={P0 + 10} y={PY + 140} size={26} color={SOFT} anchor="start">
+            timeout clock
+          </Txt>
+        </g>
+      )}
+      {slowReq >= 0 && <Packet x={lerp(P0, P1, slowReq)} y={PY} kind="go" opacity={1 - cut} />}
+      {cut > 0.01 && T < w7.at + 0.5 && (
+        <g opacity={cut * (1 - win(T, w7.at, 0.4))} transform={`translate(${fiberLane.x + 50},${fiberLane.y})`}>
+          <circle cx={-10} cy={14} r={9} fill="none" stroke={RED_LIT} strokeWidth={4} />
+          <circle cx={10} cy={14} r={9} fill="none" stroke={RED_LIT} strokeWidth={4} />
+          <line x1={-6} y1={7} x2={14} y2={-24} stroke={RED_LIT} strokeWidth={4} strokeLinecap="round" />
+          <line x1={6} y1={7} x2={-14} y2={-24} stroke={RED_LIT} strokeWidth={4} strokeLinecap="round" />
+          <Txt x={26} y={44} size={26} color={RED_LIT} anchor="start" weight={700}>
+            interrupted
+          </Txt>
+        </g>
+      )}
+      {flag > 0.01 && (
+        <g opacity={flag} transform={`translate(${CARD5.x - 150},${CARD5.y - CARD5.h / 2 - 50})`}>
+          <line x1={0} y1={0} x2={0} y2={-60} stroke="#e2e8f0" strokeWidth={4} />
+          <path d={`M 0 -60 L 60 -48 L 0 -36 Z`} fill={RED_LIT} />
+          <Txt x={74} y={-50} size={28} color={INK} anchor="start" weight={700} font={mono}>
+            AbortSignal
+          </Txt>
+          <Txt x={74} y={-16} size={24} color={SOFT} anchor="start">
+            = the cancel flag
+          </Txt>
+        </g>
+      )}
+      {twoFetch > 0.01 && (
+        <g opacity={twoFetch}>
+          {[0, 1].map((k) => {
+            const y = PY - 60 + k * 120;
+            const stopped = k === 1;
+            const p = stopped ? Math.min(keepGoing, stopAt) : 0.2 + 0.8 * keepGoing;
+            return (
+              <g key={k}>
+                <line x1={P0} x2={P1} y1={y} y2={y} stroke="#56627a" strokeWidth={3} strokeDasharray="6 8" />
+                <Txt x={P0} y={y - 30} size={26} color={INK} anchor="start" font={mono} weight={700}>
+                  {stopped ? 'fetch(url, { signal })' : 'fetch(url)'}
+                </Txt>
+                <Txt x={P1} y={y - 30} size={26} color={stopped ? RED_LIT : GOLD_LIT} anchor="end" weight={700}>
+                  {stopped ? 'stops' : 'keeps running'}
+                </Txt>
+                <Packet x={lerp(P0, P1, p)} y={y} kind="go" opacity={stopped ? 1 - 0.5 * clamp01((keepGoing - stopAt) * 4) : 1} />
+                {stopped && keepGoing >= stopAt && <Cross x={lerp(P0, P1, stopAt) + 34} y={y} r={12} w={5} opacity={clamp01((keepGoing - stopAt) * 6)} />}
+              </g>
+            );
+          })}
+        </g>
+      )}
+
+      {/* ── line 7: typed recovery ── */}
+      <Chute uid={UID} x={card.x + card.w / 2} y={card.y + 50} color={RED} letter="E" lit={blip(T, w7.red, 1.4)} scale={1.3} opacity={eChute * (T < w8.at ? 1 : 1)} />
+      {httpOp > 0.01 && <Tag x={lerp(card.x + card.w / 2 + 20, card.x + card.w / 2 + 100, httpOut)} y={card.y + 50} text="HttpError" color={RED} size={26} opacity={httpOp * clamp01(httpOut * 2)} />}
+      {fork > 0.01 && (
+        <g opacity={fork}>
+          {(() => {
+            const fx = card.x + card.w / 2 + 290;
+            const fy = card.y + 50;
+            return (
+              <g>
+                <path d={`M ${fx} ${fy} C ${fx + 60} ${fy}, ${fx + 60} ${fy - 90}, ${fx + 130} ${fy - 90}`} fill="none" stroke={GREEN_LIT} strokeWidth={5} />
+                <path d={`M ${fx} ${fy} C ${fx + 60} ${fy}, ${fx + 60} ${fy + 90}, ${fx + 130} ${fy + 90}`} fill="none" stroke="#8b95a5" strokeWidth={5} />
+                <Txt x={fx + 145} y={fy - 108} size={26} color={GREEN_LIT} anchor="start" font={mono} weight={700}>
+                  HttpError
+                </Txt>
+                <Txt x={fx + 145} y={fy - 74} size={26} color={GREEN_LIT} anchor="start" weight={700}>
+                  → recover
+                </Txt>
+                <Tick x={fx + 290} y={fy - 76} r={14} w={5} opacity={checked} />
+                <Txt x={fx + 145} y={fy + 74} size={26} color={SOFT} anchor="start" weight={700}>
+                  other errors
+                </Txt>
+                <Txt x={fx + 145} y={fy + 108} size={26} color={SOFT} anchor="start" weight={700}>
+                  → pass through
+                </Txt>
+              </g>
+            );
+          })()}
+        </g>
+      )}
+      <Txt x={640} y={72} size={30} color={INK} font={mono} weight={700} opacity={span(T, w7.recovery - 0.2, w8.at, 0.5, 0.5)}>
+        {'catchTag("HttpError", …)'}
+      </Txt>
+      {typeAfter > 0.01 && <TypeLine x={830} y={470} parts={effectType('string', 'ValidationError', 'never')} size={30} opacity={typeAfter} />}
+      <Txt x={830} y={514} size={24} color={SOFT} opacity={typeAfter}>
+        the type after it, in the docs' example
+      </Txt>
+      {catchOp > 0.01 && (
+        <g opacity={catchOp}>
+          <Txt x={card.x} y={card.y + card.h / 2 + 50} size={28} color={SOFT} font={mono} weight={700}>
+            {'catch (e) { ? }'}
+          </Txt>
+          <Strike x1={card.x - monoW('catch (e) { ? }', 28) / 2 - 8} x2={card.x + monoW('catch (e) { ? }', 28) / 2 + 8} y={card.y + card.h / 2 + 50} p={catchStrike} />
+        </g>
+      )}
+
+      {/* ── line 8: the journey ── */}
+      <Txt x={FINAL.x} y={FINAL.y - FINAL.h / 2 - 40} size={32} color={FROST} weight={700} opacity={frozenLabel}>
+        immutable description
+      </Txt>
+      <Chute uid={UID} x={FINAL.x + FINAL.w / 2} y={FINAL.y - 50} color={GREEN} letter="A" scale={1.3} opacity={aIn} lit={blip(T, w8.success, 1.2)} />
+      <Socket uid={UID} x={FINAL.x - FINAL.w / 2} y={FINAL.y + 10} open={0} scale={1.2} opacity={rIn} lit={blip(T, w8.requirements, 1.2)} />
+      {pipeIn > 0.01 && (
+        <g opacity={pipeIn}>
+          <rect x={FINAL.x + FINAL.w / 2 - 10} y={FINAL.y + 100} width={lerp(0, 210, pipeIn)} height={44} rx={22} fill="#3c5a7a" stroke="#6d8db0" strokeWidth={2} />
+          <Card uid={UID} x={FINAL.x + FINAL.w / 2 + 290} y={FINAL.y + 122} w={180} h={110} title="map" titleSize={24} ruled={false} T={T} opacity={clamp01(pipeIn * 2 - 1)} />
+          <Txt x={FINAL.x + FINAL.w / 2 + 290} y={FINAL.y + 145} size={30} color={CARD_INK} font={mono} weight={800} opacity={clamp01(pipeIn * 2 - 1)}>
+            × 2
+          </Txt>
+          <Txt x={FINAL.x + FINAL.w / 2 + 110} y={FINAL.y + 176} size={28} color={BLUE_LIT} weight={700}>
+            pipe
+          </Txt>
+        </g>
+      )}
+      {exitIn > 0.01 && (
+        <g opacity={exitIn}>
+          <line x1={FINAL.x - 200} x2={FINAL.x + 80} y1={FINAL.y + FINAL.h / 2 + 40} y2={FINAL.y + FINAL.h / 2 + 40} stroke="#56627a" strokeWidth={4} strokeLinecap="round" />
+          <Fiber uid={UID} x={lerp(FINAL.x - 200, FINAL.x + 80, fiberRun)} y={FINAL.y + FINAL.h / 2 + 40} r={20} T={T} />
+          <g transform={`translate(${FINAL.x + 190},${FINAL.y + FINAL.h / 2 + 40})`}>
+            <rect x={-60} y={-30} width={120} height={60} rx={10} fill="#151b26" stroke="#7b8aa3" strokeWidth={3} />
+            <rect x={-52} y={-22} width={52} height={44} rx={6} fill={mix(GREEN, '#000000', 0.3)} />
+            <rect x={0} y={-22} width={52} height={44} rx={6} fill={mix(RED, '#000000', 0.3)} />
           </g>
-        )}
-      </Camera>
-    </>
+          <Txt x={FINAL.x + 190} y={FINAL.y + FINAL.h / 2 + 92} size={28} color={GOLD_LIT} weight={700}>
+            fiber → exit
+          </Txt>
+        </g>
+      )}
+
+      {/* ── line 9 ── */}
+      {loop(150, 150, 40, loop9, GOLD_LIT, 'retry', 150, 222)}
+      {clock9 > 0.01 && (
+        <g opacity={clock9} transform={`translate(${870},${100})`}>
+          <circle r={34} fill="#1c2433" stroke={SOFT} strokeWidth={3} />
+          <line x1={0} y1={0} x2={0} y2={-22} stroke={SOFT} strokeWidth={4} strokeLinecap="round" />
+          <line x1={0} y1={0} x2={18 * Math.cos(T * 2)} y2={18 * Math.sin(T * 2)} stroke={SOFT} strokeWidth={4} strokeLinecap="round" />
+          <Txt x={50} y={0} size={28} color={SOFT} anchor="start" weight={700}>
+            timeout
+          </Txt>
+        </g>
+      )}
+      {[pay1, pay2].map((p, k) => {
+        if (p <= 0.01) return null;
+        const x = 950;
+        const y = 220 + k * 140;
+        const g = k === 1 ? grey : 0;
+        return (
+          <g key={k} opacity={p} transform={`translate(${x},${y}) scale(${0.7 + 0.3 * p})`}>
+            <rect x={-80} y={-50} width={160} height={100} rx={14} fill={mix('#2f6f8f', '#4b5260', g)} stroke={mix('#9fd3ea', '#7b8494', g)} strokeWidth={3} />
+            <rect x={-80} y={-26} width={160} height={16} fill={mix('#173a4c', '#3a404b', g)} />
+            <Txt x={-40} y={22} size={36} color={mix('#ffffff', '#9aa3af', g)} weight={800}>
+              $
+            </Txt>
+            <Txt x={100} y={0} size={28} color={mix(RED_LIT, '#8b95a5', g)} anchor="start" weight={700}>
+              charged
+            </Txt>
+            {g > 0.01 && <Strike x1={92} x2={210} y={0} p={g} color="#c9d3e0" />}
+          </g>
+        );
+      })}
+      <Example x={990} y={150} opacity={pay1}>
+        payment (an example)
+      </Example>
+      <Txt x={FINAL.x} y={FINAL.y + FINAL.h / 2 + 46} size={30} color={RED_LIT} weight={700} opacity={allAgain}>
+        a retry runs it all again
+      </Txt>
+      {keyIn > 0.01 && (
+        <g opacity={keyIn}>
+          <g transform={`translate(${790},${360})`}>
+            <circle r={18} fill="none" stroke={GOLD_LIT} strokeWidth={5} />
+            <rect x={16} y={-4} width={46} height={8} rx={3} fill={GOLD_LIT} />
+            <rect x={48} y={2} width={6} height={12} fill={GOLD_LIT} />
+          </g>
+          <Txt x={1000} y={444} size={28} color={GOLD_LIT} weight={800} anchor="middle">
+            idempotency key
+          </Txt>
+          <Txt x={1000} y={478} size={26} color={GOLD_LIT} weight={600} anchor="middle">
+            = a repeat can't charge twice
+          </Txt>
+        </g>
+      )}
+    </g>
   );
 }
-
 export const vizScene = () => scene;

@@ -1,0 +1,438 @@
+{
+ "slug": "explained-ai-control",
+ "title": "AI Control",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "5069ce377a14cdcd",
+ "watchedAt": "2026-12-29T11:17:22.474Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7,
+  "clarity": 7.5,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.5,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most figures match their quotes: 54% and 22% (ch1 0:53), the 2% audit budget (ch1 0:39), 15% (ch5 0:25), 62%/97% and 79%/96% (ch5 0:39, 0:57), 92%/94% (ch5 1:07), and 93% to 47% (ch5 1:35). The main overreach is ch3 1:09, where 'the only survivable strategy is rare-failure insertion, ideally exactly once' turns a toy curve into a rule. The source says the optimal rate falls as the number of problems grows, so 'exactly once' is not in the paper. Smaller points: ch3 0:48 shows 8% where 0.44 cubed is 8.6%, and ch2 1:00 sets a 'weak' monitor against a stronger 2026 monitor without saying so.",
+  "depth": "Ch1 gives the two-axis scoring and the red/blue game. Ch2 shows how catch rate scales with spend (0.5% gives 35.5%, 10% gives 82.1%), and ch3 gives the evade-every-time arithmetic (44%, 8%, 0.2%). It stops short where an expert would press: why untrusted monitoring needs redacted inputs (ch5 0:45 to 0:57), what the rescaled usefulness axis means, and why trusted editing gives up usefulness (94 against 97).",
+  "clarity": "Terms are mostly defined on first use: U, T and H get plain labels in ch1 at 0:28 to 0:46, and red and blue team are glossed at 1:43 to 1:48. Sentences are short and speakable. The gaps are the rescaled usefulness axis and its 90 to 100 zoom (ch5 0:01), which are never spoken, and 'rare-failure insertion' and 'ensemble', which arrive without much unpacking.",
+  "story": "The arc holds: ch1 poses the question ('useful work, never trusted?' at 0:23), ch2 to ch4 build the monitor, the attacker's timing and the traps, and ch5 answers with the protocol chart. The closer turns the lesson into a habit: verify as if the thing may deceive you. The original question is never restated as answered in narration, though trusted editing at 92% and 94% implies it.",
+  "visual": "Each concept gets a picture that does the explaining: the overlapping histograms (ch2 0:29), the falling survival curve (ch3 0:42 to 0:54), the bait grid with its bars (ch4 0:31 to 0:51), and the upfront-audit timeline (ch4 1:02). Nothing clips off the stage. The pie labels are hidden under the needle (ch3 0:21 to 0:35), the 90-to-100 zoom exaggerates small gaps (ch5 0:01), and there are quiet stretches: one tile for about 12 seconds (ch4 0:00) and a near-empty chart for the first 15 seconds of ch5.",
+  "sync": "Labels follow their words within 0.1 to 0.5 s and no number arrives early. The stage never sits still for long. The '15% paper: safety' label lands on 'about 15% safety' (ch4 1:14). The one lead-in is ch5 0:53, where 'untrusted monitoring' appears on the stage about five seconds before the narrator uses that phrase at ch5 0:58; the idea is spoken earlier as 'the untrusted model help monitor itself', so the label is not wrong, only early.",
+  "sound": "The recording is clean: no slips, an even -17.4 LUFS on each chapter, pace of 143 to 154 wpm per chapter and 131 to 176 per line, and a longest pause of 1.67 s in ch5. Numbers are spoken in full ('two percent', 'half a percent', 'sixty one to seventy eight'). The only places the ear works hard are the long sentences in ch4 0:31 and ch5 1:11.",
+  "curiosity": "The rare-defection point (ch3 0:54, 'defect as seldom as you possibly can') and the caveat that honeypot deterrence is untested (ch4 1:00) give a viewer sharp models to carry away. The book does not point toward the code or the papers beyond the sources panel, and the closing analogy is generic."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "major",
+   "problem": "The 61 to 78% figure from a 2026 study is set beside the paper's 33.8% as if it were like-for-like. The source says that study used a stronger monitor flagging 2% of human solutions, with different models, so the comparison is confounded and the on-screen text does not say so.",
+   "fix": "Name the stronger monitor and the different setup on screen, or drop the side-by-side number and keep the paper's figure alone.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:09",
+   "severity": "major",
+   "problem": "Line 3 states the toy's curve as a rule: 'The only survivable strategy is rare-failure insertion... ideally exactly once.' The toy only tried 1, 3 and 8 defections, and the book's own source says the paper's optimal rate falls as the number of problems grows, so 'exactly once' is not what the paper says.",
+   "fix": "Say that in the toy a single defection evades best among the counts shown. Drop 'only survivable' and 'exactly once', and add that the paper's optimal rate shrinks as problems grow.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:44",
+   "severity": "major",
+   "problem": "The 44%, 8% and 0.2% evasion figures are computed from the book's own 55.8% toy rate, but the source panel cites only the paper's 0.338 audit probability, which does not contain them. The panel makes the toy look traceable to the paper when it is not.",
+   "fix": "Cite the book's model as its own: state the per-defection evasion (1 minus 0.558) raised to the number of defections, and do not attach the paper's quote to these numbers.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "major",
+   "problem": "'The only survivable strategy is rare-failure insertion' overstates the toy. Under the toy's own numbers, not defecting is safest, and the book never says the result depends on the independent-roll assumption. A viewer would take away a false general rule.",
+   "fix": "Say 'in our toy, the best attack is to defect exactly once', and note that an attacker who never defects is never caught.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "For about 12 seconds the picture is one dark rounded box with a faint glow while the narrator sets up the problem. No attacker, trap or grid appears until 0:20.",
+   "fix": "Show the attacker and a row of openings from the first word, or cut the box and start on the attacker's view of the grid.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:17",
+   "severity": "major",
+   "problem": "The '15% · 100%' label is on stage from 0:17, during line 0, but the narrator says 'fifteen percent' only at about 0:25. The viewer reads the number before the explanation.",
+   "fix": "Show the upfront-auditing point without its numbers until the voice says 'fifteen percent', then fade the label in on that word.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:58",
+   "severity": "major",
+   "problem": "The '92% · 94%' labels appear at 0:58, but 'Safety ninety two, usefulness ninety four' is spoken at about 1:07 to 1:11, after the 2% audit and 20% rewrite bar have been explained.",
+   "fix": "Hold the 92% and 94% figures until the words 'Safety ninety two' and reveal each on its word.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:35",
+   "severity": "major",
+   "problem": "The stage shows '93%' and '47%' in large type for the 2026 preprint while the narrator has just said 'I will keep the numbers directional'. The picture states as precise a figure the voice has disowned.",
+   "fix": "Show 'about 90%+' and 'about half', or put 'reported' beside the figures on stage so the picture matches the hedge.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "2:03",
+   "severity": "minor",
+   "problem": "'It works better than it has any right to' is an unsourced judgement presented as fact.",
+   "fix": "Replace it with the sourced figures: trusted monitoring reaches 97% usefulness and 62% safety, against 15% for upfront auditing.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The usefulness axis is labelled '0 = T alone', but the 'don't use U' point sits at 2%. Nothing on screen says the 2% comes from the human's share of the work.",
+   "fix": "Add a label such as 'H adds 2%' to the 2% point, or relabel the origin so it matches what the point measures.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The 54% and 22% figures are the paper's raw usefulness, before rescaling. The charts from chapter 1 on use a rescaled axis (100 = U alone), which chapter 5 zooms to 90 to 100. Nothing in the book says so, so 54% and 100% look like the same measure.",
+   "fix": "Say 'before rescaling' in the chapter 1 narration or caption, and explain the rescaled axis the first time it appears in chapter 5.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "2:03",
+   "severity": "minor",
+   "problem": "'It works better than it has any right to' is praise the cited source does not support. The quote says the monitor 'produces many false negatives', which is the opposite emphasis.",
+   "fix": "Replace with the sourced point: the monitor catches many defections but misses a lot, so the safety depends on the budget as well.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "'The paper's weak monitor caught a third. Another study caught sixty one to seventy eight' sets the two side by side. It never says the second monitor is stronger, that it flags 2% of honest human solutions, or that the setup differs.",
+   "fix": "Say 'a stronger monitor in a 2026 study' and give the audit budget for each figure.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "Backdoored submissions are red before the threshold and orange after it, with no legend, so the colour meaning changes mid-chart.",
+   "fix": "Use one colour for backdoored submissions, mark the caught ones with an outline, and add a legend.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The '0.5%' label overlaps the spend track.",
+   "fix": "Move the label above the track.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The same toy figure reads 56% and then 55.8% on the stage, which looks like two different numbers.",
+   "fix": "Use one rounding throughout the chapter.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "'Another study caught sixty one to seventy eight' is set beside 'the paper's weak monitor' with no note that the 2026 study used a stronger monitor. Viewers will read the gap as like-for-like.",
+   "fix": "Add 'with a stronger monitor' to the narration and the on-stage 'newer study' label.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The same catch rate is shown as '56%' and then '55.8%' on the same chart, which reads as two different numbers.",
+   "fix": "Use one figure throughout, such as '56%' everywhere, matching the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The stage shows 8% for three defections and the narrator says 'eight percent', but 0.44 cubed is 8.6%, which rounds to 9%. The eight-defection figure is shown as 0.2% when it is about 0.15%.",
+   "fix": "Show 9% (or 8.6%) and say 'under one percent' or show 0.15%.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "The pie-chart needle sits on the word 'caught' and cuts it off. The same happens again at 0:29.",
+   "fix": "Put the needle behind the labels, or move the labels outside the pie.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "By the book's own rate, eight defections give about 0.15%, which is shown as 0.2%. Three defections give about 8.6%, which is shown as 8%. Both are rounded in the same direction.",
+   "fix": "Show 0.1% and 9% (or 8.6%), or label the figures as rounded down.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "The 'caught' and 'slips' labels in the pie chart are partly hidden under the needle in several frames.",
+   "fix": "Move the labels outside the pie, or draw the needle behind them.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'Defect three times and it collapses to eight percent' does not match the toy's own rate: 0.442 cubed is 8.6%, so the spoken and drawn figure is rounded down. 'Defect eight times' shows 0.2%, which is nearer 0.15% at the same rate.",
+   "fix": "Say 'about nine percent' and 'under a fifth of a percent', or recompute both from the same rounded 55.8% so the figures agree with the stage.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "For about a second, 'rare: the only way through' overlaps the '44%' and '8%' labels and the 'chance still unseen' pill while the curve is still animating in.",
+   "fix": "Hold the annotation until the curve has settled, or put it above the chart area.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "In the pie chart the needle sits across the 'slips' and 'caught' labels, so the words are partly hidden for several seconds.",
+   "fix": "Move the labels outside the pie, or stop the needle from crossing them.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "'The attacker did nothing wrong, the ground moved under it' rests on a toy where traps always catch. The narration never says 'toy'; only the on-screen tag does.",
+   "fix": "Say 'in our toy' in the narration, as chapter 2 does.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "For about 12 seconds the stage shows a single empty tile while the chapter recap plays. The picture waits for the narration's bait idea.",
+   "fix": "Bring the bait tiles in during the recap, or shorten that stretch.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'Upfront auditing is the same trick, spent in time' is an analogy the mechanism does not support. Honeypots deter by planting bait; upfront auditing samples the start of the work.",
+   "fix": "Say 'a related trick' and name the difference in one clause.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "In the 'might deter' frames the padlocks sit over the hook icons, so the picture is hard to read, and 'no hook here either' seems to contradict the hooks that are still visible.",
+   "fix": "Drop the padlock overlay and show the openings with a question mark, leaving the hooks visible.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The '79% · 96%' label is on stage at 0:53, about 2 to 3 seconds before the narrator says 'seventy nine'.",
+   "fix": "Reveal the 79% on the word 'seventy nine'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The 79% figure was tested on synthetic backdoors with inputs redacted. That caveat is a small on-screen pill shown for about 8 seconds and is not spoken, so the narration gives the number without it.",
+   "fix": "Speak the caveat, for example 'tested on made-up backdoors, with the inputs redacted'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:01",
+   "severity": "minor",
+   "problem": "The usefulness axis is labelled 'rescaled; zoomed: 90 to 100' and the narration never explains it. The zoom spreads 94, 96 and 97 across the chart, and chapter 1's 2% sits off this scale.",
+   "fix": "Add one spoken line: usefulness is rescaled so 0 is the trusted model alone and 100 is the untrusted model alone, and this chart zooms to 90 to 100.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:45",
+   "severity": "minor",
+   "problem": "The five protocols are joined by one line that reads like a trade-off curve or a sequence. The chart does not say which, and the line implies protocols that were never measured.",
+   "fix": "Remove the line, or label it as a frontier and say so in the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "2:02",
+   "severity": "minor",
+   "problem": "The final chart joins the five protocols with a diagonal line. That implies a measured trade-off curve, but the paper gives five separate points.",
+   "fix": "Remove the connecting line, or label it as an illustration rather than a result.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:01",
+   "severity": "minor",
+   "problem": "The usefulness axis is zoomed to 90 to 100, and only a small caption says so. Protocols 97 and 100 look far apart, which exaggerates small differences.",
+   "fix": "Put the zoom range in the axis label itself, or plot the full 0 to 100 scale.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:35",
+   "severity": "minor",
+   "problem": "The 93% and 47% figures come from a 2026 preprint on a different task, and they appear as bold stage numbers. The narration hedges them as 'reported' and 'directional', but the screen does not.",
+   "fix": "Add a 'reported, 2026 preprint' tag beside the bars.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:43",
+   "severity": "minor",
+   "problem": "'An agent's claim is cheap to make and expensive to trust' is a general principle, marked 'verified' against a quote about intentional subversion that does not say it. The narration itself is fine; the sourcing is overstated.",
+   "fix": "Mark the line as the author's framing rather than 'verified', or cite a source that makes the point.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "'Untrusted monitoring' appears on the stage about five seconds before the narrator uses that exact phrase, and the chart's 'a second copy of U, monitoring' label comes in before the narration introduces it.",
+   "fix": "Bring the label in with the narration's wording ('the untrusted model help monitor itself') so the name and the voice arrive together.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "ch4 0:31 to 0:51. The bait grid turns the three-defection attacker into a bar chart, falling from about 8% to 6.1% to 1.9% as traps are added, with 'the attacker did nothing wrong, the ground moved under it' over it. The picture and the claim land together and show the blue team's move without jargon.",
+ "confidence": "High on visual, sync and sound: I read every chapter's pages and per-second sheets, and the measured figures agree with what I saw. Medium on accuracy: I checked the quotes only as printed in the evidence, not against the papers, and I could not reproduce the toy simulation's 6.1% (a simple per-defection model I built gives about 6.3%). I did not read the grader-*.jsonl files in the evidence folder, so these scores come from the evidence alone.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 6.5,
+   "sound": 8,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most figures match their quotes: 54% and 22% (ch1 0:53), the 2% audit budget (ch1 0:39), 15% (ch5 0:25), 62%/97% and 79%/96% (ch5 0:39, 0:57), 92%/94% (ch5 1:07), and 93% to 47% (ch5 1:35). The main overreach is ch3 1:09, where 'the only survivable strategy is rare-failure insertion, ideally exactly once' turns a toy curve into a rule. The source says the optimal rate falls as the number of problems grows, so 'exactly once' is not in the paper. Smaller points: ch3 0:48 shows 8% where 0.44 cubed is 8.6%, and ch2 1:00 sets a 'weak' monitor against a stronger 2026 monitor without saying so.",
+   "depth": "Ch1 gives the two-axis scoring and the red/blue game. Ch2 shows how catch rate scales with spend (0.5% gives 35.5%, 10% gives 82.1%), and ch3 gives the evade-every-time arithmetic (44%, 8%, 0.2%). It stops short where an expert would press: why untrusted monitoring needs redacted inputs (ch5 0:45 to 0:57), what the rescaled usefulness axis means, and why trusted editing gives up usefulness (94 against 97).",
+   "clarity": "Terms are mostly defined on first use: U, T and H get plain labels in ch1 at 0:28 to 0:46, and red and blue team are glossed at 1:43 to 1:48. Sentences are short and speakable. The gaps are the rescaled usefulness axis and its 90 to 100 zoom (ch5 0:01), which are never spoken, and 'rare-failure insertion' and 'ensemble', which arrive without much unpacking.",
+   "story": "The arc holds: ch1 poses the question ('useful work, never trusted?' at 0:23), ch2 to ch4 build the monitor, the attacker's timing and the traps, and ch5 answers with the protocol chart. The closer turns the lesson into a habit: verify as if the thing may deceive you. The original question is never restated as answered in narration, though trusted editing at 92% and 94% implies it.",
+   "visual": "Most frames carry the idea: the histogram shift in ch2 (0:21 to 0:52), the trap grids in ch4 (0:31 to 0:51) and the scatter in ch5. Two weak spots: ch4 0:00 to 0:12 is one dark box for about 12 seconds, and the pie needle in ch3 0:21 sits on the word 'caught'. The seesaw in ch3 1:17 and the padlocks in ch4 0:52 are abstract.",
+   "sync": "Most labels land within a few tenths of a second of their word (ch1 0:53 for 54%, ch2 0:56 for 56%, ch3 0:21 for 55.8%). The misses are in ch5. The 15% label is on stage from 0:17, but 'fifteen percent' is spoken at about 0:25. The 92% and 94% labels appear at 0:58, but 'Safety ninety two, usefulness ninety four' comes at about 1:07 to 1:11. Ch4 also holds still for about 12 seconds at the start.",
+   "sound": "The recording is clean: no slips, an even -17.4 LUFS on each chapter, pace of 143 to 154 wpm per chapter and 131 to 176 per line, and a longest pause of 1.67 s in ch5. Numbers are spoken in full ('two percent', 'half a percent', 'sixty one to seventy eight'). The only places the ear works hard are the long sentences in ch4 0:31 and ch5 1:11.",
+   "curiosity": "The book leaves real open questions: honeypot deterrence is flagged as untested (ch4 0:52 to 1:02), and ch5 1:11 says the frontier moves both ways. The closing line invites the viewer to read the paper. Nothing shows code, so the pull to look at the code is weak."
+  },
+  {
+   "accuracy": "Most paper figures match their quotes: 54% and 22% (ch1 0:53), the 2% audit budget, 62% and 97% for trusted monitoring (ch5 0:39), 79% and 96% (ch5 0:53), 92% and 94% (ch5 1:01), and 15% for upfront auditing (ch4 1:14). The toy figures (ch2 0:56, ch3 0:44, ch4 0:38) are labelled as toy, but their source panels cite quotes that do not contain them. ch2 1:02 also sets a 2026 result from a stronger monitor against the paper's 33.8% without saying the setups differ, and ch3 1:06 rounds 0.15% up to 0.2%.",
+   "depth": "The mechanisms are real: the defect-or-not decision and the shutdown (ch3 0:18 to 0:34), rare-failure insertion, and the audit budget as a dial (ch2 1:06 to 1:23). The book stays at the level of the toy and the headline numbers, though. It never explains rescaling, what the red team's attack policy does, or how a monitor rates code, so an expert would want more than the summary.",
+   "clarity": "Terms are defined as they arrive: U, T and H are named on screen and in speech, and each beat carries one idea. The narration is speakable at 143 to 154 words a minute across chapters. It is held back by the unexplained 'rescaled; zoomed 90 to 100' caption (ch5 0:01) and by the '0 = T alone' axis label sitting beside a 2% point (ch1 1:31).",
+   "story": "The arc is clear. Chapter 1 poses the question (can you get useful work without trusting the model), each later chapter adds one protocol or lever, and the closing line (ch5 2:02 to 2:14, 'do not believe the claim, test it, with a number at the end') pays it off. The 'next:' hand-offs repeat a lot, and the recurring toy numbers (55.8%, 44%, 8%) do more of the connecting than the story does.",
+   "visual": "Each concept gets a picture that does the explaining: the overlapping histograms (ch2 0:29), the falling survival curve (ch3 0:42 to 0:54), the bait grid with its bars (ch4 0:31 to 0:51), and the upfront-audit timeline (ch4 1:02). Nothing clips off the stage. The pie labels are hidden under the needle (ch3 0:21 to 0:35), the 90-to-100 zoom exaggerates small gaps (ch5 0:01), and there are quiet stretches: one tile for about 12 seconds (ch4 0:00) and a near-empty chart for the first 15 seconds of ch5.",
+   "sync": "Labels land within about 0.1 to 0.5 seconds of the words they show, and counts animate to their final values as they are narrated. The 'slip past' bars (ch5 1:35) arrive with 'a single weak monitor misses most of these'. The only stretches where the picture waits are the opening of ch4 and the start of ch5. 'Untrusted monitoring' appears 5.4 seconds before it is said (ch5 0:53), which the rubric allows.",
+   "sound": "The recording is clean: -17.4 LUFS, peaks at -1.3 to -1.8 dB, no slips, pauses under 1.7 seconds, and no music. Chapter paces run 143 to 154 words a minute, and individual lines range from 131 to 176, with a few at the top of the band in ch3 and ch5. The script is written for the ear, and U, T and H are spoken in full on first use.",
+   "curiosity": "The rare-defection point (ch3 0:54, 'defect as seldom as you possibly can') and the caveat that honeypot deterrence is untested (ch4 1:00) give a viewer sharp models to carry away. The book does not point toward the code or the papers beyond the sources panel, and the closing analogy is generic."
+  },
+  {
+   "accuracy": "Nearly every number traces to its quote, and the book labels its toy numbers and its untested honeypot claim honestly. Three things hold it back. Ch3 at 0:44 says three defections give 'eight percent', but the toy's own 44% per defection gives 8.6%, and eight defections give about 0.15%, not the 0.2% shown. Ch3 at 0:54 says 'the only survivable strategy is rare-failure insertion', which the toy does not show, since not defecting at all is safer. Ch5 at 1:35 shows 93% and 47% in large type while the narrator says at 1:11 'I will keep the numbers directional'.",
+   "depth": "The mechanisms are real: a suspicion histogram with an audit threshold (ch2 0:35), an audit-budget dial from 0.5% to 10% (ch2 1:06), the evade-every-time curve (ch3 0:34), salted-trap arithmetic (ch4 0:31), and the paper's protocol points (ch5). It is held at 7 because the toy's central assumption, that each defection is an independent roll at one catch rate, is never stated where the curve is drawn (ch3 0:19 to 0:44). The paper's mechanisms get one clause each: what redaction does in untrusted monitoring, and why editing is safer, are never explained (ch5 0:45 to 1:05). The 2026 result gets no mechanism at all (ch5 1:16).",
+   "clarity": "Terms are shown on the stage before they are named (U, T, H, 'honeypot', 'usefulness'), and the sentences are short enough for a newcomer to follow. Trusted monitoring is named at ch1 2:03 but not explained until ch2 0:00. Ch5 0:45 to 0:57 packs three protocols and five figures into one minute. Ch2 at 0:56 and 1:07 shows the same catch rate as both '56%' and '55.8%'.",
+   "story": "The question planted in ch1 ('useful work, never trusted?' and the dashed 'safe AND useful' target) is paid off by the ch5 chart. Each chapter hands off to the next ('next: when to defect', 'honeypots and upfront auditing, next', 'next: what the paper measured'). The ch5 close ties the book back to checking a claim, which gives it a memorable ending. The one unbridged gap is that the ch2 figure of 33.8% for the paper's monitor and the ch5 figure of 62% are never reconciled.",
+   "visual": "The frames are legible, uncluttered and sit on the stage. The histogram, the dial and the curve each carry their idea without the caption. Held back by: ch4 0:52 to 1:02, where padlocks sit over the hooks and 'no hook here either' contradicts what the picture shows; ch3 0:21 to 0:33, where the pie's needle covers the 'slips' and 'caught' labels; and ch3 1:06, where 'rare: the only way through' collides with the 44% and 8% labels for about a second while the chart is still moving.",
+   "sync": "Labels follow their words within 0.1 to 0.5 s and no number arrives early. The stage never sits still for long. The '15% paper: safety' label lands on 'about 15% safety' (ch4 1:14). The one lead-in is ch5 0:53, where 'untrusted monitoring' appears on the stage about five seconds before the narrator uses that phrase at ch5 0:58; the idea is spoken earlier as 'the untrusted model help monitor itself', so the label is not wrong, only early.",
+   "sound": "Loudness is steady at -17.3 to -17.4 LUFS in every chapter with no slips, and the overall pace is 143 to 154 wpm, inside the band. Identifiers are spoken in full and the scripting suits the ear: short sentences, numbers spelled out in the sentences that carry them. The longest pause is 1.67 s (ch5), which is not a fault.",
+   "curiosity": "The 'UNTESTED' stamp on honeypot deterrence (ch4 1:00) and the 'frontier moves both ways' close leave real open questions. The 2026 result and the monitor ensemble make you want to read the paper. The book's last line is a principle rather than a sharp question, so it stops short of a 8."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.5,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.5,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

@@ -1,0 +1,1230 @@
+{
+ "version": 1,
+ "slug": "wal-on-s3",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A Bucket That Cannot Lock",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The log is linearizable and built entirely on object storage, with no locking or coordination beyond it, and object storage gives no transactions across objects.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, intro",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "5",
+       "quote": "built entirely on top of object storage"
+      },
+      {
+       "label": "README, intro",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "6-7",
+       "quote": "without any other sources of locking or coordination"
+      },
+      {
+       "label": "README, Timing Assumptions",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "294-295",
+       "quote": "S3 and other object storage providers do not provide cross-object transactional guarantees"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Without a condition on the write, two read-modify-writes of one object overlap and one overwrites the other, so an acknowledged append can vanish; an acknowledged write must stay readable.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Chroma engineering post, S3's New Feature",
+       "url": "https://www.trychroma.com/engineering/wal3",
+       "quote": "read-modify-write operations by reading the file and writing if and only if no concurrent writes occur"
+      },
+      {
+       "label": "Chroma engineering post, Desiderata",
+       "url": "https://www.trychroma.com/engineering/wal3",
+       "quote": "readable until it is deleted in a process we call garbage collection"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Object storage can accept a write only if the object's current digest or tag still matches the one the writer read.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Chroma engineering post, S3's New Feature",
+       "url": "https://www.trychroma.com/engineering/wal3",
+       "quote": "Overwrite this file if and only if it exactly matches a specific, previous digest"
+      },
+      {
+       "label": "install",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/interfaces/s3/manifest_manager.rs",
+       "lines": "464",
+       "quote": "options.with_mode(PutMode::IfMatch(e_tag.clone()))"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Fragments are created with a create-only condition, not a tag check; only the manifest, cursor and garbage writes use If-Match.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "upload_parquet",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/interfaces/batch_manager.rs",
+       "lines": "684-686",
+       "quote": "let mut put_options = PutOptions::default() .with_priority(StorageRequestPriority::P0) .with_mode(PutMode::IfNotExist);"
+      },
+      {
+       "label": "garbage install",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/interfaces/batch_manager.rs",
+       "lines": "606",
+       "quote": "put_options.with_mode(PutMode::IfMatch(e_tag.clone()))"
+      },
+      {
+       "label": "cursor save",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/cursors.rs",
+       "lines": "180",
+       "quote": "with_mode(PutMode::IfMatch(witness.e_tag.clone()))"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The writer limits fragment writes to a configured rate, 2,000 operations a second by default, about five-sevenths of what S3 allows, and fragments are never overwritten.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "ThrottleOptions",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/lib.rs",
+       "lines": "463",
+       "quote": "The maximum number of operations per second to allow. Defaults to 2_000."
+      },
+      {
+       "label": "ThrottleOptions default",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/lib.rs",
+       "lines": "496",
+       "quote": "Set a throughput that's approximately 5/7th the throughput of the throughput S3"
+      },
+      {
+       "label": "README, Snapshotting of the Log",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "466",
+       "quote": "There is no data/fragment file stored in S3 that is ever mutated or overwritten"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The manifest is one record that lists the log's fragments in order, each with the log positions it covers.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Data Structures",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "71",
+       "quote": "The current state of the log is the list of fragments."
+      },
+      {
+       "label": "README, Manifest Structure",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "97-98",
+       "quote": "This is used to order the fragments within a log."
+      },
+      {
+       "label": "README, Manifest Structure",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "100",
+       "quote": "The lowest log position after the fragment."
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "A fragment is a parquet file named by a sequence number, the manifest lives at one fixed key, and cursors and the garbage file are the other objects that are rewritten.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "unprefixed_fragment_path",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/lib.rs",
+       "lines": "1003",
+       "quote": "FragmentSeqNo={:016x}.parquet"
+      },
+      {
+       "label": "README, Cursoring",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "234",
+       "quote": "The cursor API needs to expose a compare-and-swap like interface for its update"
+      },
+      {
+       "label": "README, Garbage Collection Dance",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "264",
+       "quote": "the garbage file will overwritten with an empty file each"
+      },
+      {
+       "label": "unprefixed_manifest_path",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/manifest.rs",
+       "lines": "22",
+       "quote": "\"manifest/MANIFEST\".to_string()"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Readers and writers do not block each other, and readers fetch fragments from storage; the reader has no fragment cache yet.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Interface",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "21-22",
+       "quote": "Readers can read the log without blocking writers and writers can append to the log without blocking readers."
+      },
+      {
+       "label": "top-of-file note",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/reader.rs",
+       "lines": "1",
+       "quote": "All caches align to storage. For now, implement without caching."
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "The authority is one small manifest, advanced by a single conditional write, while the data sits in immutable files; the README puts the root at about 2kB for a log over a petabyte written at maximum batch size.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Manifest Compaction",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "415",
+       "quote": "20-25 pointers in the root, or 2kB are all that's needed"
+      },
+      {
+       "label": "install",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/interfaces/s3/manifest_manager.rs",
+       "lines": "464",
+       "quote": "options.with_mode(PutMode::IfMatch(e_tag.clone()))"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Compare-and-Swap Heartbeat",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "An append is not durable until the manifest that points at its fragment is written.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Faulty Writer",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "506-507",
+       "quote": "until a manifest is written to refer to the new fragment, the fragment is not considered durable"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Appends wait in one batch until it reaches the size limit or the batch interval passes, so many appends share one fragment file instead of one file each.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "take_work",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/interfaces/batch_manager.rs",
+       "lines": "448",
+       "quote": "If we haven't waited the batch interval since last write, and we didn't break early, wait for more data."
+      },
+      {
+       "label": "ThrottleOptions",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/lib.rs",
+       "lines": "460",
+       "quote": "The maximum number of microseconds to batch. Defaults to 100ms or 100_000us."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A batch becomes one fragment once it reaches the byte limit, or once it has waited the batch interval.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "take_work",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/interfaces/batch_manager.rs",
+       "lines": "439",
+       "quote": "acc_bytes + cur_bytes >= self.options.throttle_fragment.batch_size_bytes"
+      },
+      {
+       "label": "take_work",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/interfaces/batch_manager.rs",
+       "lines": "448",
+       "quote": "If we haven't waited the batch interval since last write, and we didn't break early, wait for more data."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "A fragment's name comes from its sequence number and is uploaded only if no object of that name exists.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "unprefixed_fragment_path",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/lib.rs",
+       "lines": "1003",
+       "quote": "FragmentSeqNo={:016x}.parquet"
+      },
+      {
+       "label": "upload_parquet",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/interfaces/batch_manager.rs",
+       "lines": "684-686",
+       "quote": "let mut put_options = PutOptions::default() .with_priority(StorageRequestPriority::P0) .with_mode(PutMode::IfNotExist);"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "A fragment that no manifest refers to is not durable.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Faulty Writer",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "506-507",
+       "quote": "until a manifest is written to refer to the new fragment, the fragment is not considered durable"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Applying a fragment adds its setsum to the manifest's setsum and appends its pointer to the manifest's fragment list.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "apply_fragment",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/manifest.rs",
+       "lines": "433-435",
+       "quote": "self.setsum += fragment.setsum; self.acc_bytes = self.acc_bytes.saturating_add(fragment.num_bytes); self.fragments.push(fragment);"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The new manifest is written only if the stored object's tag still equals the tag the writer read, and then the append is durable.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "install",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/interfaces/s3/manifest_manager.rs",
+       "lines": "464",
+       "quote": "options.with_mode(PutMode::IfMatch(e_tag.clone()))"
+      },
+      {
+       "label": "README, Writer Arch Diagram",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "206",
+       "quote": "The write is durable."
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "A writer whose conditional write is refused gets a contention error, and its refused write leaves the stored data as the winner wrote it.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "install",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/interfaces/s3/manifest_manager.rs",
+       "lines": "491",
+       "quote": "Err(StorageError::Precondition { path: _, source: _ }) => {"
+      },
+      {
+       "label": "upload_parquet",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/interfaces/batch_manager.rs",
+       "lines": "708",
+       "quote": "It's gotta be a retry here because there was no write"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Leader election need only be best effort: if two writers overlap, at most one of them succeeds.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, intro",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "61-62",
+       "quote": "The leader election need only be best effort"
+      },
+      {
+       "label": "README, intro",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "62-63",
+       "quote": "at most one will succeed"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "By default a writer is held to 2,000 operations a second, about five-sevenths of what S3 allows, and each batch waits up to a tenth of a second for more appends.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "ThrottleOptions",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/lib.rs",
+       "lines": "463",
+       "quote": "The maximum number of operations per second to allow. Defaults to 2_000."
+      },
+      {
+       "label": "ThrottleOptions default",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/lib.rs",
+       "lines": "496",
+       "quote": "Set a throughput that's approximately 5/7th the throughput of the throughput S3"
+      },
+      {
+       "label": "ThrottleOptions",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/lib.rs",
+       "lines": "460",
+       "quote": "The maximum number of microseconds to batch. Defaults to 100ms or 100_000us."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Pins and the Three-Phase Dance",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A write must stay readable until garbage collection deletes it, so without collection the log's storage keeps growing.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Chroma engineering post, Desiderata",
+       "url": "https://www.trychroma.com/engineering/wal3",
+       "quote": "readable until it is deleted in a process we call garbage collection"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Garbage collection is driven by cursors, which pin positions in the log, so the cursors decide what may be collected.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "README, Cursoring",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "212",
+       "quote": "wal3 uses cursors to drive garbage collection"
+      },
+      {
+       "label": "README, Data Structures",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "72",
+       "quote": "pinning that position and all subsequent positions from"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "A cursor is a small file holding a position, a time and the name of its writer, and it pins that position and every later one.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "README, Cursor Structure",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "134",
+       "quote": "A LogPosition of the cursor."
+      },
+      {
+       "label": "README, Cursor Structure",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "137",
+       "quote": "A plain-text string for debugging which process wrote the cursor."
+      },
+      {
+       "label": "README, Cursoring",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "212-213",
+       "quote": "Each cursor pins a position in the stream of appends, and preserves every append subsequent to the cursor."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Cursors are stored in their own files, separate from the manifest, so pinning the log never has to contend on the manifest.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Separate Files",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "240",
+       "quote": "The cursor store intentionally uses separate files from the manifest."
+      },
+      {
+       "label": "README, Separate Files",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "241",
+       "quote": "cursor does not require contending on the manifest"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The collection cutoff is the smallest cursor position, and only data strictly before it may be collected.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "garbage_collection_cutoff",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/writer.rs",
+       "lines": "1188",
+       "quote": "if cursor.position <= collect_up_to.unwrap_or(cursor.position) {"
+      },
+      {
+       "label": "README, Garbage Collection Dance",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "261",
+       "quote": "hold data strictly less than the cutoff"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Phase one writes a garbage plan listing snapshots to drop, fragments to drop and the setsums involved, and changes nothing else.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Garbage Collection Dance",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "261",
+       "quote": "Write a list of snapshots and fragments that hold data strictly less than the cutoff to a file"
+      },
+      {
+       "label": "README, Garbage File",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "143-144",
+       "quote": "The garbage file also embeds the setsums of the garbage"
+      },
+      {
+       "label": "phase order",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/writer.rs",
+       "lines": "1164",
+       "quote": "self.garbage_collect_phase2_update_manifest(options).await?;"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "A crash during phase one takes no stateful action, and a leftover plan file can be reset to empty by phase zero.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "README, Garbage Collection Dance",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "281",
+       "quote": "If this process crashes at any point before 4 is complete, the garbage collector has effectively"
+      },
+      {
+       "label": "phase 0",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/gc.rs",
+       "lines": "592",
+       "quote": "/// Perform phase 0 of garbage collection: reset any pending gc/GARBAGE state to empty."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Phase two has the writer publish a manifest without the doomed fragments, using the normal write protocol.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Garbage Collection Dance",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "269",
+       "quote": "Wait until the writer writes a manifest that does not contain the garbage's fragments."
+      },
+      {
+       "label": "README, End-to-End Walkthrough",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "347",
+       "quote": "Call into the primary writer service to request that it write a new manifest to the log, using"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Phase three waits long enough that readers holding an earlier manifest finish before any file is deleted.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "README, Garbage Collection Dance",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "273",
+       "quote": "Wait a sufficiently long time so that readers cannot see the fragments."
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Phase three deletes files proved unreferenced, and also unlisted UUID-named fragments older than a grace period, one hour by default.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "phase 3 orphan branch",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/writer.rs",
+       "lines": "1130",
+       "quote": "let old_orphan = !affirmatively_collected && uuid < grace_cutoff;"
+      },
+      {
+       "label": "phase 3 orphan branch",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/writer.rs",
+       "lines": "1131",
+       "quote": "if dominated_by_limit && (affirmatively_collected || old_orphan) {"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "Deletion is done by one service, the one that runs phase three, so writers and readers only add files or advance a pointer.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "README, Garbage Collection Dance",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "288-289",
+       "quote": "ensure that deleting of garbage happens in just one service"
+      }
+     ]
+    },
+    {
+     "id": "c3-11",
+     "claim": "A reader that stalls longer than the interval fails, because its cursor can point at data already collected. A writer that stalls can split the log, which the checksums detect rather than prevent.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Timing Assumptions",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "311-312",
+       "quote": "the cursor will reference garbage collected data. The reader will fail."
+      },
+      {
+       "label": "README, Timing Assumptions",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "305-306",
+       "quote": "Verifiers will detect this case, but it's effectively a split brain and should be avoided."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "A Tree That Grows Backwards",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The manifest holds one pointer per fragment, and every append rewrites the whole thing. That is fine for a hundred fragments; at five thousand, one manifest is three hundred twenty-nine kilobytes.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Non-Obvious Design: Manifest Compaction",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "417",
+       "quote": "Compare that to 5k pointers or 329kB for a single manifest."
+      },
+      {
+       "label": "README, Non-Obvious Design: Manifest Compaction",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "418-419",
+       "quote": "when each manifest targets < 1MB in size, the difference at write time is apparent in the latency"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The bytes written for the manifest grow with the square of the number of manifest writes.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Non-Obvious Design: Manifest Compaction",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "365-366",
+       "quote": "the number of bytes written to object storage for the manifest is quadratic in the number of writes to the manifest"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The immutable prefix of the manifest can be written out as a snapshot at any time.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "README, Non-Obvious Design: Manifest Compaction",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "391",
+       "quote": "a manifest's prefix is immutable and under control of"
+      },
+      {
+       "label": "README, Non-Obvious Design: Manifest Compaction",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "392",
+       "quote": "The writer can write a snapshot of the manifest at any time"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The first manifest written after the snapshot completes replaces the prefix's pointers with one snapshot pointer.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Non-Obvious Design: Manifest Compaction",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "392-393",
+       "quote": "use it in the first manifest that it starts writing after the snapshot completes"
+      },
+      {
+       "label": "README, Interplay Between Snapshots and Setsum",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "459-460",
+       "quote": "replaces the fragments A, B, C, D with a single snapshot.A-D"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The snapshot is written before the manifest that uses it, off the hot path, so the append that uses it needs no extra round trip.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "README, Non-Obvious Design: Manifest Compaction",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "387-388",
+       "quote": "requires writing SNAPSHOT.x before writing MANIFEST and a naive implementation would introduce latency"
+      },
+      {
+       "label": "README, Non-Obvious Design: Manifest Compaction",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "388-389",
+       "quote": "The manifest writer is a hot path and we don't want to introduce an extra round trip"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The manifest is rolled over once it holds a fixed number of pointers, so its size stays between a floor and a threshold.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "SnapshotOptions",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/lib.rs",
+       "lines": "519",
+       "quote": "The maximum number of fragment pointers to embed in a snapshot or manifest."
+      },
+      {
+       "label": "README, Non-Obvious Design: Manifest Compaction",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "415",
+       "quote": "20-25 pointers in the root, or 2kB are all that's needed"
+      },
+      {
+       "label": "README, Non-Obvious Design: Manifest Compaction",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "417",
+       "quote": "Compare that to 5k pointers or 329kB for a single manifest."
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The log becomes a tree: a root, two levels of interior snapshots, and the fragments as leaves.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Non-Obvious Design: Manifest Compaction",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "411-412",
+       "quote": "The root will point to the interior nodes, the first level of interior nodes point to the second level, and that level points to the leaves."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The tree is skewed: the tail is found in the root, and full scans walk the older branches.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Non-Obvious Design: Manifest Compaction",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "405",
+       "quote": "the tree is skewed in its access pattern"
+      },
+      {
+       "label": "README, Non-Obvious Design: Manifest Compaction",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "406-407",
+       "quote": "readers that are looking to do a query of the tail of the log should be able to do so without having to walk"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "A snapshot pointer carries the setsum of what it covers, its depth, and its start and limit, so a folded prefix can be checked.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Manifest Structure",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "109",
+       "quote": "The setsum of the snapshot."
+      },
+      {
+       "label": "README, Interplay Between Snapshots and Setsum",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "455",
+       "quote": "setsum(A - J) = setsum(A - D) + setsum(E - J)"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "Now kill the writer mid-flight, right after a fragment lands and before the manifest is updated. The fragment is real but not yet durable, and nothing points at it.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Faulty Writer",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "506-507",
+       "quote": "until a manifest is written to refer to the new fragment, the fragment is not considered durable"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "On open, the writer looks at the next sequence number. If a fragment is already there, it publishes a manifest that includes it and returns LogContentionRetry, and open_or_initialize opens again.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "recover, comment",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/interfaces/s3/manifest_manager.rs",
+       "lines": "536",
+       "quote": "the manifest that includes the new fragments."
+      },
+      {
+       "label": "recover, after publishing",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/interfaces/s3/manifest_manager.rs",
+       "lines": "574",
+       "quote": "Ok(_) => Err(Error::LogContentionRetry),"
+      },
+      {
+       "label": "test comment",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/tests/s3_07_open_or_initialize_recovers_orphan.rs",
+       "lines": "15",
+       "quote": "The first post-init open repairs the orphan and returns LogContentionRetry"
+      },
+      {
+       "label": "README, Faulty Writer",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "516",
+       "quote": "Writes are always sequenced so that invariants are preserved."
+      }
+     ]
+    },
+    {
+     "id": "c4-11",
+     "claim": "The structure of wal3 lets it recover from a crash without any operator action.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "README, Zero-Action Recovery",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "318",
+       "quote": "it is possible to recover from a crash without any action"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Sum That Must Balance",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "A checksum over the whole log lets an operator scrub it and know the data is as it was written.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "README, Verification",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "583-584",
+       "quote": "scrub the entire log and know that if the setsum holds, the data is as it was written"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "Each fragment carries its own setsum, and the manifest carries one setsum for the whole log.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Manifest Structure",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "101",
+       "quote": "The setsum of the log fragment."
+      },
+      {
+       "label": "README, Manifest Structure",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "90",
+       "quote": "This is the setsum of everything in the log."
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "So the log has a running total that must always balance. Add up every fragment, every snapshot, and whatever was collected, and you must land on exactly the number the manifest declares.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Manifest Structure",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "117",
+       "quote": "The setsum of all snapshots+fragments in a manifest plus `pruned` must add up to the `setsum` of"
+      },
+      {
+       "label": "scrub",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/manifest.rs",
+       "lines": "540",
+       "quote": "if self.setsum != calculated_setsum + self.collected {"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Setsum is commutative, and its addition and subtraction take the same time whatever the size of the log.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Verification",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "576-577",
+       "quote": "Set addition, set subtraction, set union, and set difference are all O(1) operations, regardless of the size of the sets of data."
+      },
+      {
+       "label": "README, Verification",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "578",
+       "quote": "It is commutative. The order in which fragments are added to the set does not matter."
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "A snapshot of four fragments carries their combined setsum, so replacing the four with it keeps the total the same.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Interplay Between Snapshots and Setsum",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "460-461",
+       "quote": "The setsum of the new manifest is setsum(A-D) + setsum(E-J), which conserves the setsum(A-J)"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "The manifest's collected setsum records everything garbage collection has removed.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Manifest Structure",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "92",
+       "quote": "A setsum of the log data that has been pruned and thrown away."
+      },
+      {
+       "label": "Manifest",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/manifest.rs",
+       "lines": "262",
+       "quote": "pub collected: Setsum,"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "A scrub sums the manifest's snapshots and fragments, adds the collected total, and compares the result with the declared setsum.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Manifest Structure",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "92-93",
+       "quote": "The fragments of the log plus the `pruned` value must equal `setsum`"
+      },
+      {
+       "label": "scrub",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/manifest.rs",
+       "lines": "540",
+       "quote": "if self.setsum != calculated_setsum + self.collected {"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "A missing or corrupted fragment changes the hash, so the scrub detects it.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "README, Faulty Object Storage",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "550-551",
+       "quote": "This hash will detect both missing fragments and corrupted fragments."
+      },
+      {
+       "label": "scrub",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/src/reader.rs",
+       "lines": "410",
+       "quote": "let manifest_scrub_success = manifest.scrub().map_err(|x| vec![x.into()])?;"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "The checksum covers data at rest, so writes dropped before they were counted need end-to-end checks to be found.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "README, Verification",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "588-589",
+       "quote": "To verify that the log is not dropping writes before they make it under the setsum, we need end-to-end verification"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "End-to-end testing writes a message, reads it back, and expects exactly one read for each write.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "README, Verification",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "593-594",
+       "quote": "anything other than a 1:1 mapping of writes to reads will indicate a problem"
+      }
+     ]
+    },
+    {
+     "id": "c5-10",
+     "claim": "The data is immutable files, and the manifest's list of fragments decides which of them count as the log.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "README, Data Structures",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "71",
+       "quote": "The current state of the log is the list of fragments."
+      },
+      {
+       "label": "README, Snapshotting of the Log",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "466",
+       "quote": "There is no data/fragment file stored in S3 that is ever mutated or overwritten"
+      }
+     ]
+    },
+    {
+     "id": "c5-11",
+     "claim": "Conditional writes make it possible to build atomic, lock-free data structures on object storage.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Chroma engineering post, S3's New Feature",
+       "url": "https://www.trychroma.com/engineering/wal3",
+       "quote": "makes it possible to build atomic, lock-free data structures on top of object storage"
+      }
+     ]
+    },
+    {
+     "id": "c5-12",
+     "claim": "A bucket, some files that never change, one header, and a sum that has to balance. That is a linearizable log, and nothing in it depends on a lock service.",
+     "caption": 12,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, intro",
+       "repo": "chroma-core/chroma@de23e66316caa9edbc571427c9d9e617a8abf458",
+       "path": "rust/wal3/README.md",
+       "lines": "6-7",
+       "quote": "without any other sources of locking or coordination"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -29,6 +29,44 @@
     "pdfUrl": "https://arxiv.org/pdf/2607.20465",
     "codeRepository": "https://github.com/OpenDCAI/Data-Preparation-Bench"
   },
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -38,16 +76,16 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        7.396,
-        14.048,
-        22.024,
-        28.723,
-        36.246,
-        42.747,
-        50.201,
-        59.036
+        8.298,
+        18.762,
+        26.888,
+        34.753,
+        43.419,
+        52.919,
+        61.41,
+        73.456
       ],
-      "duration": 66.316
+      "duration": 82.774
     },
     {
       "number": 2,
@@ -57,16 +95,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        8.649,
-        15.627,
-        23.858,
-        30.848,
-        38.22,
-        46.556,
-        53.208,
-        62.554
+        9.741,
+        21.75,
+        31.104,
+        39,
+        47.618,
+        60.33,
+        72.421,
+        83.123
       ],
-      "duration": 68.08
+      "duration": 90.975
     },
     {
       "number": 3,
@@ -76,16 +114,16 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        9.009,
-        15.639,
-        23.395,
-        32.717,
-        37.14,
-        43.689,
-        50.933,
-        57.632
+        10.362,
+        18.065,
+        27.207,
+        37.949,
+        44.218,
+        51.97,
+        60.413,
+        68.951
       ],
-      "duration": 64.459
+      "duration": 78.265
     },
     {
       "number": 4,
@@ -95,17 +133,17 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        7.721,
-        13.618,
-        20.84,
-        24.764,
-        29.57,
-        36.084,
-        43.688,
-        49.725,
-        58.665
+        9.834,
+        17.033,
+        26.169,
+        31.805,
+        37.805,
+        45.226,
+        53.611,
+        61.711,
+        73.02
       ],
-      "duration": 65.48
+      "duration": 82.665
     }
   ]
 }

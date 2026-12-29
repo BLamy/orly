@@ -4,6 +4,44 @@
   "title": "The Electric Forest Loop",
   "animal": "animal.webp",
   "accent": "#b0277a",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -13,17 +51,17 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        8.475,
-        19.18,
-        28.724,
-        36.096,
-        46.731,
-        58.364,
-        66.955,
-        77.671,
-        87.726
+        10.286,
+        22.711,
+        34.797,
+        43.666,
+        56.794,
+        69.889,
+        80.903,
+        93.638,
+        104.866
       ],
-      "duration": 96.457
+      "duration": 116.328
     },
     {
       "number": 2,
@@ -33,17 +71,17 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        8.452,
-        20.666,
-        30.43,
-        42.411,
-        51.641,
-        60.557,
-        71.889,
-        81.56,
-        91.625
+        10.308,
+        23.678,
+        34.729,
+        48.016,
+        59.397,
+        72.143,
+        84.332,
+        95.035,
+        106.468
       ],
-      "duration": 104.118
+      "duration": 120.929
     },
     {
       "number": 3,
@@ -53,18 +91,18 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        13.398,
-        29.025,
-        41.239,
-        53.893,
-        64.784,
-        78.088,
-        90.593,
-        102.539,
-        117.678,
-        132.411
+        14.662,
+        25.652,
+        39.132,
+        53.414,
+        65.615,
+        80.722,
+        96.599,
+        109.724,
+        126.61,
+        145.135
       ],
-      "duration": 141.316
+      "duration": 156.234
     },
     {
       "number": 4,
@@ -74,17 +112,17 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        13.618,
-        25.67,
-        38.998,
-        56.831,
-        70.299,
-        80.075,
-        90.036,
-        100.032,
-        109.935
+        14.935,
+        29.114,
+        43.617,
+        62.01,
+        77.112,
+        86.977,
+        93.888,
+        105.187,
+        117.238
       ],
-      "duration": 124.458
+      "duration": 133.923
     },
     {
       "number": 5,
@@ -94,17 +132,17 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        8.58,
-        18.855,
-        30.894,
-        44.652,
-        59.21,
-        79.667,
-        91.497,
-        104.408,
-        122.671
+        11.371,
+        23.547,
+        38.093,
+        54.25,
+        70.671,
+        83.812,
+        97.15,
+        112.617,
+        123.937
       ],
-      "duration": 135.419
+      "duration": 140.943
     }
   ]
 }

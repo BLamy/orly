@@ -1,0 +1,374 @@
+{
+ "slug": "dataprep-bench",
+ "title": "Proving Training Data",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "f293321ebc9e7300",
+ "watchedAt": "2026-12-29T11:16:53.811Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.75,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most numbers and claims match their quotes: ch2 0:31 (3 epochs, cosine, ZeRO-3), ch2 1:18 (15.1 to 34.2, +19.1), ch4 0:47 (0.86, 0.77, 0.72, 0.68, 0.36, 0.18), and the 1,200 and 3,000 character limits in ch1 0:14. Two claims weaken it. Ch3 0:53 says the cross term is 'subtracted twice', but the formula subtracts 2 × the cross term once (the on-stage '−2 × across' is right). Ch4 1:01 removes the best-other-metric ticks for finance and law, so a viewer cannot see that Superfiltering (0.67) and MTLD lead there, and the narration never says no metric clears 0.70 in those pools.",
+  "depth": "The mechanisms are concrete: the ch1 ledger and coverage rules, the ch3 biased estimator and the cross-term subtracted twice, and the ch4 contrast between Pearson, Spearman and the fit. Trade-offs are thin. Sigma fixed at 1.0 (ch3 0:28 to 0:52) is presented as given, not as a choice with effects. The ch2 result rests on one 8B model and is never flagged as one model. The 5,000-sample subsample is not discussed.",
+  "clarity": "Lines are speakable at 120 to 132 words a minute, and the stage defines most terms as they arrive: proxy, kernel, epochs, cosine, Spearman ignores spacing. In ch1 (0:34 to 1:22), sample, record and status blur into one another. In ch2, 'anchor' and 'Dolly alone' are used before Dolly-15k is explained. The white 'best other metric' ticks in ch4 (0:47 to 1:13) are never named on stage.",
+  "story": "The arc holds. The ch2 question 'does the model improve?' (0:07) is paid off at 1:23 to 1:30. The ch4 question 'do high scores go with high accuracy?' (0:02) is answered with an honest weak case in finance and law. The ch4 close echoes the ch1 idea that completeness means every piece answered to the same thing. Ch1 connects least to chapters 2 to 4.",
+  "visual": "Most frames are clean and legible, and the ch4 bar charts and ch3 cloud pictures carry their ideas. It is held back by the ch2 closing spider (1:24 to 1:30), whose unlabeled spoke bars are unreadable except finance. The ch3 MMD mesh covers the clouds (1:00 to 1:08). The ch4 closing diagram (1:14 to 1:22) is misleading. The ch1 last frame (1:18 to 1:22) shows 'complete ✓' beside 'Not complete'.",
+  "sync": "Measured labels land 0.1 to 0.6 s after their words in chapters 1, 3 and 4, and live picture stays within 30 to 44 ms of the sound. It is held back by ch2's '12 of 12 methods below Dolly alone', which appears at 1:11 while 'twelve' is spoken at about 1:05. The claim is unseen while it is said.",
+  "sound": "Whole-chapter pace is 120 to 132 words a minute, with no slips and a longest pause of 1.62 s (ch3). Identifiers are spoken for the ear ('stage three', 'ninety-six', 'seed forty-two') while the stage shows the written form. It is held back by uneven line pace: ch2 runs from 94 to 187 words a minute by line, and ch1's slowest line is 103, both outside the 110 to 170 band.",
+  "curiosity": "The ch4 finance and law result leaves a sharp question about why the score fails there. Ch3 ends on 'does it predict?' above an empty dashed box. The cited files (mmd.py, benchmark.py) invite a reader to open the code."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:18",
+   "severity": "major",
+   "problem": "The last frame shows 'complete ✓' under the 12/12 counter and 'Not complete until every chunk has a verdict' beside it. The chapter's closing frame contradicts itself, so a viewer can't tell whether the example is complete.",
+   "fix": "Show 'Not complete' at 11/12 and switch to 'complete ✓' only at 12/12, or drop one of the two labels in the final frame.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:11",
+   "severity": "major",
+   "problem": "The '12 of 12 methods below Dolly alone' label appears about 4.9 s after the narration says 'below Dolly alone' (about 1:06), and only on the science chart, so the chapter's central claim lands late and for science alone.",
+   "fix": "Show the 12-of-12 count on the math frame too, timed to 'below Dolly alone', or bring the count label in with the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:21",
+   "severity": "major",
+   "problem": "'The same Dolly fifteen thousand anchor' is never explained, so a newcomer cannot tell what Dolly is or why it is the shared base. 'Deep Speed stage three partitioning' at 0:31 is also unexplained jargon.",
+   "fix": "Add one clause saying Dolly is a 15,000-example instruction dataset, and one saying what ZeRO-3 partitioning does (spreads training across GPUs).",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "The narration says cross-cloud similarity is 'subtracted twice'. The formula on the stage subtracts 2 × across once, so a viewer learns the wrong operation.",
+   "fix": "Say the cross term is counted with weight two and subtracted once, or say 'subtracted with a factor of two', to match the on-stage '−2 × across'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "major",
+   "problem": "'Cross-cloud similarity is subtracted twice' misdescribes the formula: the cross term enters with weight 2. The square root that turns MMD squared into MMD appears on stage ('then √ → MMD') but is never spoken.",
+   "fix": "Say 'the cross term is subtracted with weight two', then 'take the square root to get MMD'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "The closing diagram runs verdicts, then training, then two clouds, then correlation. It places training on the path to the clouds, so a viewer could take DAS to need training, which ch3 says it does not.",
+   "fix": "Connect verdicts directly to the two clouds and put training only on the accuracy side, next to correlation.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:01",
+   "severity": "major",
+   "problem": "In finance and law the best-other-metric ticks disappear just as DAS is called weak. A viewer cannot see that Superfiltering (0.67) and MTLD beat DAS there, and the narration never says no metric clears 0.70 in those pools. A contested point is shown as if DAS alone failed.",
+   "fix": "Keep the best-other-metric ticks in finance and law and add one line: 'no metric clears 0.70 in these two pools; the best other metric is higher here'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "major",
+   "problem": "The bar chart is titled 'DAS correlation' but never says Pearson or Spearman, though the chapter has just taught both. A viewer cannot tell which correlation the numbers are.",
+   "fix": "Name the correlation in the chart title and narration ('Pearson r, averaged over three models'), and confirm it against the paper.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The last frame shows 'complete ✓' next to 'Not complete until every chunk has a verdict'. The two statements contradict each other at a glance.",
+   "fix": "Show one state on the last frame, such as 'Complete: every chunk has a verdict', or hold the tick until the final line ends.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "'complete ✓' sits beside 'Not complete until every chunk has a verdict' at 12/12, which reads as a contradiction.",
+   "fix": "Show 'complete ✓' alone at 12/12, or reword the caption to 'complete only when every chunk has a verdict'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The skip labels 'heading_only', 'navigation' and 'index_like' are shown on stage, but the cited source only says 'do not invent new skip labels' and never lists them, so the labels are not traced.",
+   "fix": "Cite the source line that defines the allowed skip reasons, so the three labels are backed by a quote.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "'Twelve' is spoken at about 1:05, but the '12 of 12 methods below Dolly alone' label appears at 1:11, about 5 s later (measured). The claim is unseen while it is said.",
+   "fix": "Show the 12 of 12 label when 'all twelve' is spoken, or move the phrase to the science chart's moment.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "The closing spider has six spokes of unlabeled bars, so only the finance comparison can be read. The science spoke's dashed marker also sits on its label.",
+   "fix": "Close on the finance comparison alone, or label each spoke's bars and clear the marker off the 'science' text.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The 'Dolly-15k' label appears only under the DataFlow card from 0:23 to 0:28. The other three cards show unlabeled grey pills until 'same on every card' at 0:28.",
+   "fix": "Label all four pills together, so the shared anchor is visibly shared.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The narration says 'a judge scores finance, medicine, and law'. The source says the judge is added to the exact-match tasks in those three domains, so the narration drops the 'additionally'.",
+   "fix": "Say: for exact-answer tasks in finance, medicine and law, a judge model also scores the answers.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "The label '12 of 12 methods below Dolly alone' appears about 4.9 s after the words are spoken, when the narration has already moved on to science.",
+   "fix": "Put the label up on 'twelve' or 'below Dolly alone', around 1:06, not after the science clause.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "'All twelve methods' is spoken over a chart that draws only two bars per domain (DataFlow and Skill), so the claim the words make is never pictured.",
+   "fix": "Draw all twelve as small ticks, or say 'the best of twelve' and show the best generator.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "During the spoke rotation the 'science' label lands on a dashed marker at the top of the ring, so the two overlap.",
+   "fix": "Hold the label until the spoke stops rotating, or offset it from the marker.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The science bars sit on the upper-left spoke near medicine, not on science's bottom-left spoke, and the chart fades about a second later, so the line ends on a mid-rotation frame.",
+   "fix": "Let the rotation finish on the science spoke before the line ends, or hold the chart a beat after the last word.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The stage shows 'then √ → MMD', but the narration says 'what remains is maximum mean discrepancy'. What remains after the subtraction is MMD squared, so the root is dropped from the spoken account.",
+   "fix": "Add 'then take the square root' to the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The 'gap' arrow is drawn as a spatial distance between the two clouds, but MMD is a distance between mean embeddings in kernel space. A viewer could read the arrow as the number.",
+   "fix": "Caption the arrow as a sketch of the gap, and say in the narration that the number is computed on the 4,096-dimension embeddings.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The yellow cross-link mesh and the MMD label sit over the clouds from 1:00 to 1:08, hiding the dots the arrow is about.",
+   "fix": "Fade the cross-links before the MMD label appears, or move the label off the clouds.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "Sigma is fixed at 1.0 for every dataset. The narration says 'the same scale' but never says the bandwidth is a choice whose value could change the score.",
+   "fix": "Add one sentence that the bandwidth is a fixed choice and that it sets how far 'near' reaches.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "The label 'the screen shows a 2D shadow' sits on top of the dots in the shadow panel, so the text and the dots overlap.",
+   "fix": "Move the label outside the shadow panel or below the clouds.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The white 'best other metric' ticks are never named. The rivals that beat DAS in finance and law, MTLD and Superfiltering, are in the sources but not on stage, so the 'weak here' point is unexplained.",
+   "fix": "Label the best rival under law and finance on stage.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The 'one pair: (score, accuracy)' label sits on top of the H data point from 0:23 to 0:27, so the text and dot collide.",
+   "fix": "Move the label to clear space beside the highlighted point.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "The Spearman example switches the x-axis to unlabelled ranks 1 to 9 without saying that the axis now shows ranks, which confuses a newcomer.",
+   "fix": "Add a caption such as 'ranks, not scores' when the axis changes.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The chart is titled 'averaged over three models', but the narration never names the models and the cited quotes do not state the averaging.",
+   "fix": "Name the three models in the narration or source line, or cite the table that shows the averaging.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "Correlations are read to two decimals from pools of 8 to 10 datasets, and the book never says such a small sample makes r unstable.",
+   "fix": "Add one sentence after 0:14 or in the 0:47 line: 'with eight to ten datasets per pool, one swap can move r a lot'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The finance 0.18 average does not match its own quoted per-model values (0.18, 0.57, 0.14 average about 0.30), while the medicine and law rows do reconcile. Either the quote is misaligned or the printed average is off.",
+   "fix": "Check Table 7 in the paper directly before publishing; if 0.18 is right, footnote the per-model values.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 4 at 1:01 to 1:13, 'But not everywhere'. The finance and law bars are ringed, the green 0.70 line sits above them, the label reads 'DAS is weak here', and a dot strip shows one in-domain pool against seven out-of-domain. A book that shows where its own score fails is the one worth showing a friend.",
+ "confidence": "High on what the frames show and on the number checks against the quotes in the brief. I did not open the papers or the repository myself. Medium on sound: I judged it from the measured pace, loudness, pauses and slips, not by hearing the recording. I looked at the per-second sheets at thumbnail size, so small motion between sampled seconds is only partly judged. I did not open the grader-*.jsonl files in the watched folder, so this grade is independent of them.",
+ "each": [
+  {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 7,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Almost every number matches its quote: ch2 Llama figures 11.7, 7.4, 13.2, 7.5, 15.1, 34.2 and +19.1; ch4 correlations 0.86, 0.77, 0.72, 0.68, 0.36 and 0.18; ch1 limits of 1,200 and 3,000 characters; ch3 seed 42 and 4,096 dimensions. It is held back by three things. The ch4 closing diagram (1:14) puts training on the path to the clouds, which contradicts ch3's 'no training run needed'. The ch3 gap arrow (0:08 and 0:56) reads as a spatial distance, though MMD is measured in kernel space. The ch3 narration at 0:56 says 'what remains is MMD' while the stage shows the square root that comes after.",
+   "depth": "The mechanisms are concrete: the ch1 ledger and coverage rules, the ch3 biased estimator and the cross-term subtracted twice, and the ch4 contrast between Pearson, Spearman and the fit. Trade-offs are thin. Sigma fixed at 1.0 (ch3 0:28 to 0:52) is presented as given, not as a choice with effects. The ch2 result rests on one 8B model and is never flagged as one model. The 5,000-sample subsample is not discussed.",
+   "clarity": "Lines are speakable at 120 to 132 words a minute, and the stage defines most terms as they arrive: proxy, kernel, epochs, cosine, Spearman ignores spacing. In ch1 (0:34 to 1:22), sample, record and status blur into one another. In ch2, 'anchor' and 'Dolly alone' are used before Dolly-15k is explained. The white 'best other metric' ticks in ch4 (0:47 to 1:13) are never named on stage.",
+   "story": "The arc holds. The ch2 question 'does the model improve?' (0:07) is paid off at 1:23 to 1:30. The ch4 question 'do high scores go with high accuracy?' (0:02) is answered with an honest weak case in finance and law. The ch4 close echoes the ch1 idea that completeness means every piece answered to the same thing. Ch1 connects least to chapters 2 to 4.",
+   "visual": "Most frames are clean and legible, and the ch4 bar charts and ch3 cloud pictures carry their ideas. It is held back by the ch2 closing spider (1:24 to 1:30), whose unlabeled spoke bars are unreadable except finance. The ch3 MMD mesh covers the clouds (1:00 to 1:08). The ch4 closing diagram (1:14 to 1:22) is misleading. The ch1 last frame (1:18 to 1:22) shows 'complete ✓' beside 'Not complete'.",
+   "sync": "Measured labels land 0.1 to 0.6 s after their words in chapters 1, 3 and 4, and live picture stays within 30 to 44 ms of the sound. It is held back by ch2's '12 of 12 methods below Dolly alone', which appears at 1:11 while 'twelve' is spoken at about 1:05. The claim is unseen while it is said.",
+   "sound": "Whole-chapter pace is 120 to 132 words a minute, with no slips and a longest pause of 1.62 s (ch3). Identifiers are spoken for the ear ('stage three', 'ninety-six', 'seed forty-two') while the stage shows the written form. It is held back by uneven line pace: ch2 runs from 94 to 187 words a minute by line, and ch1's slowest line is 103, both outside the 110 to 170 band.",
+   "curiosity": "The ch4 finance and law result leaves a sharp question about why the score fails there. Ch3 ends on 'does it predict?' above an empty dashed box. The cited files (mmd.py, benchmark.py) invite a reader to open the code."
+  },
+  {
+   "accuracy": "Most numbers and claims match their quotes: ch2 0:31 (3 epochs, cosine, ZeRO-3), ch2 1:18 (15.1 to 34.2, +19.1), ch4 0:47 (0.86, 0.77, 0.72, 0.68, 0.36, 0.18), and the 1,200 and 3,000 character limits in ch1 0:14. Two claims weaken it. Ch3 0:53 says the cross term is 'subtracted twice', but the formula subtracts 2 × the cross term once (the on-stage '−2 × across' is right). Ch4 1:01 removes the best-other-metric ticks for finance and law, so a viewer cannot see that Superfiltering (0.67) and MTLD lead there, and the narration never says no metric clears 0.70 in those pools.",
+   "depth": "Ch3 0:28 to 0:52 explains the biased estimator, the kernel, the shared sigma and the square root that turns MMD squared into MMD, which an expert would respect. Ch2 1:13 to 1:30 gives the 19.1 gap with its three-test average. It is held back by ch4 0:14 to 0:18, where correlations are read to two decimals on pools of 8 to 10 datasets with no word that a sample that small makes r fragile. Ch2 0:59 to 1:12 reports that domain data hurts but never says why.",
+   "clarity": "Ch1 and ch3 move one idea per beat, and terms such as kept, skipped, biased and MMD are defined before use. Ch2 0:21 'Dolly fifteen thousand anchor' and 'fine-tuning' are never explained for a newcomer, and the Dolly-only baseline is never said to mean 'trained on Dolly alone'. Ch4 0:37 switches the x-axis to unlabelled ranks 1 to 9 without saying so.",
+   "story": "The arc is clear. Ch2 0:00 asks whether the model improves, ch3 1:14 plants 'does it predict?', and ch4 0:47 to 1:13 pays it off. Ch1 0:00 promises every chunk gets a verdict, and ch1 1:21 closes on 'until every chunk has a verdict'. Ch2 1:23 gives a closing line worth remembering.",
+   "visual": "Ch4 0:47 to 0:59 is the picture that carries the idea: bars that turn green above a dashed 0.70 line. Ch1 1:18 to 1:22 is the weakest frame: 'complete ✓' sits beside 'Not complete until every chunk has a verdict', so the last frame contradicts itself. Ch3 0:53 to 1:02 has yellow MMD threads crowding the stage. Ch2 1:04 to 1:12 says 'all twelve methods' but draws only DataFlow and Skill.",
+   "sync": "Labels land 0.4 to 0.6 s after their words in ch1, ch3 and ch4, and motion lands on the words. The one clear miss is ch2 1:11, where '12 of 12 methods below Dolly alone' appears about 4.9 s after the words are spoken, around 1:06 to 1:07, as the narration has moved on to 'science'.",
+   "sound": "Chapter pace is 120 to 132 wpm, with line rates of 94 to 187 wpm in ch2 and a longest pause of 1.62 s in ch3. There are no slips and the level is even at about -17.4 LUFS. The script is written for the ear: 'Qwen three Embedding', 'Deep Speed stage three', and 'maximum mean discrepancy' spelled out, with no symbols read aloud.",
+   "curiosity": "Ch3 1:14 ('does it predict?') and ch4 0:47 to 1:13 leave a sharp question: why does DAS fall to 0.18 and 0.36 in finance and law, where there is one in-domain dataset against seven others? The book cites the repo's mmd.py and dsa.py, which pulls a viewer toward the code."
+  },
+  {
+   "accuracy": "Ch3 0:56 says 'cross-cloud similarity is subtracted twice', but the formula carries the cross term with weight 2, and the square root that turns MMD squared into MMD is drawn ('then √ → MMD') but never spoken. Ch4 0:47 shows a 'DAS correlation' bar chart without saying whether it is Pearson or Spearman, though both were just taught. Most numbers reconcile with their quotes (Ch2 1:12 finance 34.2 vs 15.1; Ch4 0.86, 0.77, 0.72, 0.68 match the averages of the quoted per-model values), but the finance 0.18 does not (see issues).",
+   "depth": "Ch3 0:37 to 0:52 gives the real mechanism: a Gaussian kernel with sigma 1.0, the biased average inside each cloud, the cross term, with concrete sizes (5,000 samples, 4,096 dimensions). Ch4 never says each pool holds only 8 to 10 datasets, so a correlation like 0.86 or 0.18 rests on roughly nine points, and an expert would ask for uncertainty. Ch1 stays at process level and never shows one real chunk or rejected sample, so the rubric is described but not demonstrated.",
+   "clarity": "Lines are mostly speakable, and stage labels define terms as they arrive (kernel as soft similarity, embedding as 4,096 numbers, slope and intercept). Ch2 0:21 'the same Dolly fifteen thousand anchor' never says what Dolly is, and Ch2 0:31 'Deep Speed stage three partitioning' is unexplained jargon. Ch3 0:56 'subtracted twice' is hard for a newcomer to parse.",
+   "story": "The arc works. Ch1 defines when a dataset is complete; Ch2 asks 'does the model improve?' and answers with a split (training hurts in math and science, helps finance by 19.1); Ch3 builds the score; Ch4 asks whether the score predicts training utility, which pays off Ch3's 'does it predict?' at 1:14. The closing line ('answer to the same thing: what the trained model can actually do') lands. Ch1 is a process rule that sits a little apart from the later metric-validation arc.",
+   "visual": "Frames are legible and carry their ideas: the ledger and rubric diagrams in Ch1, the spoke chart and finance bars in Ch2, the cloud and MMD sketch in Ch3, and the Ch4 bar chart with its 0.70 line drawn at the right height. Ch1 1:18 to 1:22 shows '12/12 complete ✓' beside 'Not complete until every chunk has a verdict', which reads as a contradiction. Ch3 1:08 to 1:18 gets crowded when the MMD label and 'does it predict?' sit on dense overlapping dots.",
+   "sync": "Labels land 0.1 to 0.6 s after their words in Ch1, Ch3 and Ch4, and Ch4's highlights ('only DAS is above 0.70', 'finance and law') track the narration. The exception is Ch2 1:11: the '12 of 12 methods below Dolly alone' label appears about 4.9 s after the narration says 'below Dolly alone' (about 1:06), and only on the science chart, so the chapter's key claim arrives late. At 1:12 the science bars also sit on the upper-left spoke, not the bottom-left science spoke, and the chart fades about a second later.",
+   "sound": "The measured recording is even: 132, 128, 120 and 127 words a minute across the four chapters, -17.3 to -17.4 LUFS, no slips, longest pause 1.6 s. The script is written for the ear: 'Qwen three Embedding', 'eight-billion-parameter Llama' and 'maximum mean discrepancy' are spelled out. Pace varies by line (Ch2 lines range from 94 to 187 wpm), which is audible in the list lines.",
+   "curiosity": "Ch2's split (training hurts math and science, but finance gains 19.1) and Ch4's 'DAS is weak here' over finance and law, each with one in-domain and seven out-of-domain datasets, both leave a sharp question. The Ch3 kernel-to-MMD steps invite reading the code (mmd.py, dsa.py)."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.5,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7,
+    "sync": 8.5,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.75,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

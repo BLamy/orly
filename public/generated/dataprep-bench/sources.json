@@ -1,0 +1,912 @@
+{
+ "version": 1,
+ "slug": "dataprep-bench",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Every Chunk Gets a Verdict",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The construction skill's completion rule requires every chunk to end with exactly one outcome.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Required completion rule",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/SKILL.md",
+       "lines": "35",
+       "quote": "A task is complete only when every chunk has exactly one of the following outcomes:"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Heading boundaries cut the document into section-aware pieces. Short neighbouring sections merge first, then whole paragraphs are grouped up to a character limit.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "chunk_paragraphs",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/scripts/split_markdown_book.py",
+       "lines": "44",
+       "quote": "if buf and cur_len + extra > max_chars:"
+      },
+      {
+       "label": "main, section merging",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/scripts/split_markdown_book.py",
+       "lines": "126",
+       "quote": "if len(pending['raw']) < args.min_chars and len(combined) <= args.max_chars:"
+      },
+      {
+       "label": "argument defaults",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/scripts/split_markdown_book.py",
+       "lines": "96",
+       "quote": "ap.add_argument('--max-chars', type=int, default=3000)"
+      },
+      {
+       "label": "argument defaults",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/scripts/split_markdown_book.py",
+       "lines": "97",
+       "quote": "ap.add_argument('--min-chars', type=int, default=1200)"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The skill builds three sample types for different jobs: concept, process (reasoning) and case application.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Dataset objective",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/SKILL.md",
+       "lines": "16",
+       "quote": "Compile book knowledge into three complementary supervision forms:"
+      },
+      {
+       "label": "case_application",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/SKILL.md",
+       "lines": "20",
+       "quote": "teach knowledge transfer into realistic but source-grounded scenarios"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The quality rubric keeps a sample only if its question stands alone, its answer is supported by the source chunk, and it teaches reusable knowledge.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Quality rubric",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/reference.md",
+       "lines": "3",
+       "quote": "Use this rubric before keeping a sample."
+      },
+      {
+       "label": "Keep a sample only if all are true",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/reference.md",
+       "lines": "8",
+       "quote": "The question stands alone without referring to the source text."
+      },
+      {
+       "label": "Keep a sample only if all are true",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/reference.md",
+       "lines": "9",
+       "quote": "The answer is directly supported by the source chunk."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A chunk counts as kept only if supervision was written for it; a skipped chunk needs a reason from a fixed list.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Status and sample synchronization rule",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/SKILL.md",
+       "lines": "118",
+       "quote": "Never mark a chunk as `kept` unless at least one supervision record was actually written for that chunk."
+      },
+      {
+       "label": "Status and sample synchronization rule",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/SKILL.md",
+       "lines": "120",
+       "quote": "Never leave a processed chunk without a status record."
+      },
+      {
+       "label": "Allowed skip reasons",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/SKILL.md",
+       "lines": "169",
+       "quote": "Do not invent new skip labels."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The status ledger grows by appending records, so an interrupted run can see which chunks already have a status and which still need work.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "main loop",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/scripts/next_unprocessed_chunks.py",
+       "lines": "63",
+       "quote": "if chunk_id in processed:"
+      },
+      {
+       "label": "Status and sample synchronization rule",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/SKILL.md",
+       "lines": "112",
+       "quote": "write or append status records for the exact same processed chunk ids"
+      },
+      {
+       "label": "report",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/scripts/check_coverage.py",
+       "lines": "165",
+       "quote": "'duplicates_in_status': duplicates_in_status,"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The validator checks required fields, accepted sample types, source-anchored wording and placeholder questions.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "required fields",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/scripts/validate_qa_jsonl.py",
+       "lines": "8",
+       "quote": "COMMON_REQ = ['sample_type', 'source_file', 'chunk_id']"
+      },
+      {
+       "label": "accepted sample types",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/scripts/validate_qa_jsonl.py",
+       "lines": "14",
+       "quote": "VALID_SAMPLE_TYPES = set(TYPE_REQ)"
+      },
+      {
+       "label": "source anchoring",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/scripts/validate_qa_jsonl.py",
+       "lines": "30",
+       "quote": "SOURCE_ANCHORED_PATTERNS = ["
+      },
+      {
+       "label": "placeholder language",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/scripts/validate_qa_jsonl.py",
+       "lines": "22",
+       "quote": "PLACEHOLDER_QUESTION_PATTERNS = ["
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Then the coverage sweep crosses every chunk. Completion means zero unprocessed chunks, no sample without a status, and no status that disagrees with its samples.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "report",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/scripts/check_coverage.py",
+       "lines": "169",
+       "quote": "'sample_without_status_preview': sample_without_status[:100],"
+      },
+      {
+       "label": "report",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/scripts/check_coverage.py",
+       "lines": "170",
+       "quote": "'sample_status_mismatch_preview': sample_status_mismatch[:100],"
+      },
+      {
+       "label": "Validation and coverage audit",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/SKILL.md",
+       "lines": "600",
+       "quote": "scripts/check_coverage.py work/chunks/*.chunks.jsonl --status work/chunk_status.jsonl --qa work/supervision_merged.jsonl --report work/coverage.json"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "A task is complete only when every chunk has exactly one outcome.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Required completion rule",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "data_construction_skill/SKILL.md",
+       "lines": "35",
+       "quote": "A task is complete only when every chunk has exactly one of the following outcomes:"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Make the Data Prove It",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Surface-level quality metrics can miss whether data helps training; the benchmark measures this by fine-tuning and scoring.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "surface-level quality metrics that would score this data highly clearly miss something important"
+      },
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "Synthetic domain data often hurts rather than helps."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "All construction methods consume the same raw corpus: expert-designed DataFlow workflows, direct prompts to a model, agents, and an agent guided by a reusable skill.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5 (Experiments)",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "All construction methods consume the same raw corpus"
+      },
+      {
+       "label": "Section 5.1.1, DataFlow",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "DataFlow executes multi-step expert-designed workflows for data construction."
+      },
+      {
+       "label": "Section 5.1.1, direct generators",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "are prompted to generate QA pairs from source books"
+      },
+      {
+       "label": "Section 5.1.1, Skill",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "a reusable skill layer that encodes task instructions, output schemas, quality constraints, and validation rules"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Each candidate dataset is fine-tuned jointly with the shared Dolly-15k corpus, which isolates the domain data as the variable.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1.1 Implementation details",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "All runs jointly fine-tune on Dolly-15k"
+      },
+      {
+       "label": "Appendix 8.1",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "This design isolates the downstream effect of domain data construction from the confound of basic instruction-following ability."
+      },
+      {
+       "label": "Dataset card",
+       "url": "https://huggingface.co/datasets/databricks/databricks-dolly-15k",
+       "quote": "databricks-dolly-15k is a corpus of more than 15,000 records"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The released construction training recipe uses 3 epochs, a cosine learning-rate schedule, and DeepSpeed ZeRO-3.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Training > Data Construction",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "Experiment.md",
+       "lines": "40",
+       "quote": "num_train_epochs: 3.0"
+      },
+      {
+       "label": "Training > Data Construction",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "Experiment.md",
+       "lines": "41",
+       "quote": "lr_scheduler_type: cosine"
+      },
+      {
+       "label": "Training > Data Construction",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "Experiment.md",
+       "lines": "45",
+       "quote": "We use DeepSpeed ZeRO-3 for distributed training."
+      },
+      {
+       "label": "Appendix 8.1",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "all models are fine-tuned for 3 epochs using a cosine learning rate scheduler"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Then six spokes open: math, general knowledge, science, finance, medicine, and law.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.5 Downstream Evaluation Benchmarks",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "(5) Finance : XFinBench, FinEval-KR, and CPA-KQA;"
+      },
+      {
+       "label": "1. Domains and Benchmarks",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "Data-Agent-Evaluation/README.md",
+       "lines": "16",
+       "quote": "| Business | FinCDM, XFinBench |"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Finance (the repository’s business key), medicine and law go through a model that judges the answers; math, general and science use their own frameworks.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Evaluation",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "Experiment.md",
+       "lines": "127",
+       "quote": "For tasks evaluated by exact answer matching in Medical, Finance and Law, we additionally employ an LLM-as-a-judge protocol."
+      },
+      {
+       "label": "4. Evaluation Methodology",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "Data-Agent-Evaluation/README.md",
+       "lines": "133",
+       "quote": "mature open-source frameworks"
+      },
+      {
+       "label": "Argument parsing",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "Data-Agent-Evaluation/simple-evaluation/run_evaluation.sh",
+       "lines": "56",
+       "quote": "domain must be one of business, medicine, law"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "On Llama-3.1-8B every one of the twelve generators averages below the Dolly-only baseline in math (best 11.0 against 11.7) and in science (best 9.3 against 13.2).",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "Synthetic domain data often hurts rather than helps."
+      },
+      {
+       "label": "Table 3, Dolly-15k only row (Math avg 11.7)",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "| Dolly-15k only † | 33.9 | 10.0 | 0.0 | 6.6 | 3.7 | 13.6 | 14.3 | 11.7 |"
+      },
+      {
+       "label": "Table 3, best generator in math (avg 11.0)",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "| Gemini 3.0 Pro | 30.7 | 7.5 | 0.0 | 8.1 | 3.7 | 12.6 | 14.3 | 11.0 |"
+      },
+      {
+       "label": "Table 5, Dolly-15k only row (Science avg, last column 13.2)",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "| 25.3 | 14.7 | 14.1 | 8.2 | 14.7 | 11.4 | 3.8 | 13.2 |"
+      },
+      {
+       "label": "Table 5, best generator in science (avg 9.3)",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "| 17.3 | 9.5 | 11.1 | 5.1 | 12.1 | 8.9 | 0.9 | 9.3 |"
+      },
+      {
+       "label": "Table 3, Dolly-15k only row (Math avg)",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "14.3 | 11.7 | 67.1"
+      },
+      {
+       "label": "Table 3, Skill row (Math avg)",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "11.0 | 7.4 | 51.3"
+      },
+      {
+       "label": "Table 5, Skill row (Science avg)",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "5.9 | 0.2 | 7.5"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The paper reports that the Skill method lifts Llama-3.1-8B Finance by nearly 20 points over Dolly-only: 15.1 to 34.2, a gain of 19.1.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction, takeaway T2",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "lifting the Dolly-only baseline by nearly 20 points absolute on Llama-3.1-8B Finance"
+      },
+      {
+       "label": "Table 3, Dolly-15k only row (Finance)",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "12.6 | 12.4 | 20.3 | 15.1"
+      },
+      {
+       "label": "Table 3, Skill row (Finance)",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "36.2 | 31.7 | 34.7 | 34.2"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "A data preparation decision counts only if it leads to better models.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "a data preparation decision counts only if it leads to better models"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Measure the Gap Between Clouds",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "DAS is a distribution-based score: the MMD between a candidate dataset and a domain proxy.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "a distribution-based evaluator that uses MMD between a candidate dataset and a domain proxy"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The released configuration draws 5,000 records from each dataset with seed 42.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "MMD Computing",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "Experiment.md",
+       "lines": "12",
+       "quote": "Dataset size: 5000 samples with seed 42"
+      },
+      {
+       "label": "_data_list",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "src/distflow/data/dataset.py",
+       "lines": "88",
+       "quote": "random.seed(self.shuffle_seed)"
+      },
+      {
+       "label": "_data_list",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "src/distflow/data/dataset.py",
+       "lines": "93",
+       "quote": "random_indices = random.sample(random_indices, self.data_size)"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Every sample is embedded with Qwen3-Embedding-8B into 4,096 dimensions.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix 8.3",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "we encode dataset samples into 4096-dimensional embeddings using Qwen3-Embedding-8B"
+      },
+      {
+       "label": "MMD Computing",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "Experiment.md",
+       "lines": "10",
+       "quote": "Kernel sigma: 1.0 (constant)"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The Gaussian kernel exp(-d^2 / (2 sigma^2)) turns distance into similarity that falls off fast, so distant pairs add almost nothing.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.2.2",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "In our implementation, we use a Gaussian RBF kernel"
+      },
+      {
+       "label": "_compute_kernel",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "src/distflow/mmd.py",
+       "lines": "61",
+       "quote": "k = np.exp(-dist_sq / (2 * self.rbf_sigma**2))"
+      },
+      {
+       "label": "MMD Computing",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "Experiment.md",
+       "lines": "10",
+       "quote": "Kernel sigma: 1.0 (constant)"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The first term is the biased estimator's average of similarities inside the candidate cloud.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2.2, Eq. 12",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "we use the biased empirical estimator"
+      },
+      {
+       "label": "_compute_distance",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "src/distflow/mmd.py",
+       "lines": "162",
+       "quote": "k_xx_mean = float(src_src.mean())"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The proxy term uses the same kernel with the same fixed bandwidth as the candidate term.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2.2",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "with a fixed bandwidth $\\sigma$ shared across datasets"
+      },
+      {
+       "label": "_compute_distance",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "src/distflow/mmd.py",
+       "lines": "163",
+       "quote": "k_yy_mean = float(tgt_tgt.mean())"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The cross term carries a factor of 2 in MMD squared, so it is subtracted twice; what remains is the squared RKHS distance between mean embeddings, which MMD is.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "_compute_distance",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "src/distflow/mmd.py",
+       "lines": "168",
+       "quote": "mmd_value = k_xx_mean + k_yy_mean - 2 * k_xy_mean"
+      },
+      {
+       "label": "Section 4.2.2, Eq. 11",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "is defined as the RKHS distance between their mean embeddings"
+      },
+      {
+       "label": "_compute_distance",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "src/distflow/mmd.py",
+       "lines": "178",
+       "quote": "mmd_value = np.sqrt(mmd_value)"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "DAS is minus the MMD, so a candidate that moves closer to the proxy has a smaller gap and a higher score.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.2.3, Eq. 16",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "The Distributional Alignment Score is then defined as the negative MMD distance:"
+      },
+      {
+       "label": "Section 4.2.3",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "higher DAS indicates stronger distributional alignment with the domain proxy"
+      },
+      {
+       "label": "DASMetric.compute",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "src/distflow/metrics/dsa.py",
+       "lines": "34",
+       "quote": "value=-mmd_value"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "DAS needs no fine-tuning, but the benchmark still judges it by how well it predicts downstream performance.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2.3, Computation pipeline",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "This pipeline requires no downstream fine-tuning, depends only on the input candidate and the fixed domain proxy"
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "a metric is considered useful to the extent that its prediction vector"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "A Score Must Track Reality",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "A metric counts as useful when its scores follow the downstream trend.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "A metric is considered useful to the extent that its prediction vector"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The benchmark calls each metric's score method on every dataset in the candidate pool it was given.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "run_benchmark",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "src/distflow/benchmark.py",
+       "lines": "31",
+       "quote": "metric_results = metrics.score(dataset)"
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "the track is built on a curated candidate dataset pool"
+      },
+      {
+       "label": "Section 3.4, Candidate pool design",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "reasoning-intensive and specialized domains (Math, Science, Medical, Finance, Law) range from 8 to 10 candidates"
+      },
+      {
+       "label": "Section 3.4, Candidate pool design",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "General Text contains the largest pool (14 candidates)"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Each metric value is paired with the downstream accuracy stored under the same dataset name.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "run_benchmark",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "src/distflow/benchmark.py",
+       "lines": "41",
+       "quote": "accuracy_value = self.accuracys[dataset_name]"
+      },
+      {
+       "label": "Section 3.3, Grounding in downstream performance",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "the protocol produces two paired quantities"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Pearson correlation measures how well the paired points follow a straight-line relationship.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3, Linear predictability",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "via the Pearson correlation between"
+      },
+      {
+       "label": "_compute_benchmark_result",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "src/distflow/benchmark.py",
+       "lines": "60",
+       "quote": "pearson_result = pearsonr(metrics, accuracies)"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Spearman correlation is the Pearson correlation of the ranks, so spacing between points does not matter.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Definition",
+       "url": "https://en.wikipedia.org/wiki/Spearman%27s_rank_correlation_coefficient",
+       "quote": "The Spearman correlation coefficient is defined as the Pearson correlation coefficient between the rank variables"
+      },
+      {
+       "label": "_compute_benchmark_result",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "src/distflow/benchmark.py",
+       "lines": "64",
+       "quote": "spearman_result = spearmanr(metrics, accuracies)"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The benchmark fits accuracy against the metric with a line, reporting slope and intercept.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "_compute_benchmark_result",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "src/distflow/benchmark.py",
+       "lines": "59",
+       "quote": "slope, intercept = np.polyfit(metrics, accuracies, 1)"
+      },
+      {
+       "label": "Running Quality Benchmark",
+       "repo": "OpenDCAI/Data-Preparation-Bench@877a2a021ad2e96191f6698006f12037b6b2e167",
+       "path": "README.md",
+       "lines": "297",
+       "quote": "computes Pearson / Spearman correlation and a linear fit between your metric and the provided accuracies"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "DAS leads in math, medicine and general text and ties for the lead in science; MTLD leads in law and Superfiltering in finance.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "DAS leads or ties for the lead in 4 of 6 domains"
+      },
+      {
+       "label": "Table 6, DAS row (General, Math, Science)",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "0.64 | 0.65 | 0.74 | 0.68 | 0.72 | 0.93 | 0.94 | 0.86 | 0.53 | 0.82 | 0.80 | 0.72"
+      },
+      {
+       "label": "Table 6, RewardModel row (General 0.59, Math 0.79)",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "| RewardModel | 109.61 | 0.56 | 0.67 | 0.54 | 0.59 | 0.71 | 0.81 | 0.85 | 0.79 |"
+      },
+      {
+       "label": "Table 6, Qurating-Expertise row (Science 0.72)",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "| 0.61 | 0.76 | 0.71 | 0.69 | 0.56 | 0.76 | 0.83 | 0.72 |"
+      },
+      {
+       "label": "Table 7, DAS row (Medical, Finance, Law)",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "0.73 | 0.87 | 0.72 | 0.77 | 0.18 | 0.57 | 0.14 | 0.18 | 0.50 | 0.17 | 0.40 | 0.36"
+      },
+      {
+       "label": "Table 7, Superfiltering row (Finance 0.67)",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "| 0.71 | 0.60 | 0.69 | 0.67 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "DAS is the only metric whose correlation clears 0.70 in math, science and medicine at the same time.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "is the only metric clearing $r>0.70$ simultaneously in Math, Science, and Medical"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "In finance and law no metric clears a strong correlation, and each pool has one in-domain dataset against seven out-of-domain ones.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "no metric in our evaluation clears a strong average correlation in these two domains"
+      },
+      {
+       "label": "Section 5.3",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "only one in-domain dataset sits alongside seven out-of-domain candidates"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "Each preparation method is judged by whether the model trained on its data does better.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2607.20465",
+       "quote": "a data preparation decision counts only if it leads to better models"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

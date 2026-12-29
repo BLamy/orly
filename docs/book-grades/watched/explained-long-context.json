@@ -1,0 +1,454 @@
+{
+ "slug": "explained-long-context",
+ "title": "Long Context",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "62ff3965b2bd2dde",
+ "watchedAt": "2026-12-29T10:29:33.932Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 8,
+  "story": 8.5,
+  "visual": 7,
+  "sync": 7.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.75,
+ "pass": false,
+ "notes": {
+  "accuracy": "The arithmetic holds throughout. Ch1 0:49-1:30 gives RoPE scores of 0.39, 0.87, 0.39 and 0.06 at offsets 3, 1, 3 and 16, all of which I recomputed. Ch2 0:17 gives 0.0178 x 256 = 4.55 rad, and 0:53-1:20 gives the 0.086 to 0.0057 contrast (about 15x) and base ~490 giving 0.07. Ch5 gives 192 KiB per token, 1.5/24/192 GiB, 206 GB with 82 GB left, and 8 TB/s / 206 GB = 39 tokens/s. It is held back by three things: ch2 0:00 never names the base-100, 16-dim toy that its 0.0178 rests on, and that head is silently different from ch1's 4-hand head (slowest 0.03); ch3 1:15's '99.6% of its length' comes from invented toy numbers; and ch4 1:05 draws a 'wall' on the recall curve when the cited source gives it for perplexity.",
+  "depth": "Chapter 1 explains the rotation and relative-offset mechanism, and chapter 2 gives the slow-hand arithmetic, interpolation versus base change, and the trade-off between them. Chapter 5 works the quadratic and bandwidth costs. Chapter 4 is held back: its U is put in by the narrator ('because we put those two bumps in' at 0:41), and the 98/76/31/96 figures come from a made-up simulation. The chapter never shows the measured curve from the paper it cites, so the expert gets a picture of a bias rather than of retrieval. Chapter 3's sink mechanism is correct but rests on a schematic and a toy.",
+  "clarity": "Each beat carries one idea, the clock-hand metaphor is introduced before it is used, and terms are defined as they arrive: base, cache, KV heads, the binary prefixes. The spoken sentences are short and speakable. Softmax is explained as a budget, and radians are shown by the hands rather than defined. A newcomer can follow every chapter, and the narration never asks them to hold an undefined term.",
+  "story": "Each chapter ends on a question the next one answers: 'any length should work?' (ch1 1:52), 'a stranger thing models do' (ch2 1:31), 'what actually happens to retrieval' (ch3 1:33), 'what does context cost?' (ch4 1:34). Chapter 5 pays these off in one recap, 'a stretched ruler, sinks you keep, a middle that rots, a bill that grows', which ties the whole book together. The closing line about sinks, 'some entries matter for the mass they absorb', is memorable.",
+  "visual": "Chapter 1's rotating clock hands and the score held steady as both tokens slide are the strongest pictures. Chapter 5's triangle is the weak spot: at 1:18 the narration says 'a sliding window flattens the line' and the caption says 'flat at any length', but the drawn cache is still the same sloped triangle, just rescaled, so the picture contradicts the words. In chapter 3 the toy vector diagram at 1:15 is confusing (the 0.443 label sits on the tip-to-tip dashed line, and the without-sink arrow is drawn much shorter than the with-sink one). The closing cube at 1:34 is a sign that repeats the narration rather than a picture of the idea. In chapter 4 the 'fix' at 1:13 never changes the curve.",
+  "sync": "Most highlighted words land on the matching motion: the 0.39 score and the 15-step slide in chapter 1, the 'position interpolation' divide in chapter 2 at 0:38–0:53, and the '43%' sink bar in chapter 3 at 0:49. The tool's timing list shows several labels early, including '82 GB left' 2.2 s before its word and '8 TB/s ÷ 206 GB' 1.4 s early (ch5 0:31 and 1:12). Chapter 2's 'a little worse' label at 1:21 arrives about 2.7 s after 'little' is spoken. The chapter 5 sliding-window caption ('flat at any length') does not match the shape that is drawn at 1:18–1:29.",
+  "sound": "The chapter-level pace sits in the 138–152 wpm band, and line-level pace in the 132–174 range is within the rubric's band or close to it. Identifiers are spoken in full ('a hundred ninety two kibibytes', 'thirty nine tokens a second'). Chapter 5 at 0:00 has one real slip, 'forty eight' heard as 'and hold on to 48', on a number the viewer needs. The recording peaks at -0.2 dB in chapter 5, which is hot. Pauses are short, and no line is cut off.",
+  "curiosity": "The clock-hand and needle-test models leave a viewer with a usable mental picture, and the open questions are sharp: why the slow hand is the one that breaks, and why a token that carries no meaning must still be kept. The book points to the hybrid and evals books and cites papers by arXiv link. It does not point to any code, so the 'look at the code' pull is missing."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The example head changes size with no notice. Ch1 uses a 4-hand head whose slowest hand is 0.03 rad/token (ch1 0:20-0:39). Ch2 uses an 8-hand head whose slowest hand is 0.0178 rad/token, which needs base 100 and 16 dimensions. The base is never named in ch2, and the chapter opens with 'a rotary model trained on sixty four tokens has a secret limit' as if it were a general fact.",
+   "fix": "At ch2 0:00, say this is a 16-dimension head at base 100, a toy, and why its slowest hand is slower than ch1's. Or keep the 4-hand head and recompute the numbers.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The 0.0178 rad/token rate and the 1.14 rad training arc hold only for base 100 with a 16-dim head. The line-0 source cites the base-10000 formula, which gives about 0.0003 rad/token and about 0.02 rad over 64 tokens. Base 100 is not named on screen until 1:08, and the head is shown as 8 hands here after 4 hands in ch1.",
+   "fix": "Name 'toy head, base 100, 16 dims' on screen at 0:00, cite the formula with base 100 substituted, and say the common default of 10000 gives different numbers.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:15",
+   "severity": "major",
+   "problem": "The '99.6% of its length' damage figure comes from invented toy vectors (0.443 and 0.445), yet line 5 is tagged 'verified' against quotes that only say 'significant shift'. The dashed tip-to-tip line is labelled 0.443, while the without-sink arrow is drawn much shorter than the with-sink one, so the picture does not show what the number measures.",
+   "fix": "Say plainly that the 99.6% is an illustrative choice, not a measurement, or cite a measured shift from the paper. Label the displacement and both vector lengths so the diagram matches the claim.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:36",
+   "severity": "major",
+   "problem": "A cube with a sticky note ('some entries matter for the mass they absorb') holds nearly still for about 12 s while the narrator reflects. The pyramid of coins that appears at about 1:43 is decorative and does not show mass.",
+   "fix": "Show the mass: fill the cube with the sink's 43% share and then with the pinned four tokens, or cut the hold to a few seconds.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:24",
+   "severity": "major",
+   "problem": "Softmax having to sum to one is presented as the reason sinks form ('Because softmax is a budget... so training parks it'). The streaming paper offers this as one explanation, and the line states it as settled.",
+   "fix": "Say 'one explanation is' and cite the paper's wording, noting the mechanism is still debated.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "major",
+   "problem": "The U is built in by the narrator ('Out comes a U, because we put those two bumps in'), and the 98/76/31/96 numbers come from a made-up simulation. The chapter cites a paper for the U but never shows its measured curve, so the viewer sees the bias restated rather than evidence about real models.",
+   "fix": "Show the paper's actual reported curve with its figure reference, and present the simulation explicitly as a demonstration of what the bias would produce, not as data about rot.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "major",
+   "problem": "The U is put in by the two bumps the chapter adds, so the simulation returns the bias it was given. 'Context rots in the middle' (1:07) rests on the cited papers, not on the toy's numbers.",
+   "fix": "Say the toy only shows what the stated bias implies and tie the rot claim to the measured U in 2307.03172 at this beat, or model a mechanism so the toy shows something the bias does not already contain.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:18",
+   "severity": "major",
+   "problem": "The narration says 'a sliding window flattens the line' and the caption says 'flat at any length', but the drawn cache is still the same sloped triangle, just rescaled to the 8,192-token window. The picture does not show the flattening the words describe.",
+   "fix": "Animate the cache top to a flat line at the window height, with the dropped region shaded, so the picture shows the cache stopping its growth.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "The same triangle stands for the cache (0:00-0:36) and then for attention work (0:43-1:02). It stays the same size while the label counts up to x16,384, so the quadratic growth is never drawn.",
+   "fix": "Draw the 8K and 1M triangles to scale side by side (sides differ 128x, areas 16,384x), or animate the triangle growing as the multiplier appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The narration calls the 0.39 'the actual dot product of the rotated vectors', but the query and key vectors behind it are never shown. The number follows only from an assumed 0.25·cos per pair.",
+   "fix": "Say 'a dot product with these hand angles' or disclose the vectors used, so the claim is checkable.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The 0.39 is called 'the actual dot product of the rotated vectors', but the query and key are never named. The value matches all-ones vectors scaled to unit length, which the viewer cannot see.",
+   "fix": "Name the vectors once on screen: all ones, scaled to unit length.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "'a head: 8 numbers, in 4 pairs' appears over empty boxes, and 'head' is never defined.",
+   "fix": "Gloss 'head' on screen and fill the pair boxes with sample numbers.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "not located",
+   "severity": "minor",
+   "problem": "The stage logs 'Error: <circle> attribute r: A negative value is not valid' (-2.0259...). No visible glitch appears in the frames, but a broken element is in the page.",
+   "fix": "Clamp the radius to zero or above.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The 'a little worse' bar label appears about 2.7 s after the narrator says 'little', and during the cross-fade at 1:28 two copies of the label overlap.",
+   "fix": "Show the bar change on 'a little', and finish the label fade before the next label appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:33",
+   "severity": "minor",
+   "problem": "The 'trade precision for reach' dial is almost static from about 1:38 to 1:46, while the narrator still speaks.",
+   "fix": "Animate the trade-off, for example moving the hand between the squeeze and retune labels, or shorten the hold.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "The 'back up' label on the standard-benchmarks bar shows full recovery, but the narration and source say only that a very short finetune 'adapts them'.",
+   "fix": "Change the label to something like 'mostly recovers', or cite the recovery result.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The two orange dots labelled 'a token and its neighbor' sit above the bar and never connect to it.",
+   "fix": "Draw the two hands one step apart and link them to the bar, or drop the dots.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "'a little worse' is drawn twice during the bar animation (the 88.1 s frame).",
+   "fix": "Finish the crossfade before the next label appears.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "The closing cube and sign repeat the narration words ('some entries matter for the mass they absorb') rather than picturing the idea.",
+   "fix": "Show the sink's share of attention as the bar it absorbs, and let the closing frame show that bar with the sink's mass highlighted.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "'Its tip moved 99.6% of its length' is computed from invented toy numbers (0.443 and 0.445), and 'Measure the damage' implies a real measurement. The on-screen caption says 'toy numbers', but the narration does not.",
+   "fix": "Say in the narration that the numbers are made up, or drop the percentage and describe the swing qualitatively.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "The closing line 'some entries matter not for what they say, but for the mass they quietly absorb' drops the source's main point, that the absolute position of the starting tokens matters more than their meaning.",
+   "fix": "Add 'and where they sit' to the line.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The 'sliding window' dashed box never moves. Only the sink column disappears, so the picture does not show the window dropping the oldest tokens.",
+   "fix": "Animate the box sliding along the tokens so the oldest leaves it.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:33",
+   "severity": "minor",
+   "problem": "A cube with a sticky note and a pile of dots does not show mass being absorbed, and a viewer cannot connect it to the sink.",
+   "fix": "Show the toy's 43% sink bar stacking into the cache at this beat.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "When the narration says 'put the best documents first', the curve stays the same U, so the picture never shows what the fix would change.",
+   "fix": "Redraw the curve with the best document moved to the start and show the recall gain it would produce, labelled as illustrative.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "'Past it: a wall' is drawn on the recall curve, but the sources cited for the wall (2306.15595, 2309.17453) describe perplexity blowing up past the training length, not recall collapsing.",
+   "fix": "Label the wall as a perplexity effect, or cite a recall result for it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "'Now run it properly' presents a simulation built to produce a U as if it were a real evaluation. The narration does say 'we put those two bumps in' at 0:41, but after the 'properly' framing that reads as a disclaimer.",
+   "fix": "Change 'run it properly' to 'run the simulation', and state at 0:41 that the U comes from the bumps the book inserted.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'The needle-in-a-haystack setup is the one the literature uses' generalises from a single citation (Ivgi et al., quoted in 2307.03172).",
+   "fix": "Say 'a needle test, as in Ivgi et al.' rather than claiming it is the standard setup.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "The 'rots in the middle' box sits over the curve and crowds the 31% label.",
+   "fix": "Put the label below the curve, outside the plotted area.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The speech-to-text output has 'forty eight' heard as 'and hold on to 48', garbling the layer count the viewer needs in the first line.",
+   "fix": "Re-record line 0, or write '48 layers' so the number is spoken as a clean numeral.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The '82 GB left' and 'MI355X: 288 GB' labels appear about 2 s before their words are spoken, per the timing list.",
+   "fix": "Delay the labels until 'with 288 gigabytes' is spoken, or move them to the sentence that names them.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The narration says the accelerator 'tops out near thirty nine tokens a second', but the stage caveat 'only the cache is counted' is not spoken, and model weights also stream on every token.",
+   "fix": "Add a spoken clause: 'counting only the cache; the weights add more traffic, so this is a ceiling'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:53",
+   "severity": "minor",
+   "problem": "The 'Llama 3: dense, 128K, base 500,000' label appears with no spoken explanation, though it carries the source's claim that hybrids are one way out and not the only one.",
+   "fix": "Speak one clause naming Llama 3 and linking its base to the one used in chapter 2.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The narration says the accelerator 'tops out near thirty nine tokens a second'. The 39 counts only the cache read, not the model weights. The caption says 'at best: only the cache is counted', but the narration does not.",
+   "fix": "Add 'counting only the cache' to the narration, or say 'at best'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "'Take the same reference model as before' has no antecedent in this book. The stage label names 'the hybrid book', but the 48-layer, 8-KV-head, 128-dim configuration is never stated in the narration.",
+   "fix": "Say 'the reference model from the hybrid book: 48 layers, 8 KV heads, 128 dimensions'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:03",
+   "severity": "minor",
+   "problem": "Speech-to-text slip: 'forty eight layers' came out as 'and hold on to 48'.",
+   "fix": "Re-record the line, or check that the phrase is read as 'forty-eight' with a clean break.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The token counter flickers through 88,669, 144,492 and 1,046,825 before settling. None of these is narrated, so the stage shows numbers the viewer cannot place.",
+   "fix": "Count only between the narrated values, or cut straight to 8,192, 131,072 and 1,048,576.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'The same reference model as before' points to a model from another book. The 48-layer config appears nowhere earlier here, and the cited sources (Llama 3) describe a different model.",
+   "fix": "Name the model and its config at first use and cite the config's source.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Sound slip: 'forty eight' came out as 'and hold on to 48', with added words.",
+   "fix": "Re-record that phrase.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "'MI355X: 288 GB' and '82 GB left' appear about 2 s before the voice reaches 82.",
+   "fix": "Reveal the 82 GB label on the word.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'8 TB/s ÷ 206 GB' appears about 1.4 s before the voice says '8'.",
+   "fix": "Reveal it at 'eight terabytes a second'.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 1 at 0:49 to 1:08, the 'fifteen steps later' slide. All four hands visibly turn while the score stays at 0.39, and the rotation formula appears at 1:05. It shows the book's central idea, that only the gap between tokens survives in the score, as something a viewer can see happen.",
+ "confidence": "High on the arithmetic: I recomputed chapter 1's scores, chapter 2's arcs, the NTK base and contrast, and chapter 5's cache and speed figures from the stated formulas. Medium on sync: I judged it from the page frames and the measured label timings, and checked only some of the small-picture sheets (chapter 3 and the middle of chapter 5). Low on sound: I did not hear the audio and judged it from the measurements alone. I did not open the grader-*.jsonl files in the folder, so this grade rests on the evidence alone. The page-level 'circle attribute r is negative' error in chapter 1 has no timestamp, and I did not see a visible effect in the frames I checked, so I left it out.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 8,
+   "visual": 6.5,
+   "sync": 7,
+   "sound": 8,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most numbers recompute from the stated formulas. Chapter 1's 0.39, 0.87, 0.39 and 0.06 scores come out right, and so do chapter 2's 0.0178 rate, 1.14 and 4.55 radians, the base ≈490 NTK contrast of 0.07, and chapter 5's 192 KiB cache, 1.5/24/192 GiB and ≈39 tokens a second. The main fault is chapter 3 at 1:15, where the '99.6% of its length' damage figure comes from invented toy numbers but is tagged 'verified' against quotes that say only 'significant shift'. Chapter 1 at 0:41 calls 0.39 'the actual dot product' without showing the vectors behind it, and chapter 5 at 1:08 gives the ≈39 tokens a second ceiling without saying that model weights also stream every token.",
+   "depth": "Chapter 1 explains the rotation and relative-offset mechanism, and chapter 2 gives the slow-hand arithmetic, interpolation versus base change, and the trade-off between them. Chapter 5 works the quadratic and bandwidth costs. Chapter 4 is held back: its U is put in by the narrator ('because we put those two bumps in' at 0:41), and the 98/76/31/96 figures come from a made-up simulation. The chapter never shows the measured curve from the paper it cites, so the expert gets a picture of a bias rather than of retrieval. Chapter 3's sink mechanism is correct but rests on a schematic and a toy.",
+   "clarity": "Each beat carries one idea, the clock-hand metaphor is introduced before it is used, and terms are defined as they arrive: base, cache, KV heads, the binary prefixes. The spoken sentences are short and speakable. Softmax is explained as a budget, and radians are shown by the hands rather than defined. A newcomer can follow every chapter, and the narration never asks them to hold an undefined term.",
+   "story": "Each chapter ends on a question the next one answers: 'any length should work?' (ch1 1:52), 'a stranger thing models do' (ch2 1:31), 'what actually happens to retrieval' (ch3 1:33), 'what does context cost?' (ch4 1:34). Chapter 5 pays these off in one recap, 'a stretched ruler, sinks you keep, a middle that rots, a bill that grows', which ties the whole book together. The closing line about sinks, 'some entries matter for the mass they absorb', is memorable.",
+   "visual": "Chapter 1's rotating clock hands and the score held steady as both tokens slide are the strongest pictures. Chapter 5's triangle is the weak spot: at 1:18 the narration says 'a sliding window flattens the line' and the caption says 'flat at any length', but the drawn cache is still the same sloped triangle, just rescaled, so the picture contradicts the words. In chapter 3 the toy vector diagram at 1:15 is confusing (the 0.443 label sits on the tip-to-tip dashed line, and the without-sink arrow is drawn much shorter than the with-sink one). The closing cube at 1:34 is a sign that repeats the narration rather than a picture of the idea. In chapter 4 the 'fix' at 1:13 never changes the curve.",
+   "sync": "Most highlighted words land on the matching motion: the 0.39 score and the 15-step slide in chapter 1, the 'position interpolation' divide in chapter 2 at 0:38–0:53, and the '43%' sink bar in chapter 3 at 0:49. The tool's timing list shows several labels early, including '82 GB left' 2.2 s before its word and '8 TB/s ÷ 206 GB' 1.4 s early (ch5 0:31 and 1:12). Chapter 2's 'a little worse' label at 1:21 arrives about 2.7 s after 'little' is spoken. The chapter 5 sliding-window caption ('flat at any length') does not match the shape that is drawn at 1:18–1:29.",
+   "sound": "The chapter-level pace sits in the 138–152 wpm band, and line-level pace in the 132–174 range is within the rubric's band or close to it. Identifiers are spoken in full ('a hundred ninety two kibibytes', 'thirty nine tokens a second'). Chapter 5 at 0:00 has one real slip, 'forty eight' heard as 'and hold on to 48', on a number the viewer needs. The recording peaks at -0.2 dB in chapter 5, which is hot. Pauses are short, and no line is cut off.",
+   "curiosity": "The clock-hand and needle-test models leave a viewer with a usable mental picture, and the open questions are sharp: why the slow hand is the one that breaks, and why a token that carries no meaning must still be kept. The book points to the hybrid and evals books and cites papers by arXiv link. It does not point to any code, so the 'look at the code' pull is missing."
+  },
+  {
+   "accuracy": "The arithmetic holds throughout. Ch1 0:49-1:30 gives RoPE scores of 0.39, 0.87, 0.39 and 0.06 at offsets 3, 1, 3 and 16, all of which I recomputed. Ch2 0:17 gives 0.0178 x 256 = 4.55 rad, and 0:53-1:20 gives the 0.086 to 0.0057 contrast (about 15x) and base ~490 giving 0.07. Ch5 gives 192 KiB per token, 1.5/24/192 GiB, 206 GB with 82 GB left, and 8 TB/s / 206 GB = 39 tokens/s. It is held back by three things: ch2 0:00 never names the base-100, 16-dim toy that its 0.0178 rests on, and that head is silently different from ch1's 4-hand head (slowest 0.03); ch3 1:15's '99.6% of its length' comes from invented toy numbers; and ch4 1:05 draws a 'wall' on the recall curve when the cited source gives it for perplexity.",
+   "depth": "The mechanisms are real: the rotations cancel to the gap (ch1 0:53), the score decays with offset (ch1 1:19), the slow hand never completes a turn and interpolation or base change trades resolution for reach (ch2 0:25 to 1:20), softmax forces mass onto a sink and pinning four tokens restores it (ch3), and the cache and bandwidth ceiling (ch5). It stays at overview depth in places. The ch4 U is put in by construction (ch4 0:41), so it shows nothing about real models, and ch5 1:02 never says the 39 tokens/s ignores the weights.",
+   "clarity": "The narration is short, speakable and one idea per beat, and terms such as radian, KV cache and sink get a stage label. The main confusion is the 'example head', which is 4 hands in ch1 (0:20) and 8 hands in ch2 (0:00) with no notice. Ch5 0:02 says 'the same reference model as before' with no earlier mention in this book, and 'score contrast' (ch2 0:53) is never defined.",
+   "story": "This is a clear arc. The question 'any length should work?' (ch1 1:52) is answered by the stretched ruler in ch2, the sinks in ch3, the rot in ch4 and the bill in ch5, and each chapter ends by setting up the next. The recap at ch5 1:45 ties the threads together, though its closing line is a list rather than a line worth remembering.",
+   "visual": "Ch1 and ch4 carry their ideas in the picture: the rotating hands, the score held at 0.39, and the U with its 98/76/31/96 labels. Ch5's triangle is used for the cache and then for attention work, and it stays the same size while its label grows to x16,384 (ch5 0:53-1:02), so the quadratic growth is never drawn. Ch3 holds a cube with a sticky note for about 12 s (ch3 1:36-1:47), and ch2 holds a near-static dial for about 10 s (ch2 1:33-1:46).",
+   "sync": "Motion lands on the words: the rotation starts on 'one token later' (ch1 0:22), the sink label appears as it is named (ch3 0:24), and the 0.006 and NTK 0.07 bars arrive on cue (ch2 0:56 and 1:18). It is held back by the long still holds at the ends of ch2 and ch3, a token counter in ch5 that flickers through values that are never narrated (0:23-0:29), and a label that shows early ('82 GB left' at 0:31, before 'leaves 82' at about 0:34).",
+   "sound": "The recording is even. It runs 138-152 words a minute per chapter, 132-174 line by line, at about -17.4 LUFS, with pauses under 1.4 s. There is one slip in five chapters: 'forty eight' came out as 'and hold on to 48' (ch5 0:03). Numbers are spoken as words and the identifiers (kibibytes, gibibytes) are explained. I could not listen, so this rests on the measured figures.",
+   "curiosity": "Each chapter leaves a question: 'any length should work?', 'what breaks is the slow hand', 'some entries matter for the mass they absorb', 'what does context cost?'. It points to no code or repository, so the viewer is sent to other books on the shelf rather than to the thing itself."
+  },
+  {
+   "accuracy": "Most numbers recompute. Ch1 0:53–1:20 gives 0.39 at offset 3, and 0.871, 0.390 and 0.057 at offsets 1, 4 and 16. Ch2 1:11 gives a base near 490 and a neighbor contrast near 0.07. Ch5 0:00–1:12 gives 192 KiB, 206 GB, 82 GB left and about 39 tokens a second. It is held back by ch2 0:00–0:20: the 0.0178 rate and the 1.14 rad arc hold only for base 100, but the cited formula is base 10000, which gives about 0.0003 and about 0.02 rad. It is also held back by ch3 0:24, which states the softmax-budget reason for sinks as settled.",
+   "depth": "Ch1 0:45–1:20 gives real mechanism (exact cancellation at relative offset, and the base sets the fingerprint). Ch2 0:20–1:08 quantifies the precision-for-reach trade-off, and the NTK base check holds. Ch3 is a schematic plus a made-up toy. Ch4 0:41–1:12 builds the U in with the two bumps, so the toy only returns the bias it was given. Ch5 gives the bill, but its 39 tokens a second counts only the cache, which the stage labels 'at best'.",
+   "clarity": "The analogies land: clock hands in ch1, the ruler in ch2, the budget bar in ch3. Undefined terms include 'head' and 'dot product' (ch1 0:16, 0:41), 'logit' (ch3 0:39) and 'NTK-aware' (ch2 1:18). 'Kibibytes' at ch5 0:00 is spoken with no gloss. Ch5 0:00 says 'the same reference model as before', but no 48-layer model appears earlier in this book.",
+   "story": "The question chain works. 'Any length should work?' (ch1 1:52) is answered by ch2, which hands off to 'a stranger thing' in ch3, which hands off to retrieval in ch4. Ch4's 'what does context cost?' (1:34) opens ch5, and the ch5 recap pays off the ruler, sinks, middle and bill. The last line, 'Hybrids are one way out', is a summary rather than a memorable close.",
+   "visual": "Ch1's clocks and score chart, ch2's bars and clocks, and ch4's curves carry their ideas in the frame. Weaker: ch2 0:53–1:03 has two floating dots that never connect to the bar. Ch3 1:33–1:48 shows a cube with a sticky note, which does not show mass being absorbed. Ch5 0:46–1:02 shows the quadratic as the number ×16,384 on a same-size triangle. Ch2 1:24–1:28 has a doubled 'a little worse' label mid-animation.",
+   "sync": "By measurement, labels land within about 0.1 s of their words in ch2 and ch4, and ch1 is tight throughout. Two numbers arrive early in ch5: 'MI355X 82 GB left' near 0:31, about 2 s before the voice reaches 82, and '8 TB/s ÷ 206 GB' near 1:12, about 1.4 s before the voice says 8. No chapter has a long still stretch.",
+   "sound": "Line by line the pace runs 132 to 174 wpm, and 138 to 152 overall, all inside the band. Loudness is steady near -17.4 LUFS. The one slip is ch5 0:00, where 'forty eight' came out as 'and hold on to 48'. The number-heavy sentences (ch1 1:25–1:30, ch5 0:16) are speakable.",
+   "curiosity": "Two sharp questions drive the book: 'any length should work?' (ch1 1:52) and 'what does context cost?' (ch4 1:34). Ch1's score staying at 0.39 while every hand turns makes you want to check the algebra. The book ends by pointing to other books rather than to an open question inside this one."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.25,
+   "scores": {
+    "accuracy": 5.5,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7,
+    "sync": 7.5,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 3,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.75,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 8,
+    "story": 8.5,
+    "visual": 7,
+    "sync": 7.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

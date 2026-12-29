@@ -1,452 +1,523 @@
-// Three Slots in the Type
-//
-// Backing files: packages/effect/src/Effect.ts — the interface
-// `Effect<out A, out E = never, out R = never>` (line ~116), the
-// Success/Error/Services type extractors, Effect.succeed (→ Effect<number>),
-// Effect.fail with a Data.TaggedError (→ Effect<never, OperationFailedError>),
-// Effect.tryPromise({ try, catch }) (→ Effect<Response, TodoFetchError>),
-// Effect.service (→ Effect<S, never, I>) and Effect.provideService.
-//
-// Centerpiece: one persistent giant card with three physical ports — a green
-// success chute (A), a red failure chute (E), and a purple requirement socket
-// (R). Real constructors stamp the card and the ports morph: "never" renders
-// as a welded-shut plate; a service requirement exposes a socket the fiber
-// refuses to accept until provideService plugs it.
+// Effect, chapter 2: the card grows its contract. Effect<A, E, R> across the title bar; a green chute, a red chute and a
+// purple socket. Filled in as succeed(42), fail, tryPromise and a Database request; the socket is plugged; a throw
+// falls straight through a trap door under the card.
+import { Timeline, ease, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
+import recording from './chapter-2.voice.json';
 import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
+  CARD_INK,
+  Card,
+  CastDefs,
+  MONO_STYLE,
+  Chute,
+  CodeBars,
+  DIM,
+  Dust,
+  Example,
+  Fiber,
+  GOLD_LIT,
+  GREEN,
+  GREEN_LIT,
+  PURPLE_LIT,
+  Plug,
+  RED,
+  RED_LIT,
+  SOFT,
+  Socket,
+  Sparks,
+  StopSign,
+  Strike,
+  Tag,
+  Tick,
+  Txt,
+  TypeLine,
+  blip,
+  clamp01,
+  effectType,
+  lerp,
+  mix,
+  mono,
+  phase,
+  span,
+  win,
+} from './cast';
+import type { TypeParts } from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const voice = voiceTrack(recording);
+const UID = 'effect-type-2';
+const D = voice.duration;
 
-// ---------------------------------------------------------------------------
-// Layout — the big card center-left, code stamps on the left margin,
-// the type signature readout above.
-// ---------------------------------------------------------------------------
+// ── the words ──────────────────────────────────────────────────────────────
+const w0 = {
+  type: voice.on(0, 'type'),
+  A: voice.on(0, 'A'),
+  E: voice.on(0, 'E'),
+  R: voice.on(0, 'R'),
+  yields: voice.on(0, 'yields'),
+  errors: voice.on(0, 'expected errors'),
+  needs: voice.on(0, 'needs'),
+};
+const w1 = { at: voice.at(1), slides: voice.on(1, 'slides') };
+const w2 = { at: voice.at(2), errors: voice.on(2, 'errors'), types: voice.on(2, 'as types'), buried: voice.on(2, 'buried') };
+const w3 = { at: voice.at(3), services: voice.on(3, 'services'), plugged: voice.on(3, 'plugged'), fiber: voice.on(3, 'fiber') };
+const w4 = {
+  at: voice.at(4),
+  forty: voice.on(4, 'forty two'),
+  reads: voice.on(4, 'reads'),
+  never: voice.on(4, 'never'),
+  welded: voice.on(4, 'welded'),
+  cannot: voice.on(4, 'cannot fail'),
+  compiler: voice.on(4, 'compiler'),
+};
+const w5 = {
+  at: voice.at(5),
+  flip: voice.on(5, 'slots flip'),
+  seals: voice.on(5, 'seals'),
+  names: voice.on(5, 'carries'),
+  vague: voice.on(5, 'Not some'),
+  type: voice.on(5, 'A type'),
+};
+const w6 = {
+  at: voice.at(6),
+  wraps: voice.on(6, 'wraps'),
+  reject: voice.on(6, 'reject'),
+  catch: voice.on(6, 'catch'),
+  maps: voice.on(6, 'maps'),
+  typed: voice.on(6, 'typed error'),
+  both: voice.on(6, 'both chutes'),
+  response: voice.on(6, 'response'),
+  named: voice.on(6, 'named error'),
+};
+const w7 = {
+  at: voice.at(7),
+  database: voice.on(7, 'database'),
+  alive: voice.on(7, 'R comes'),
+  socket: voice.on(7, 'socket opens'),
+  cannot: voice.on(7, 'cannot run'),
+};
+const w8 = {
+  at: voice.at(8),
+  disappears: voice.on(8, 'socket disappears'),
+  collapses: voice.on(8, 'R collapses'),
+  runnable: voice.on(8, 'runnable'),
+};
+const w9 = {
+  at: voice.at(9),
+  expected: voice.on(9, 'expected failures'),
+  throw: voice.on(9, 'A throw'),
+  defect: voice.on(9, 'becomes'),
+  typeNot: voice.on(9, "type doesn't"),
+  catches: voice.on(9, 'E never'),
+};
 
-const BIG = { x: 400, y: 210, w: 480, h: 300 } as const;
-const A_PORT = { x: BIG.x + BIG.w, y: BIG.y + 82 } as const;
-const E_PORT = { x: BIG.x + BIG.w, y: BIG.y + 210 } as const;
-const R_PORT = { x: BIG.x, y: BIG.y + 232 } as const;
+// ── layout ─────────────────────────────────────────────────────────────────
+const C = { x: 590, y: 230, w: 780, h: 350 };
+const L = C.x - C.w / 2; // 200
+const RGT = C.x + C.w / 2; // 980
+const TOP = C.y - C.h / 2; // 55
+const BOT = C.y + C.h / 2; // 405
+const BAR = 70;
+const AY = 190;
+const EY = 320;
+const RY = 330;
+const MOUTH = RGT + 74; // where things leave a chute
+const OUT = 1150; // where they rest
+const TRACK_Y = 492;
+const FIBER_HOME = 210;
+const CODE_X = 560;
 
-// the five stamps (real code → real signatures)
-interface Stamp {
-  code: string[];
-  sig: string;
-  a: string | null; // label on the A chute, null = never (welded)
-  e: string | null;
-  r: string | null;
-}
-const STAMPS: Stamp[] = [
-  {
-    code: ['Effect.succeed(42)'],
-    sig: 'Effect<number, never, never>',
-    a: 'number',
-    e: null,
-    r: null,
-  },
-  {
-    code: ['Effect.fail(', '  new OperationFailedError()', ')'],
-    sig: 'Effect<never, OperationFailedError>',
-    a: null,
-    e: 'OperationFailedError',
-    r: null,
-  },
-  {
-    code: ['Effect.tryPromise({', '  try: (signal) => fetch(url),', '  catch: (cause) =>', '    new TodoFetchError({ cause })', '})'],
-    sig: 'Effect<Response, TodoFetchError>',
-    a: 'Response',
-    e: 'TodoFetchError',
-    r: null,
-  },
-  {
-    code: ['Effect.service(Database)'],
-    sig: 'Effect<Database, never, Database>',
-    a: 'Database',
-    e: null,
-    r: 'Database',
-  },
-  {
-    code: ['program.pipe(', '  Effect.provideService(Database, db)', ')'],
-    sig: 'Effect<Database, never, never>',
-    a: 'Database',
-    e: null,
-    r: null,
-  },
+// the title, through the chapter
+const TITLES: [number, TypeParts][] = [
+  [0, [['Effect', '#f4f8fc']]],
+  [w0.type, effectType('A', 'E', 'R')],
+  [w4.reads, effectType('number', 'never', 'never')],
+  [voice.on(5, 'flip'), effectType('never', 'Error', 'never')],
+  [w6.wraps, effectType('Response', 'Error', 'never')],
+  [w7.alive, effectType('void', 'never', 'Database')],
+  [w8.collapses, effectType('void', 'never', 'never')],
+  [w9.at, effectType('A', 'E', 'R')],
+];
+// the code on the card's body
+const BODIES: [number, string[]][] = [
+  [0, []],
+  [w4.at, ['Effect.succeed(42)']],
+  [w5.at, ['Effect.fail(error)']],
+  [w6.at, ['Effect.tryPromise(fetch…)', 'catch → Error']],
+  [voice.at(7), ['yield* Database']],
+  [w8.at, ['provideService(program, …)']],
+  [w9.at, []],
+  [w9.throw, ['Effect.sync(() => {', '  throw new Error()', '})']],
 ];
 
-// camera marks
-const CAM_CARD: CameraState = { x: 640, y: 340, k: 1.12 };
-// k 1.4 keeps the card, its chute labels and the signature readout (y ≈ 146)
-// inside the stage; y 350 centres the card so its bottom edge clears the caption pill
-const CAM_A: CameraState = { x: 780, y: 350, k: 1.4 };
-const CAM_E: CameraState = { x: 780, y: 350, k: 1.4 };
-const CAM_R: CameraState = { x: 560, y: 350, k: 1.4 };
-const CAM_WIDE: CameraState = CAMERA_HOME;
-
-export interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  cardU: ChannelRef<number>;
-  aU: ChannelRef<number>;
-  eU: ChannelRef<number>;
-  rU: ChannelRef<number>;
-  stampIdx: ChannelRef<number>; // -1 = anatomy only; 0..4 = STAMPS index
-  stampU: ChannelRef<number>; // entrance of the current stamp
-  socketPulse: ChannelRef<number>; // the "cannot run" refusal pulse
-  plugU: ChannelRef<number>; // the provided service plug sliding in
-  dimU: ChannelRef<number>;
-  closeU: ChannelRef<number>;
-}
-
-export function buildScene(): Scene {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', { x: 640, y: 340, k: 1.08 }, cameraInterp);
-  const cardU = tl.channel('cardU', 0);
-  const aU = tl.channel('aU', 0);
-  const eU = tl.channel('eU', 0);
-  const rU = tl.channel('rU', 0);
-  const stampIdx = tl.channel('stampIdx', -1);
-  const stampU = tl.channel('stampU', 0);
-  const socketPulse = tl.channel('socketPulse', 0);
-  const plugU = tl.channel('plugU', 0);
-  const dimU = tl.channel('dimU', 1);
-  const closeU = tl.channel('closeU', 0);
-
-  const stampTo = (i: number, at: number): void => {
-    tl.set(stampIdx, i, at);
-    tl.set(stampU, 0, at);
-    tl.tween(stampU, 1, { at: at + 0.05, dur: 0.8, ease: ease.enter });
-  };
-
-  // — Beat 1 · hook: the contract is the type —
-  tl.caption({
-    at: 0.5,
-    dur: 6.2,
-    text: 'Every Effect wears its contract in its type. Three parameters: A, E, and R. Learn to read them, and a signature tells you every way a program can end.',
-  });
-  tl.tween(cardU, 1, { at: 0.6, dur: 1.0, ease: ease.enter });
-  tl.tween(cam, CAM_CARD, { at: 0.8, dur: 2.0, ease: ease.move });
-  tl.hold(6.7, 0.5);
-
-  // — Beat 2 · A: the success chute —
-  tl.caption({
-    at: 7.4,
-    dur: 5.6,
-    text: 'A is the success channel: the value that slides out the green chute when everything goes well.',
-  });
-  tl.tween(cam, CAM_A, { at: 7.6, dur: 1.3, ease: ease.move });
-  tl.tween(aU, 1, { at: 8.2, dur: 1.0, ease: ease.draw });
-  tl.hold(13.0, 0.4);
-
-  // — Beat 3 · E: the failure chute —
-  tl.caption({
-    at: 13.6,
-    dur: 5.6,
-    text: 'E is the failure channel: the errors this program admits it can produce, spelled out as types instead of buried in a throw.',
-  });
-  tl.tween(cam, CAM_E, { at: 13.8, dur: 1.3, ease: ease.move });
-  tl.tween(eU, 1, { at: 14.4, dur: 1.0, ease: ease.draw });
-  tl.hold(19.2, 0.4);
-
-  // — Beat 4 · R: the requirement socket —
-  tl.caption({
-    at: 19.8,
-    dur: 5.8,
-    text: 'And R is the requirements channel: the services this description needs plugged in before any fiber will agree to run it.',
-  });
-  tl.tween(cam, CAM_R, { at: 20.0, dur: 1.3, ease: ease.move });
-  tl.tween(rU, 1, { at: 20.6, dur: 1.0, ease: ease.draw });
-  tl.hold(25.6, 0.4);
-
-  // — Beat 5 · succeed(42) —
-  tl.caption({
-    at: 26.2,
-    dur: 6.6,
-    text: 'Succeed with forty two, and the type reads Effect of number. The failure slot says never: welded shut. This program cannot fail, and the compiler holds it to that.',
-  });
-  tl.tween(cam, CAM_CARD, { at: 26.4, dur: 1.4, ease: ease.move });
-  stampTo(0, 27.0);
-  tl.hold(32.8, 0.4);
-
-  // — Beat 6 · fail(TaggedError) —
-  tl.caption({
-    at: 33.4,
-    dur: 6.2,
-    text: 'Fail with a tagged error and the slots flip: now the success chute seals, and the error channel names the exact failure. Not some vague exception. A type.',
-  });
-  stampTo(1, 34.0);
-  tl.hold(39.6, 0.4);
-
-  // — Beat 7 · tryPromise —
-  tl.caption({
-    at: 40.2,
-    dur: 7.0,
-    text: 'Try promise wraps a fetch that might reject. The catch handler maps the rejection into a typed error, so both chutes are live: a response on success, a named error on failure.',
-  });
-  stampTo(2, 40.8);
-  tl.hold(47.2, 0.4);
-
-  // — Beat 8 · a requirement appears —
-  tl.caption({
-    at: 47.8,
-    dur: 6.6,
-    text: 'Ask for a service, like a database, and R comes alive: a socket opens on the side of the card. This description literally cannot run until something fills it.',
-  });
-  stampTo(3, 48.4);
-  tl.tween(socketPulse, 1, { at: 50.2, dur: 0.6, ease: ease.pop });
-  tl.tween(socketPulse, 0, { at: 51.6, dur: 0.8, ease: ease.move });
-  tl.hold(54.4, 0.4);
-
-  // — Beat 9 · provideService —
-  tl.caption({
-    at: 55.0,
-    dur: 6.0,
-    text: 'Provide the service, and the socket disappears: R collapses back to never, and the description is runnable again.',
-  });
-  stampTo(4, 55.6);
-  tl.tween(plugU, 1, { at: 56.2, dur: 1.2, ease: ease.move });
-  tl.hold(61.0, 0.4);
-
-  // — Beat 10 · close —
-  tl.caption({
-    at: 61.8,
-    dur: 7.2,
-    text: 'That is the discipline: no hidden throws, no secret globals. The signature is the whole story. What it yields, how it fails, what it needs.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 62.0, dur: 1.6, ease: ease.move });
-  tl.tween(dimU, 0.13, { at: 62.4, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 63.8, dur: 0.9, ease: ease.enter });
-  tl.hold(69.0, 1.4);
-
-  return { tl, cam, cardU, aU, eU, rU, stampIdx, stampU, socketPulse, plugU, dimU, closeU };
+  voice.captions(tl);
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
+  return { tl, clock };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render — pure function of the sampled state.
-// ---------------------------------------------------------------------------
+/** the title's letters A, E and R light in their colours as they are named */
+function lineZeroTitle(T: number): TypeParts {
+  const w = '#f4f8fc';
+  const c = (at: number, col: string) => mix(w, col, win(T, at, 0.35));
+  return [
+    ['Effect<', w],
+    ['A', c(w0.A, GREEN_LIT)],
+    [', ', w],
+    ['E', c(w0.E, RED_LIT)],
+    [', ', w],
+    ['R', c(w0.R, PURPLE_LIT)],
+    ['>', w],
+  ];
+}
 
-function Chute({ x, y, color, label, weld, u, dir = 1 }: {
-  x: number;
-  y: number;
-  color: string;
-  label: string | null;
-  weld: number; // 0 = open, 1 = welded shut
-  u: number;
-  dir?: 1 | -1;
-}) {
-  if (u <= 0.01) return null;
-  const open = 1 - weld;
+function Shard({ x, y, rot, opacity }: { x: number; y: number; rot: number; opacity: number }) {
+  if (opacity <= 0.01) return null;
   return (
-    <g opacity={u}>
-      {/* chute mouth */}
-      <rect x={x - (dir === 1 ? 0 : 64)} y={y - 20} width={64} height={40} rx={8} fill={colors.BG} stroke={color} strokeWidth={1.6} opacity={0.4 + 0.6 * open} />
-      {/* open: flow arrow · welded: plate with rivets */}
-      {open > 0.05 && (
-        <g opacity={open}>
-          <line x1={x + dir * 8} y1={y} x2={x + dir * 46} y2={y} stroke={color} strokeWidth={2.5} />
-          <path d={`M ${x + dir * 46} ${y} l ${-dir * 10} -6 l 0 12 z`} fill={color} />
-        </g>
-      )}
-      {weld > 0.05 && (
-        <g opacity={weld}>
-          <rect x={x - (dir === 1 ? 4 : 60)} y={y - 16} width={64} height={32} rx={6} fill={colors.PANEL} stroke={colors.MUTED} strokeWidth={1.5} />
-          {[-20, 0, 20].map((dx) => (
-            <circle key={dx} cx={x + dir * 28 + dx * 0.8} cy={y} r={2.4} fill={colors.MUTED} />
-          ))}
-          <text x={x + dir * 28} y={y - 24} textAnchor="middle" fill={colors.MUTED} fontSize={14} fontFamily="monospace">
-            never
-          </text>
-        </g>
-      )}
-      {/* label sits past the mouth (x + 64), so it never overlaps the chute */}
-      {label && open > 0.4 && (
-        <text x={x + dir * 74} y={y + 5} textAnchor={dir === 1 ? 'start' : 'end'} fill={color} fontSize={14} fontFamily="monospace" opacity={open}>
-          {label}
-        </text>
-      )}
+    <g opacity={opacity} transform={`translate(${x},${y}) rotate(${rot})`}>
+      <path d="M -26 -10 L -6 -30 L 8 -14 L 28 -22 L 18 6 L 30 22 L 2 18 L -14 30 L -12 8 Z" fill="#9aa3b0" stroke="#e2e8f0" strokeWidth={2} />
     </g>
   );
 }
 
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const cardU = s.get(scene.cardU);
-  const aU = s.get(scene.aU);
-  const eU = s.get(scene.eU);
-  const rU = s.get(scene.rU);
-  const stampIdxF = s.get(scene.stampIdx);
-  const stampU = s.get(scene.stampU);
-  const socketPulse = s.get(scene.socketPulse);
-  const plugU = s.get(scene.plugU);
-  const dimU = s.get(scene.dimU);
-  const closeU = s.get(scene.closeU);
+  const T = s.get(scene.clock);
 
-  const idx = Math.round(stampIdxF);
-  const stamp = idx >= 0 && idx < STAMPS.length ? STAMPS[idx] : null;
+  // ── the title and body ──
+  const title = phase(T, TITLES, 0.5);
+  const body = phase(T, BODIES, 0.45);
+  const titleParts = (p: TypeParts) => (p.length === 7 && p[1][0] === 'A' && T < w1.at ? lineZeroTitle(T) : p);
+  const titleFlash = Math.max(blip(T, w4.reads, 1), blip(T, w9.typeNot, 1.2));
 
-  // port states derive from the active stamp (anatomy default: all open faintly)
-  const aWeld = stamp ? (stamp.a ? 0 : 1) * stampU : 0;
-  const eWeld = stamp ? (stamp.e ? 0 : 1) * stampU : 0;
-  const rOpen = stamp ? (stamp.r ? 1 : 0) * stampU : 0;
-  const aLabel = stamp?.a ?? 'A';
-  const eLabel = stamp?.e ?? 'E';
+  // ── the slots ──
+  const slotsIn = win(T, w0.A, 0.6, ease.pop);
+  const eIn = win(T, w0.E, 0.6, ease.pop);
+  const rIn = win(T, w0.R, 0.6, ease.pop);
+  const aBig = 1.25 + 0.2 * span(T, w1.at, w2.at, 0.6, 0.5);
+  const eBig = 1.25 + 0.2 * span(T, w2.at, w3.at, 0.6, 0.5);
+  const aLit = Math.max(
+    span(T, w1.at, w2.at, 0.5, 0.5),
+    blip(T, w4.forty, 1.4),
+    span(T, w6.both, w7.at, 0.4, 0.5),
+  );
+  const eLit = Math.max(
+    span(T, w2.at, w3.at, 0.5, 0.5),
+    blip(T, w5.names, 1.4),
+    span(T, w6.both, w7.at, 0.4, 0.5),
+    blip(T, w9.expected, 1.4),
+  );
+  // the socket: closed (R letter) until line 3, open in lines 3 and 7, plugged in line 8
+  const rOpen = Math.max(span(T, w3.at, w4.at, 0.6, 0.6), win(T, w7.socket, 0.6) * (1 - win(T, w8.disappears, 0.6)));
+  const rLit = Math.max(span(T, w3.at, w4.at, 0.5, 0.5), span(T, w7.alive, w8.disappears, 0.5, 0.5));
+  const rGone = win(T, w8.disappears, 0.6) * (1 - win(T, w9.at, 0.6));
+  const rScale = 1 + 0.35 * Math.max(span(T, w3.at, w4.at, 0.6, 0.6), win(T, w7.socket, 0.6) * (1 - win(T, w8.disappears, 0.6)));
 
-  // socket: fully open only when the active stamp requires a service (or while
-  // the plug is still sliding in); otherwise a faint ghost below the label
-  // threshold, so "Database" never reads on unrelated beats.
-  const socketOpen = stamp?.r ? stampU : idx === 4 ? 1 - plugU : rU * 0.3;
-  // once the plug is seated, the socket welds shut and R reads "never"
-  const neverU = clamp01((plugU - 0.5) * 2);
+  // plate: on E in line 4, slides to A in line 5, leaves in line 6
+  const plateOn = win(T, w4.never, 0.6, ease.move);
+  const plateMove = win(T, w5.flip, 1.0, ease.move);
+  const plateOff = win(T, w6.at, 0.6, ease.move);
+  const plateY = lerp(EY, AY, plateMove);
+  const plateX = MOUTH + 120 * plateOff;
+  const plateP = plateOn * (1 - plateOff);
+
+  // ── labels on the card ──
+  const lab = (at: number, until: number) => span(T, at, until, 0.45, 0.45);
+  const aLabel0 = lab(w0.yields, w1.at);
+  const eLabel0 = lab(w0.errors, w2.at);
+  const rLabel0 = lab(w0.needs, w3.at);
+  const aLabel1 = lab(w1.at, w2.at);
+  const eLabel2 = lab(w2.at + 0.3, w3.at);
+  const rLabel3 = lab(w3.services, w4.at);
+  const neverLabel = lab(w4.cannot, w5.at);
+  const needsDb = lab(w7.socket, w8.at);
+  const rNever = lab(w8.collapses + 0.3, w9.at);
+
+  // line 1: success token
+  const tokenOut = win(T, w1.slides, 0.8, ease.move);
+  const tokenOp = span(T, w1.slides, w2.at, 0.2, 0.5);
+
+  // line 2: error tags, throw
+  const tags2 = win(T, w2.errors, 1.0, ease.move);
+  const tags2Op = span(T, w2.errors, w3.at, 0.2, 0.5);
+  const typesGlow = blip(T, w2.types, 1.2);
+  const throwOp = span(T, w2.buried - 0.2, w3.at + 0.2, 0.4, 0.5);
+  const throwStrike = win(T, w2.buried + 0.3, 0.5, ease.move);
+
+  // line 3/7/8: fiber
+  const fiberOp = Math.max(span(T, w3.fiber - 0.3, w4.at, 0.5, 0.5), span(T, w7.cannot - 0.3, w9.at, 0.5, 0.5));
+  const stopOp = Math.max(span(T, w3.fiber, w4.at, 0.4, 0.5), span(T, w7.cannot, w9.at, 0.4, 0.5));
+  const go = win(T, w8.runnable, 0.5);
+  const fiberRise = win(T, w8.runnable + 0.4, 0.9, ease.move);
+  const fiberY = lerp(TRACK_Y, BOT + 30, fiberRise);
+  const fiberX = lerp(FIBER_HOME, 420, fiberRise);
+  const cannotLabel = Math.max(span(T, w3.fiber, w4.at, 0.4, 0.5), span(T, w7.cannot, w8.disappears, 0.4, 0.3));
+  const runnableLabel = span(T, w8.runnable, w9.at, 0.4, 0.5);
+  const cardGlow = fiberRise * (1 - win(T, w9.at, 0.6));
+
+  // line 4: 42, compiler
+  const fortyOut = win(T, w4.forty, 0.8, ease.move);
+  const fortyOp = span(T, w4.forty, w5.at, 0.2, 0.5);
+  const weld = clamp01((T - w4.welded) / 0.9);
+  const weld2 = clamp01((T - w5.seals) / 0.9);
+  const compilerOp = span(T, w4.compiler, w5.at, 0.4, 0.5);
+
+  // line 5: error tag, exception
+  const err5 = win(T, w5.names, 0.8, ease.move);
+  const err5Op = span(T, w5.names, w6.at, 0.2, 0.5);
+  const excOp = span(T, w5.vague, w6.at, 0.4, 0.5);
+  const excStrike = win(T, w5.vague + 0.6, 0.5, ease.move);
+  const aTypeOp = span(T, w5.type, w6.at, 0.4, 0.5);
+
+  // line 6: rejection blob mapped to Error, Response
+  const blobOp = span(T, w6.reject, w6.typed + 0.1, 0.3, 0.3);
+  const blobMove = win(T, w6.maps, 1.2, ease.move);
+  const blobX = lerp(CODE_X + 140, MOUTH - 30, blobMove);
+  const blobY = lerp(EY - 10, EY, blobMove);
+  const err6 = win(T, w6.typed, 0.8, ease.move);
+  const err6Op = span(T, w6.typed, w7.at, 0.2, 0.5);
+  const resp6 = win(T, w6.response - 0.1, 0.8, ease.move);
+  const resp6Op = span(T, w6.response - 0.1, w7.at, 0.2, 0.5);
+  const catchGlow = blip(T, w6.catch, 1.6);
+
+  // line 8: plug
+  const plugIn = win(T, w8.at, 1.0, ease.move);
+  const plugOp = span(T, w8.at, w8.disappears + 0.2, 0.3, 0.6);
+  const plugX = lerp(L - 120, L + 6, plugIn);
+  const click = blip(T, w8.at + 1.0, 0.5);
+
+  // line 9: error tag, defect
+  const err9 = win(T, w9.expected, 0.8, ease.move);
+  const err9Op = win(T, w9.expected, 0.3) * (1 - win(T, w9.throw - 0.1, 0.4));
+  const trap = win(T, w9.defect - 0.3, 0.4, ease.move);
+  const fall = clamp01((T - w9.defect) / 1.4);
+  const shardY = lerp(BOT - 80, BOT + 70, ease.enter(fall));
+  const shardOp = win(T, w9.throw + 0.6, 0.4);
+  const defectLabel = win(T, w9.defect + 0.3, 0.5);
+  const notTypeLabel = win(T, w9.typeNot, 0.5);
+  const notELabel = win(T, w9.catches, 0.5);
+  const catchAllOp = win(T, w9.catches + 0.6, 0.5);
+
+  const tag = (x: number, y: number, text: string, color: string, op: number, size = 24) => (
+    <Tag x={x} y={y} text={text} color={color} opacity={op} size={size} />
+  );
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        {/* ---- the signature readout ---- */}
-        <g opacity={cardU * dimU}>
-          <text x={BIG.x + BIG.w / 2} y={BIG.y - 64} textAnchor="middle" fill={colors.TEXT} fontSize={24} fontFamily="monospace">
-            {'Effect<'}
-            <tspan fill={colors.POSITIVE}>A</tspan>
-            {', '}
-            <tspan fill={colors.NEGATIVE}>E</tspan>
-            {', '}
-            <tspan fill={colors.SECONDARY}>R</tspan>
-            {'>'}
-          </text>
-          {stamp && (
-            <text x={BIG.x + BIG.w / 2} y={BIG.y - 32} textAnchor="middle" fill={colors.ACCENT} fontSize={15} fontFamily="monospace" opacity={stampU}>
-              {stamp.sig}
-            </text>
-          )}
-        </g>
+    <g>
+      <CastDefs uid={UID} />
+      <Dust T={T} />
 
-        {/* ---- the big card ---- */}
-        <g opacity={cardU * dimU}>
-          <rect x={BIG.x} y={BIG.y} width={BIG.w} height={BIG.h} rx={18} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.8} />
-          <rect x={BIG.x + 20} y={BIG.y + 18} width={130} height={24} rx={12} fill={colors.BG} stroke={colors.GRID} />
-          <text x={BIG.x + 85} y={BIG.y + 34} textAnchor="middle" fill={colors.ACCENT} fontSize={14} fontFamily="monospace">
-            a description
-          </text>
-          {/* the frozen work inside */}
-          <rect x={BIG.x + 20} y={BIG.y + 58} width={BIG.w - 40} height={150} rx={10} fill={colors.BG} stroke={colors.GRID} strokeDasharray="5 5" />
-          {(stamp?.code ?? ['— the frozen computation —']).map((line, i) => (
-            <text
-              key={`${idx}-${i}`}
-              x={BIG.x + 38}
-              y={BIG.y + 88 + i * 22}
-              fill={i === 0 && stamp ? colors.TEXT : colors.MUTED}
-              fontSize={14}
-              fontFamily="monospace"
-              opacity={stamp ? stampU : 0.85}
-            >
-              {line}
-            </text>
+      {/* fiber track */}
+      {fiberOp > 0.01 && (
+        <g opacity={fiberOp}>
+          <line x1={130} x2={440} y1={TRACK_Y} y2={TRACK_Y} stroke="#56627a" strokeWidth={4} strokeLinecap="round" />
+          <Txt x={470} y={TRACK_Y} size={26} color={GOLD_LIT} anchor="start">
+            fiber = one running program
+          </Txt>
+        </g>
+      )}
+
+      {/* the card */}
+      <Card uid={UID} x={C.x} y={C.y} w={C.w} h={C.h} title="" frost={0.35 * (1 - cardGlow)} T={T} glow={cardGlow}>
+        {/* trap door for line 9 */}
+        {trap > 0.01 && (
+          <g>
+            <rect x={C.x - 60} y={BOT - 10} width={120} height={14} fill="#0b0f15" opacity={trap} />
+            <line x1={C.x - 60} y1={BOT - 3} x2={C.x - 60 + 60 * Math.cos(trap * 1.2)} y2={BOT - 3 + 60 * Math.sin(trap * 1.2)} stroke={DIM} strokeWidth={4} />
+            <line x1={C.x + 60} y1={BOT - 3} x2={C.x + 60 - 60 * Math.cos(trap * 1.2)} y2={BOT - 3 + 60 * Math.sin(trap * 1.2)} stroke={DIM} strokeWidth={4} />
+          </g>
+        )}
+      </Card>
+      {/* title */}
+      {title.prev && <TypeLine x={C.x} y={TOP + BAR / 2 + 1} parts={titleParts(title.prev)} size={38} opacity={1 - title.u} dy={-14 * title.u} />}
+      <TypeLine x={C.x} y={TOP + BAR / 2 + 1} parts={titleParts(title.cur)} size={38} opacity={title.u} dy={14 * (1 - title.u)} />
+      {titleFlash > 0.01 && (
+        <rect x={L + 8} y={TOP + 6} width={C.w - 16} height={BAR - 12} rx={10} fill="none" stroke="#ffffff" strokeWidth={3} opacity={titleFlash * 0.7} />
+      )}
+
+      {/* body code */}
+      {[body.prev, body.cur].map((lines, k) => {
+        if (!lines || lines.length === 0) return null;
+        const op = k === 0 ? 1 - body.u : body.u;
+        const y0 = lines.length === 3 ? 180 : lines.length === 2 ? 196 : 214;
+        return (
+          <g key={k} opacity={op}>
+            {lines.map((ln, i) => (
+              <Txt key={i} x={lines.length === 3 ? 270 : CODE_X} y={y0 + i * 58} size={lines.length === 3 ? 38 : 40} color={i === 1 && lines.length === 2 ? mix(CARD_INK, RED, catchGlow) : CARD_INK} font={mono} weight={700} anchor={lines.length === 3 ? 'start' : 'middle'}>
+                {ln}
+              </Txt>
+            ))}
+          </g>
+        );
+      })}
+      <CodeBars x={300} y={172} w={300} rowH={32} barH={12} rows={4} opacity={span(T, 0, w4.at, 0.3, 0.4) * 0.9 + span(T, w9.at + 0.2, w9.throw - 0.35, 0.4, 0.3) * 0.9} />
+
+      {/* chutes and socket */}
+      <Chute uid={UID} x={RGT} y={AY} color={GREEN} letter="A" lit={aLit} scale={aBig * slotsIn} opacity={slotsIn} />
+      <Chute uid={UID} x={RGT} y={EY} color={RED} letter="E" lit={eLit} scale={eBig * eIn} opacity={eIn} />
+      <Socket uid={UID} x={L} y={RY} open={rOpen} lit={rLit} scale={rScale * rIn} opacity={rIn * (1 - rGone)} />
+      {/* steel plate */}
+      {plateP > 0.01 && (
+        <g opacity={plateP}>
+          <rect x={plateX - 14} y={plateY - 46} width={34} height={92} rx={5} fill={`url(#${UID}-steel)`} stroke="#e2e8f0" strokeWidth={1.5} />
+          {[-1, 1].map((k) => (
+            <circle key={k} cx={plateX + 3} cy={plateY + k * 36} r={3.5} fill="#3b4250" />
           ))}
+          <text x={plateX + 3} y={plateY} fontSize={22} fill="#1d232c" fontFamily={mono}
+          style={MONO_STYLE} fontWeight={800} textAnchor="middle" dominantBaseline="middle" transform={`rotate(90,${plateX + 3},${plateY})`}>
+            never
+          </text>
         </g>
+      )}
+      <Sparks x={MOUTH + 3} y={EY} p={weld} />
+      <Sparks x={MOUTH + 3} y={AY} p={weld2} />
 
-        {/* ---- A chute (success, out the right top) ---- */}
-        <g opacity={dimU}>
-          <Chute x={A_PORT.x} y={A_PORT.y} color={colors.POSITIVE} label={aLabel} weld={aWeld} u={aU * cardU} />
-          {aU > 0.3 && (
-            <text x={A_PORT.x - 16} y={A_PORT.y - 30} textAnchor="end" fill={colors.POSITIVE} fontSize={14} opacity={aU * dimU}>
-              success — what it yields
-            </text>
-          )}
+      {/* slot labels, on the card beside each slot */}
+      <Txt x={RGT - 24} y={AY} size={30} color="#1f6b45" anchor="end" opacity={aLabel0}>
+        A = result
+      </Txt>
+      <Txt x={RGT - 24} y={AY} size={30} color="#1f6b45" anchor="end" opacity={aLabel1}>
+        A = success value
+      </Txt>
+      <Txt x={RGT - 24} y={EY} size={30} color="#9b2f27" anchor="end" opacity={eLabel0}>
+        E = expected errors
+      </Txt>
+      <Txt x={RGT - 24} y={EY} size={30} color="#9b2f27" anchor="end" opacity={eLabel2}>
+        E = errors it admits to
+      </Txt>
+      <Txt x={L + 64} y={RY} size={30} color="#5a3fa0" anchor="start" opacity={rLabel0}>
+        R = needs
+      </Txt>
+      <Txt x={L + 78} y={RY} size={30} color="#5a3fa0" anchor="start" opacity={rLabel3}>
+        R = needs plugged in first
+      </Txt>
+      <Txt x={RGT - 24} y={EY} size={30} color="#5b6472" anchor="end" opacity={neverLabel}>
+        never = can't fail
+      </Txt>
+      <Txt x={L + 78} y={RY} size={30} color="#5a3fa0" anchor="start" opacity={needsDb}>
+        needs: Database
+      </Txt>
+      <Example x={L + 78} y={RY + 40} anchor="start" opacity={needsDb}>
+        <tspan fill="#6b7280">an example</tspan>
+      </Example>
+      <Txt x={L + 64} y={RY} size={30} color="#5a3fa0" anchor="start" opacity={rNever}>
+        R = never → runnable
+      </Txt>
+
+      {/* line 1: the success token */}
+      {tokenOp > 0.01 && (
+        <g opacity={tokenOp}>
+          <circle cx={lerp(MOUTH - 20, OUT, tokenOut)} cy={AY} r={46} fill={`url(#${UID}-glowG)`} />
+          <circle cx={lerp(MOUTH - 20, OUT, tokenOut)} cy={AY} r={30} fill={GREEN} stroke={GREEN_LIT} strokeWidth={3} />
+          <Txt x={lerp(MOUTH - 20, OUT, tokenOut)} y={AY + 62} size={26} color={GREEN_LIT}>
+            a value
+          </Txt>
         </g>
+      )}
 
-        {/* ---- E chute (failure, out the right bottom) ---- */}
-        <g opacity={dimU}>
-          <Chute x={E_PORT.x} y={E_PORT.y} color={colors.NEGATIVE} label={eLabel} weld={eWeld} u={eU * cardU} />
-          {eU > 0.3 && (
-            <text x={E_PORT.x - 16} y={E_PORT.y + 42} textAnchor="end" fill={colors.NEGATIVE} fontSize={14} opacity={eU * dimU}>
-              failure — how it can go wrong
-            </text>
-          )}
+      {/* line 2: error tags and the struck throw */}
+      {tag(lerp(MOUTH - 60, MOUTH + 10, tags2), EY - 4, 'NotFound', RED, tags2Op * clamp01(tags2 * 2), 24)}
+      {tag(lerp(MOUTH - 60, MOUTH + 10, clamp01(tags2 * 1.4 - 0.4)), EY + 54, 'Timeout', RED, tags2Op * clamp01(tags2 * 2 - 0.6), 24)}
+      {typesGlow > 0.01 && tags2Op > 0.01 && (
+        <rect x={MOUTH} y={EY - 30} width={170} height={116} rx={20} fill="none" stroke={RED_LIT} strokeWidth={3} opacity={typesGlow} />
+      )}
+      <Example x={MOUTH + 85} y={EY + 108} opacity={tags2Op}>
+        made-up names
+      </Example>
+      {throwOp > 0.01 && (
+        <g opacity={throwOp}>
+          <Txt x={105} y={150} size={34} color={SOFT} font={mono} weight={700}>
+            throw
+          </Txt>
+          <Strike x1={50} x2={160} y={150} p={throwStrike} />
+          <Txt x={105} y={196} size={24} color={RED_LIT} opacity={throwStrike}>
+            not thrown:
+          </Txt>
+          <Txt x={105} y={228} size={24} color={RED_LIT} opacity={throwStrike}>
+            typed
+          </Txt>
         </g>
+      )}
 
-        {/* ---- R socket (requirement, left side) ---- */}
-        {rU > 0.01 && (
-          <g opacity={rU * cardU * dimU}>
-            <text x={R_PORT.x + 16} y={R_PORT.y + 52} fill={colors.SECONDARY} fontSize={14}>
-              requirements — what it needs
-            </text>
-            {/* socket opening */}
-            <g opacity={0.25 + 0.75 * socketOpen}>
-              <rect x={R_PORT.x - 30} y={R_PORT.y - 22} width={44} height={44} rx={8} fill={colors.BG} stroke={colors.SECONDARY} strokeWidth={1.8 + 2.4 * socketPulse} />
-              <rect x={R_PORT.x - 20} y={R_PORT.y - 10} width={10} height={8} fill={colors.SECONDARY} opacity={0.9} />
-              <rect x={R_PORT.x - 20} y={R_PORT.y + 3} width={10} height={8} fill={colors.SECONDARY} opacity={0.9} />
-            </g>
-            {socketOpen > 0.4 && plugU < 0.9 && (
-              <text x={R_PORT.x - 40} y={R_PORT.y + 5} textAnchor="end" fill={colors.SECONDARY} fontSize={14} fontFamily="monospace" opacity={socketOpen * clamp01(1 - plugU * 2.5)}>
-                Database
-              </text>
-            )}
-            {/* the plug provided by provideService slides in and seats in the socket */}
-            {plugU > 0.3 && (
-              <g opacity={clamp01((plugU - 0.3) * 2.5) * (1 - neverU)}>
-                <rect x={R_PORT.x - 30 - 90 * (1 - plugU)} y={R_PORT.y - 14} width={44} height={28} rx={6} fill={colors.SECONDARY} opacity={0.85} />
-                <text x={R_PORT.x - 8 - 90 * (1 - plugU)} y={R_PORT.y + 5} textAnchor="middle" fill={colors.BG} fontSize={14} fontFamily="monospace" fontWeight={700}>
-                  db
-                </text>
-              </g>
-            )}
-            {neverU > 0.01 && (
-              <g opacity={neverU}>
-                <rect x={R_PORT.x - 30} y={R_PORT.y - 22} width={44} height={44} rx={8} fill={colors.PANEL} stroke={colors.MUTED} strokeWidth={1.5} />
-                {[-12, 0, 12].map((dx) => (
-                  <circle key={dx} cx={R_PORT.x - 8 + dx} cy={R_PORT.y} r={2.4} fill={colors.MUTED} />
-                ))}
-                <text x={R_PORT.x - 8} y={R_PORT.y - 30} textAnchor="middle" fill={colors.MUTED} fontSize={14} fontFamily="monospace">
-                  never
-                </text>
-              </g>
-            )}
-            {/* refusal pulse: a fiber icon bouncing off while the socket is empty */}
-            {socketPulse > 0.01 && (
-              <g opacity={socketPulse}>
-                <text x={R_PORT.x - 40} y={R_PORT.y - 40} textAnchor="end" fill={colors.WARM} fontSize={14}>
-                  no fiber will take it
-                </text>
-              </g>
-            )}
-          </g>
-        )}
+      {/* line 4: 42 and the compiler */}
+      {fortyOp > 0.01 && (
+        <g opacity={fortyOp}>
+          <circle cx={lerp(MOUTH - 30, OUT, fortyOut)} cy={AY} r={86} fill={`url(#${UID}-glowG)`} />
+          <circle cx={lerp(MOUTH - 30, OUT, fortyOut)} cy={AY} r={60} fill={mix(GREEN, '#000000', 0.2)} stroke={GREEN_LIT} strokeWidth={4} />
+          <Txt x={lerp(MOUTH - 30, OUT, fortyOut)} y={AY + 3} size={64} color="#ffffff" font={mono} weight={800}>
+            42
+          </Txt>
+        </g>
+      )}
+      {compilerOp > 0.01 && (
+        <g opacity={compilerOp}>
+          <Tick x={OUT - 64} y={EY + 2} r={16} w={5} />
+          <Txt x={OUT - 38} y={EY + 2} size={28} color={GREEN_LIT} anchor="start">
+            compiler
+          </Txt>
+        </g>
+      )}
 
-        {/* ---- closing panel ---- */}
-        {closeU > 0.01 && (
-          <g opacity={closeU}>
-            {/* veil the faded diagram so no port or label peeks past the panel */}
-            <rect x={-2000} y={-2000} width={6000} height={6000} fill={colors.BG} opacity={0.94} />
-            <rect x={310} y={240} width={660} height={170} rx={16} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.5} />
-            <text x={640} y={300} textAnchor="middle" fill={colors.TEXT} fontSize={21} fontFamily="monospace">
-              {'Effect<'}
-              <tspan fill={colors.POSITIVE}>what it yields</tspan>
-              {', '}
-              <tspan fill={colors.NEGATIVE}>how it fails</tspan>
-              {','}
-            </text>
-            <text x={640} y={334} textAnchor="middle" fill={colors.TEXT} fontSize={21} fontFamily="monospace">
-              <tspan fill={colors.SECONDARY}>what it needs</tspan>
-              {'>'}
-            </text>
-            <text x={640} y={378} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
-              the signature is the whole story
-            </text>
-          </g>
-        )}
-      </Camera>
-    </>
+      {/* line 5: the named error and "not an exception" */}
+      {tag(lerp(MOUTH - 60, MOUTH + 12, err5), EY, 'Error', RED, err5Op * clamp01(err5 * 2), 28)}
+      {excOp > 0.01 && (
+        <g opacity={excOp}>
+          <Txt x={OUT} y={EY + 74} size={30} color={SOFT} weight={600}>
+            exception
+          </Txt>
+          <Strike x1={OUT - 76} x2={OUT + 76} y={EY + 74} p={excStrike} />
+          <Txt x={OUT} y={EY + 118} size={34} color={RED_LIT} weight={800} opacity={aTypeOp / Math.max(0.01, excOp)}>
+            a type
+          </Txt>
+        </g>
+      )}
+
+      {/* line 6: rejection → Error; Response */}
+      {blobOp > 0.01 && (
+        <g opacity={blobOp} transform={`translate(${blobX},${blobY}) rotate(${T * 40})`}>
+          <path d="M -22 -6 L -8 -24 L 6 -10 L 24 -18 L 16 4 L 26 18 L 2 14 L -12 24 L -10 6 Z" fill="#8b93a1" stroke="#dfe5ee" strokeWidth={2} />
+        </g>
+      )}
+      <Txt x={CODE_X + 140} y={EY + 40} size={26} color="#5b6472" opacity={span(T, w6.reject, w6.maps, 0.3, 0.3)}>
+        rejected
+      </Txt>
+      {tag(lerp(MOUTH - 60, MOUTH + 12, err6), EY, 'Error', RED, err6Op * clamp01(err6 * 2), 28)}
+      {tag(lerp(MOUTH - 60, MOUTH + 12, resp6), AY, 'Response', GREEN, resp6Op * clamp01(resp6 * 2), 26)}
+
+      {/* line 3/7/8: fiber and stop sign */}
+      <StopSign x={FIBER_HOME} y={TRACK_Y - 48} r={20} go={go} opacity={stopOp * (1 - fiberRise)} />
+      <Fiber uid={UID} x={fiberX} y={fiberY} opacity={fiberOp} T={T} glow={fiberRise} />
+      <Txt x={FIBER_HOME + 34} y={TRACK_Y - 48} size={26} color={RED_LIT} anchor="start" opacity={cannotLabel * (1 - go)}>
+        cannot run yet
+      </Txt>
+      <Txt x={FIBER_HOME + 34} y={TRACK_Y - 48} size={26} color={GREEN_LIT} anchor="start" opacity={runnableLabel * (1 - fiberRise)}>
+        runnable
+      </Txt>
+
+      {/* line 8: the Database plug */}
+      <Plug x={plugX} y={RY} label="Database" opacity={plugOp} />
+      {click > 0.01 && <circle cx={L} cy={RY} r={40 + 30 * click} fill="none" stroke={PURPLE_LIT} strokeWidth={3} opacity={click} />}
+
+      {/* line 9: typed error and the defect */}
+      {tag(lerp(MOUTH - 60, MOUTH + 12, err9), EY, 'Error', RED, err9Op * clamp01(err9 * 2), 28)}
+      <Txt x={MOUTH + 70} y={EY + 52} size={24} color={RED_LIT} opacity={err9Op}>
+        typed
+      </Txt>
+      <Shard x={C.x} y={shardY} rot={fall * 120} opacity={shardOp * (1 - win(T, w9.defect + 1.6, 0.6)) + shardOp * win(T, w9.defect + 1.6, 0.6)} />
+      <Txt x={C.x + 56} y={BOT + 66} size={30} color={SOFT} anchor="start" opacity={defectLabel}>
+        defect
+      </Txt>
+      <Txt x={C.x - 56} y={BOT + 52} size={24} color={DIM} anchor="end" opacity={notTypeLabel}>
+        not in the type
+      </Txt>
+      <Txt x={C.x - 56} y={BOT + 84} size={24} color={DIM} anchor="end" opacity={notELabel}>
+        not in E
+      </Txt>
+      <Txt x={C.x + 160} y={BOT + 66} size={24} color={DIM} anchor="start" opacity={catchAllOp}>
+        (catchAllDefect can handle it)
+      </Txt>
+    </g>
   );
 }
-
 export const vizScene = () => scene;

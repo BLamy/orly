@@ -1,0 +1,454 @@
+{
+ "slug": "electric-forest-loop",
+ "title": "The Electric Forest Loop",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "5dcc68f4bc43c779",
+ "watchedAt": "2026-12-29T11:27:23.633Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 3,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 6.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 7.5
+ },
+ "mean": 7.44,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most lines carry a quote that says the same thing: five gates in order (ch2 0:34), ten attempts as the ceiling (ch4 1:17), checks after runs 3, 6 and 9 (ch4 1:02), and only the critic setting verified (ch1 1:33). Two claims go past their sources: 'Replay QA = an app-testing service' (ch5 0:44) has no citation, and 'console' in the Replay checks (ch5 0:54) is not among the cited tools. Nothing shown is false.",
+  "depth": "Mechanisms are named but seldom explained: cheapest gates first is one sentence (ch2 0:34), and the hunk verdict is a three-part chart (ch3 1:05-1:20). The only concrete findings are invented 'an example' boxes (ch3 0:49 and 1:29), so a viewer never sees a real refuted run or what a loop costs. An expert would find the ideas sound but thin.",
+  "clarity": "Lines are short and speakable, and most stage terms are defined when they appear: 'hunk = one changed block' (ch3 0:59), 'digest = fingerprint of state' (ch2 1:28). Left undefined for a newcomer are 'golden values' and 'stream server' (ch5 0:23), and Replay itself is never said to be a recording tool. The cast also grows unannounced: 'two agents' (ch1 1:20), then a lead critic and a skeptic (ch3 0:14-0:20), then 'a third critic' (ch4 0:29).",
+  "story": "A clear arc: claim, workshop, attack, budget, then why a critic beats a reviewer. Two callbacks pay off: the bug-report scale of ch1 0:12 returns as 'believe a bug report for free' (ch5 2:03), and the only-critic verdict of ch1 1:33 comes back at ch5 2:01. The cost is ch5 1:10-2:03, which restates the attacks, the reviewer contrast and the loop after chapters 1 to 4 have made the same points.",
+  "visual": "The strongest frames carry the rule without the caption: the gauntlet with the fail arrow and the 'mid-line patch skips gates' X (ch2 0:50-0:58), the stamps against a struck-out opinion (ch3 2:12-2:25), and the rounds-of-three gate with the progress judge (ch4 0:24-1:05). Held back by word boxes and repetition: the 'invalid loop' box is the only picture of the loud stop (ch4 1:33-2:13), and the six attacks at ch5 1:14-1:24 are a numbered list that the narration reads again. The 'it works' pill is on screen for nearly all of chapter 1 (0:05-1:56). The final frames are clean.",
+  "sync": "Labels land about 0.2 to 0.4 s after their word, nothing is cut off before a chapter ends, and the picture is never more than 37 ms from the sound. The exception is 'B's digest diverges at offset 4821', which appears about 2 s before its words (ch3 2:20).",
+  "sound": "Pace averages 136-152 wpm per chapter, lines run 113-183, loudness is about -17 LUFS, there are no slips, and the longest pause is 1.7 s. Held back by time-stretched lines (five in chapter 1 and three in chapter 2, spoken fast and then slowed to 168 wpm) and by 'Replay N A' (ch5 0:49), which the voice will spell out letter by letter.",
+  "curiosity": "Leaves sharp, portable models: a reader 'can only agree with the story it tells' (ch1 0:22), 'a fix never re-earns the gates it already passed' (ch2 0:48), and 'uncertain means stop' (ch4 1:26). It never shows code, a real hunk or a real verdict, so the question the critic chapter raises, what the critic actually finds, goes unanswered by example."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:22",
+   "severity": "major",
+   "problem": "'A reader can only agree with the story it tells' overstates code review. A reviewer can run the code and ask about paths the diff never touches, so the framing is a strawman.",
+   "fix": "Say 'a reviewer who reads only the diff', or show a reviewer who runs the code and still misses the untested path.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "major",
+   "problem": "The only concrete findings are invented: the 'an example' boxes show a made-up 'B's digest: differs' (0:49) and a made-up if (ok) mutation (1:29). A viewer never sees a real refuted run, a real verdict or its citation, so the critic chapter's depth rests on description.",
+   "fix": "Replace or follow the example with one real refuted finding from the cited run: the point, the offset or moment, the verdict, and the link anyone can jump to.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "2:06",
+   "severity": "major",
+   "problem": "Depth: the only example of evidence is a hypothetical 'Client B's digest diverges at offset 4821'. There is no real finding, no recording, no cost of a rerun, and no case where the critic is wrong.",
+   "fix": "Show one real refutation with its cited point and what it caught, and one limit of the method, such as the cost of replay or a verdict the judge overturned.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "major",
+   "problem": "Every concrete case is hypothetical: \"Client B's digest diverges\", the sabotage copy and the mock example are all labelled \"an example\". No real refuted run is shown, which holds depth at 6.",
+   "fix": "Show one real refuted task from the repository's log: the critic's finding, the point in the recording where it was found, and the verdict.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "The six attacks appear as a numbered list (falsify, audit hunks, hunt mocks, sabotage, own attacks, fuzz) that the narration reads at the same moment. The picture adds no information, so this part of the summary chapter is held at word boxes.",
+   "fix": "Show one attack acting on the diff, such as a hunk lighting up when it runs and a dead hunk being struck out, instead of listing the six names.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:44",
+   "severity": "major",
+   "problem": "The stage defines \"Replay QA = an app-testing service\" (0:44 to 0:58). Neither the narration nor any cited source says what Replay QA is, so the viewer is told an unsourced fact about the product the claim rests on.",
+   "fix": "Cite a source for the definition or drop the label. If it stays, add it to the narration and to the sources list.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "'Two agents work each try' is later joined by a lead critic, a skeptic and a progress judge, and chapter 4 calls the judge 'a third critic', so a newcomer meets an unannounced cast.",
+   "fix": "Name the full cast once in chapter 1 (builder, critic, skeptic, progress judge), or say 'a builder and a critic' there and introduce the others where they appear.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Five lines of chapter 1 and three of chapter 2 were spoken faster than the pace band and time-stretched to 168 wpm, which can add audible artifacts.",
+   "fix": "Shorten those sentences or lower the synthesis rate so they need no stretching, then re-measure.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The stage labels the recording 'Replay', but the narration never names it.",
+   "fix": "Say once in the narration what Replay is, so the label has a referent.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "Line 7's source is the progress judge's rule (a fresh, read-only session), not the critic's.",
+   "fix": "Cite the critic's role line for this sentence.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The edge-case, race and never-ran icons are small and abstract. A viewer must read the labels to know what each one stands for.",
+   "fix": "Draw each as its object at a larger size, or drop the icons and keep the labels.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "'for the builder' sits on the scratch/evidence divider and the builder badge overlaps the evidence border; 'ad hoc dead ends runs' wraps onto a second line (0:18).",
+   "fix": "Move the label above the divider, and give the scratch items a wider box so the labels sit inside their shapes.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "'for the builder' sits on the arrow and the builder token, so the words collide with both.",
+   "fix": "Move the label above the arrow, or shorten it.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The \"for the builder\" label sits across the arrow and the red tick inside the scratch box (about 0:29 to 0:34), so the text and the marks collide.",
+   "fix": "Move the label below the scratch box, clear of the arrow.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "2:20",
+   "severity": "minor",
+   "problem": "The label 'B's digest diverges at offset 4821' appears about 2 s before the narration says it.",
+   "fix": "Hold the label until its first word is spoken.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "'The falsifier' is used without being tied to the lead critic's first attack. The stage shows 'lead critic' and '1. falsify' instead.",
+   "fix": "Say 'the lead critic's first attack, the falsifier' before using the word again.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "2:20",
+   "severity": "minor",
+   "problem": "The 'B's digest diverges at offset 4821' label appears about 2 s before its words are spoken.",
+   "fix": "Hold the label until 'Client B's' is spoken.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "2:20",
+   "severity": "minor",
+   "problem": "The label \"B's digest diverges at offset 4821\" appears about 2 s before the number is spoken.",
+   "fix": "Show the label when the word \"diverges\" is said, or hold it until \"4821\".",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "For about three seconds the example panel is an empty outlined box with a red pin, before its content appears. It reads like a loading placeholder.",
+   "fix": "Fade the panel in together with its content, or start the panel and its lines on the same beat.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "'If the split fails too' hides that the decomposition gets one global three-run probation, so a viewer thinks it gets a single try.",
+   "fix": "Say the split gets three runs to verify.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:33",
+   "severity": "minor",
+   "problem": "'And the ring freezes' is not in any cited source. The freeze is a visual flourish presented as a rule.",
+   "fix": "Cite it, or say only that the loop stops and show the stop.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "Dense for the ear: 'Findings closed or narrowed by a general invariant, new failures that go deeper, and no regression: that is progress.' Five conditions in one breath.",
+   "fix": "Split it into short sentences and name the three signs of progress one at a time.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "2:00",
+   "severity": "minor",
+   "problem": "'a judge between rounds' rests on the bottom border of the 'invalid loop' card, so the label touches the card.",
+   "fix": "Move the label below the rounds track, clear of the card.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:36",
+   "severity": "minor",
+   "problem": "The STOP sign is cut off by the top edge of the stage as it fades in.",
+   "fix": "Fade it in lower, or keep it fully inside the frame.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:33",
+   "severity": "minor",
+   "problem": "The narration says the loop \"commits\" when it stops. None of the cited sources shows a commit. The ring freeze is only the animation.",
+   "fix": "Cite the code that writes and commits the invalid-loop status, or drop \"commits\".",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:35",
+   "severity": "minor",
+   "problem": "The red STOP sign is cut off by the top edge of the stage as it moves toward the project box.",
+   "fix": "Keep the sign inside the stage for its whole path, or fade it in from inside the frame.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "2:00",
+   "severity": "minor",
+   "problem": "The label \"a judge between rounds\" runs into the lower edge of the project box.",
+   "fix": "Move the label a few pixels down so it clears the box.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:52",
+   "severity": "minor",
+   "problem": "The close restates the loop (claim, workshop, six attacks, budget, only the critic) in its last 30 seconds, after chapters 1 to 4 have made each point.",
+   "fix": "Cut the recap and go straight from the reviewer-versus-critic contrast to the bug-report line.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'Replay QA = an app-testing service' is an unsourced definition printed on the stage.",
+   "fix": "Cite the Replay documentation for what Replay QA is, or drop the gloss.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The narration lists 'console' among the Replay checks, but the cited Replay tools cover uncaught exceptions, network requests and evaluate, not console output.",
+   "fix": "Cite the console tool, or remove 'console' from the line.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "'Golden values' and 'stream server left warm' are used without explanation, and Replay itself is never described as a recording tool, so a curious newcomer cannot follow why these matter.",
+   "fix": "Gloss each once: 'golden values, the expected outputs a test compares against' and 'a server left running from development'; add a half-line saying what Replay records.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'Replay N A' is written as spaced letters in the script, so the voice will spell it out.",
+   "fix": "Write 'not available' in the narration, and keep 'N/A' only as on-screen text.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'Replay QA = an app-testing service' is on screen with no source, and none of the cited sources defines it.",
+   "fix": "Cite the definition, or describe Replay only in terms a source supports.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:04",
+   "severity": "minor",
+   "problem": "The closing line 'a session your team can open, watch, and interrogate' is cited to a note about authorization headers for team recordings, which does not support it.",
+   "fix": "Cite a source on team access to recordings, or drop the citation for this slogan.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The 'a diff = the author's story' bubble is narrower than its text, so the words spill past both edges.",
+   "fix": "Widen the bubble, or wrap the text onto two lines.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:03",
+   "severity": "minor",
+   "problem": "The closing line says \"with a session your team can open, watch, and interrogate\". Its cited quote is about the Authorization header for team recordings and does not say that.",
+   "fix": "Cite the sentence that says team recordings need access, or soften the wording to match what the source states.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The narration says \"Replay N A\", which is spoken as letters. It also leaves out the fallback the source states: browser evidence falls back to Playwright and console checks when Replay is down.",
+   "fix": "Say \"Replay not available\" in the narration, and add the Playwright fallback that the cited source gives.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "Lines 5 to 7 (1:10 to 1:53) restate the six attacks and the verdict rule from ch3 nearly word for word, which slows the closing chapter.",
+   "fix": "Cut the recap to one sentence, or replace it with something new, such as a real refuted case.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 3, 2:16 to 2:25: the VERIFIED, REFUTED and NEEDS EVIDENCE stamps sit over a struck-out 'the sync is flaky', marked as an opinion, while 'B's digest diverges at offset 4821' appears as evidence anyone can jump to. In one picture it shows the book's whole rule: a claim is judged by what can be pointed to, not by how confident it sounds.",
+ "confidence": "High on what the pages, the per-second sheets and the measurements show; the timings I cite come from the page captions and the measured on-stage text list. Medium on accuracy: I judged each quote against the wording in the brief rather than opening the repository files. I could not hear the audio, so the sound scores rest on the measured pace, loudness and pauses. The chapter 3 on-stage text list stops at 2:25, while the labels 'reviewer', 'only the story' and 'every changed line' are visible from 2:26 to 2:36, so the list may be incomplete there. I did not open the grader-*.jsonl files or evidence.json in the folder, because the brief carries the evidence.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 6,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most lines carry a quote that says the same thing: five gates in order (ch2 0:34), ten attempts as the ceiling (ch4 1:17), checks after runs 3, 6 and 9 (ch4 1:02), and only the critic setting verified (ch1 1:33). Two claims go past their sources: 'Replay QA = an app-testing service' (ch5 0:44) has no citation, and 'console' in the Replay checks (ch5 0:54) is not among the cited tools. Nothing shown is false.",
+   "depth": "Mechanisms are named but seldom explained: cheapest gates first is one sentence (ch2 0:34), and the hunk verdict is a three-part chart (ch3 1:05-1:20). The only concrete findings are invented 'an example' boxes (ch3 0:49 and 1:29), so a viewer never sees a real refuted run or what a loop costs. An expert would find the ideas sound but thin.",
+   "clarity": "Lines are short and speakable, and most stage terms are defined when they appear: 'hunk = one changed block' (ch3 0:59), 'digest = fingerprint of state' (ch2 1:28). Left undefined for a newcomer are 'golden values' and 'stream server' (ch5 0:23), and Replay itself is never said to be a recording tool. The cast also grows unannounced: 'two agents' (ch1 1:20), then a lead critic and a skeptic (ch3 0:14-0:20), then 'a third critic' (ch4 0:29).",
+   "story": "A clear arc: claim, workshop, attack, budget, then why a critic beats a reviewer. Two callbacks pay off: the bug-report scale of ch1 0:12 returns as 'believe a bug report for free' (ch5 2:03), and the only-critic verdict of ch1 1:33 comes back at ch5 2:01. The cost is ch5 1:10-2:03, which restates the attacks, the reviewer contrast and the loop after chapters 1 to 4 have made the same points.",
+   "visual": "The strongest frames carry the rule without the caption: the gauntlet with the fail arrow and the 'mid-line patch skips gates' X (ch2 0:50-0:58), the stamps against a struck-out opinion (ch3 2:12-2:25), and the rounds-of-three gate with the progress judge (ch4 0:24-1:05). Held back by word boxes and repetition: the 'invalid loop' box is the only picture of the loud stop (ch4 1:33-2:13), and the six attacks at ch5 1:14-1:24 are a numbered list that the narration reads again. The 'it works' pill is on screen for nearly all of chapter 1 (0:05-1:56). The final frames are clean.",
+   "sync": "Labels land 0.2-0.4 s after their word, and no measured number comes early except 'B's digest diverges at offset 4821', which shows about 2 s before it is spoken (ch3 2:20). Motion follows the words: the VERIFIED stamp arrives with 'only the critic' (ch1 1:33-1:36), the fuzz list builds word by word (ch3 1:56-2:07), and the broken copy appears as 'breaks a copy' is said (ch5 1:48). Nothing sits still for long.",
+   "sound": "Pace averages 136-152 wpm per chapter, lines run 113-183, loudness is about -17 LUFS, there are no slips, and the longest pause is 1.7 s. Held back by time-stretched lines (five in chapter 1 and three in chapter 2, spoken fast and then slowed to 168 wpm) and by 'Replay N A' (ch5 0:49), which the voice will spell out letter by letter.",
+   "curiosity": "Leaves sharp, portable models: a reader 'can only agree with the story it tells' (ch1 0:22), 'a fix never re-earns the gates it already passed' (ch2 0:48), and 'uncertain means stop' (ch4 1:26). It never shows code, a real hunk or a real verdict, so the question the critic chapter raises, what the critic actually finds, goes unanswered by example."
+  },
+  {
+   "accuracy": "Most claims match their quoted source: the gate order, the roles, the audits after runs 3, 6 and 9, the ten-attempt ceiling, and the sabotage and fuzz lists. Held back by an overstatement that a reviewer 'can only agree with the story' of a diff (ch1 0:22, repeated in ch5 0:11). A reviewer can also run the code, so this is a strawman. 'Replay QA = an app-testing service' (ch5 0:44) has no source, and the closing line (ch5 2:04) cites a note about team authorization headers that does not support it.",
+   "depth": "The mechanisms are right: four gates, three kinds of evidence, the rework budget, and the three stop states. But it stays at the level of the rules. There is no real finding, no recorded run, no cost of a rerun, and no case where the critic is wrong or the judge rules badly (ch3 2:06). An expert would have to go to the sources to learn where the approach fails, which holds the score at 6.5.",
+   "clarity": "Short sentences, one idea per beat, and the on-screen labels define key terms (invariant, hunk, fuzz, digest). Two terms come before anyone explains them: 'the falsifier' (ch3 0:25) and 'Replay', which the narration never names (ch1 1:00). Ch4 0:43 packs five conditions into one sentence the listener must hold at once.",
+   "story": "Strong arc. 'It works' is set up as 'two words, both doing a lot of lifting' (ch1 0:00) and paid off in 'make it works pay its way' (ch5 2:04). Each chapter hands the question to the next: where evidence lives, how it is attacked, what happens when attacks keep failing, and who may say verified. Chapter 5 recaps much of chapters 1 to 4, which costs some momentum.",
+   "visual": "Clean and consistent. The evidence strip, the scale that weighs 'converging?' (ch4 0:46 to 1:02), and the gate with its rounds carry their ideas without the caption. Held back by a few collisions and weak frames: 'for the builder' sits on the arrow and the builder token (ch2 0:31 to 0:35), the 'a diff = the author's story' bubble is narrower than its text (ch5 0:15 to 0:24), and the edge-case, race and never-ran icons (ch1 0:37 to 0:43) are too small to read without their labels.",
+   "sync": "Labels land about 0.2 to 0.4 s after their word, nothing is cut off before a chapter ends, and the picture is never more than 37 ms from the sound. The exception is 'B's digest diverges at offset 4821', which appears about 2 s before its words (ch3 2:20).",
+   "sound": "Pace is in band: 136 to 152 wpm across chapters, most lines 153 to 168. Loudness holds near -17.4 LUFS, pauses are short, and every word was heard as written. Identifiers are spoken plainly. Held at 8 rather than higher: ch4 0:43 is long for a single hearing, and ch1's hurried lines were slowed before timing, which I cannot check by ear.",
+   "curiosity": "Leaves a sharp model: claim, evidence, attack, budget, and a loud stop that must not resume itself. The ending is memorable, and a viewer will want to open the sources to check whether the rules really say this."
+  },
+  {
+   "accuracy": "Most lines trace to a quoted source that supports them, and the numbers agree across the book (3, 6 and 9 checkpoints; ten attempts; six attacks; 4821). It is held back by ch5 0:44, where the stage defines \"Replay QA = an app-testing service\" with no narration and no cited source, and by ch5 2:03, where the closing cites an Authorization-header note for a claim that note does not make. ch4 1:33 says the loop \"commits\", which no cited source shows. I judged fit from the quoted text in the brief, not from the repository.",
+   "depth": "The mechanisms are right: gates in ascending cost with a restart on any failure (ch2 0:34 to 0:59), hunk-by-hunk executed, unproven or dead verdicts (ch3 0:55 to 1:20), sabotage with red-means-guarded (ch3 1:20 to 1:49), and the rounds-of-three budget with a progress ruling (ch4 0:14 to 1:02). Edge cases are present: Replay down gives N/A, and uncertain means stop. Depth is held at 6 because every concrete case is hypothetical (\"Client B\", \"an example\" pills), no real refuted run is shown, and the progress judge gets one question with no inputs beyond the closed, narrowed and death-spiral signs.",
+   "clarity": "Terms are defined on the stage as they arrive: \"diff = the changed lines\" (ch1 0:24), \"digest = fingerprint of state\" (ch2 1:28), \"hunk = one changed block\" (ch3 0:59), \"fuzz = feed it junk\" (ch3 1:56). Sentences are short and speakable. It is held back by the density of nouns in ch2 to ch4 (gates, journeys, digests, hunks, attacks, rounds, judge), and by \"Replay QA\", which is never explained in the voice.",
+   "story": "The arc is strong. The \"it works\" box and the bug-report scale from ch1 0:10 pay off in the ch5 closing line \"Believe a bug report for free\". The planted \"two words ... doing a lot of lifting\" is answered by the VERIFIED stamp, and ch4 ends on \"I am stuck\", in writing. Each chapter hands to the next (claim, workshop, critic, budget, why the critic wins). It is held back by ch5 1:10 to 1:53, which restates the six attacks and the verdict rule from ch3 almost line for line.",
+   "visual": "The stage is legible and uncluttered with a consistent palette. The scale in ch1 and the gauntlet bars in ch2 0:34 to 1:00 carry their ideas well, and the closing frames are clean. It is held back by ch3, where eight pages reuse one layout (box, strip, hexagon); by a blank example panel at 0:47; by a \"for the builder\" label that collides with the arrow at 0:31; and by a STOP sign clipped at the top edge at ch4 1:35. The ch4 ring is decorative: its dots encode nothing.",
+   "sync": "Labels land a median 0.2 to 0.4 s after their word, captions match the narration, and motion follows the spoken clause (ch1 0:05 to 0:22, the bug report and \"it works\"; ch2 0:35 to 0:50, the gauntlet). The one early label is ch3 2:20: \"B's digest diverges at offset 4821\" appears about 2 s before the number is said. Nothing is static for more than a few seconds without reason.",
+   "sound": "Pace is 136 to 152 wpm per chapter, with lines in the 119 to 183 band. Loudness is -17.3 to -17.4 LUFS with peaks under -1 dB, pauses run 1.1 to 1.7 s, and no word was slipped. It is held back by ch5 0:38, where \"Replay N A\" is written to be spoken as letters rather than \"not available\", and by the long list sentences in ch3 0:55 to 1:20 and ch4 0:43, which carry three or four items at speed and lean on the stage to hold them.",
+   "curiosity": "The sabotage trick (ch3 1:27 to 1:49: \"if (ok)\" flipped to \"if (!ok)\", and green dots mean a finding) and \"a test suite that cannot fail cannot protect anything\" give a sharp mental model. The 71 source links and the closing \"an adversary catches what a reader cannot\" make you want the repository. It leaves no open question: it never says where a critic is wrong or how a progress judge could be fooled."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.13,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 6.5,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 7.5
+   },
+   "critical": 3,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.25,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 6,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.44,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

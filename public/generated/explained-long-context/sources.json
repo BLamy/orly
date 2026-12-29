@@ -1,0 +1,652 @@
+{
+ "version": 1,
+ "slug": "explained-long-context",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Positions as Rotations",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Attention alone has no sense of token order, so the Transformer paper injects positional information for that reason.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.5, positional encodings",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "in order for the model to make use of the order of the sequence, we must inject some information about the relative or absolute position of the tokens in the sequence"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "RoPE splits the head into pairs and rotates each pair by an angle set by the token's position and that pair's fixed rate.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Eq. 15 and the Theta definition",
+       "url": "https://arxiv.org/abs/2104.09864",
+       "quote": "is the rotary matrix with pre-defined parameters"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2104.09864",
+       "quote": "RoPE naturally incorporates relative position information through rotation matrix product"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "With base 100 and an eight-dimensional head, the four rates 100^(-2(i-1)/8) are 1, 0.316, 0.1 and 0.0316 radians per token.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Eq. 15 and the Theta definition",
+       "url": "https://arxiv.org/abs/2104.09864",
+       "quote": "theta_{i}=10000^{-2(i-1)/d}"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Each pair contributes 0.25 times cos(3 theta) at offset three; the four pairs sum to 0.386, which the line rounds to 0.39.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Eq. 16, the score of rotated q and k",
+       "url": "https://arxiv.org/abs/2104.09864",
+       "quote": "Applying our RoPE to self-attention"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Moving both tokens by fifteen more steps keeps the offset at three, because R(n-m) is the transpose of R(m) times R(n), so the score is unchanged.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Eq. 16 and the text after it",
+       "url": "https://arxiv.org/abs/2104.09864",
+       "quote": "where ${\\boldsymbol{R}}^{d}_{\\Theta,n-m}=({\\boldsymbol{R}}^{d}_{\\Theta,m})^{\\intercal}{\\boldsymbol{R}}^{d}_{\\Theta,n}$"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Only the offset enters the score, so positions eighty and seventy seven give the same score as five and two.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2104.09864",
+       "quote": "RoPE naturally incorporates relative position information through rotation matrix product"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The score at offset o is 0.25 times the sum over the four pairs of cos(theta o): 1 at zero, 0.871 at one, 0.390 at four, 0.057 at sixteen.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Eq. 15 and the Theta definition",
+       "url": "https://arxiv.org/abs/2104.09864",
+       "quote": "theta_{i}=10000^{-2(i-1)/d}"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2104.09864",
+       "quote": "it decays with the relative distance increased"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The fast hands make nearby positions sharply distinguishable; the slow hands keep a faint sense of distance alive across dozens of tokens. Rotary models carry a fingerprint like this, set by their base.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2104.09864",
+       "quote": "One can prove that this setting provides a long-term decay property"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2309.00071",
+       "quote": "manually scaling the base b to 1M"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "RoPE's score depends only on relative position, which is what is wanted, but its extrapolation to unseen lengths is weak.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2306.15595",
+       "quote": "While the attention score in RoPE only depends on the relative positions, which is what we want, its extrapolation performance is not great"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Stretching the Ruler",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "With base 100 and a sixteen-dimensional head, the slowest rate is 100^(-14/16), about 0.0178 radians per token, so 64 training tokens sweep only about 1.14 radians.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Eq. 15 and the Theta definition",
+       "url": "https://arxiv.org/abs/2104.09864",
+       "quote": "theta_{i}=10000^{-2(i-1)/d}"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "In a 16-dimensional head at base 100, the slowest rotation rate is 0.0178 radians per token, so a hand at position 256 is at about 4.55 radians, outside the angles seen in a 64-token training run.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Eq. 15 and the Theta definition",
+       "url": "https://arxiv.org/abs/2104.09864",
+       "quote": "theta_{i}=10000^{-2(i-1)/d}"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2309.00071",
+       "quote": "Since the dimension never rotates fully at least once during pre-training"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The slow hand never completes a turn in training, so angles beyond its trained arc are new; a full turn of a fast hand repeats angles it already saw.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2309.00071",
+       "quote": "Since the dimension never rotates fully at least once during pre-training"
+      },
+      {
+       "label": "Section 2.2, wavelength: the radians in one full rotation, 2π (the line's 6.28 is 2π rounded)",
+       "url": "https://arxiv.org/abs/2309.00071",
+       "quote": "to perform a full rotation ( $2\\pi$ )"
+      },
+      {
+       "label": "Section 3.2, number of rotations = context length L ÷ wavelength (the line's 256 ÷ 6.28 = 40 turns)",
+       "url": "https://arxiv.org/abs/2309.00071",
+       "quote": "This ratio represents the number of rotations a certain RoPE dimension makes given a fixed pretrained context length $L$"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Dividing positions by four maps position 256 to 64, so the slow hand's angle drops from about 4.55 radians to about 1.14 radians, the arc training covered.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Position interpolation method",
+       "url": "https://arxiv.org/abs/2306.15595",
+       "quote": "how about we define an attention score"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Using RoPE's own rates for a 16-dimensional head at base 100, the neighbor contrast is about 0.086 raw and 0.0057 after squeezing positions by four, about fifteen times weaker.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Eq. 15 and the Theta definition",
+       "url": "https://arxiv.org/abs/2104.09864",
+       "quote": "theta_{i}=10000^{-2(i-1)/d}"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The second fix is smarter: change the rotation base from one hundred to about four hundred ninety. That slows the slow hands into range, not the fastest. The neighbor contrast survives at zero point zero seven.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.2, NTK-aware base change",
+       "url": "https://arxiv.org/abs/2309.00071",
+       "quote": "the last dimension matches the wavelength of linear interpolation with a scale factor s"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Stretched LLaMA models saw minor degradation inside the original 2048-token window, and a very short finetune on longer data adapts them.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Results on standard benchmarks",
+       "url": "https://arxiv.org/abs/2306.15595",
+       "quote": "the extended LLaMA models saw a minor degradation on several standard benchmarks within a 2048 token limit"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2306.15595",
+       "quote": "requiring only a very short period of fine-tuning"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "So the ruler can be stretched — by squeezing positions or by retuning the clock speeds — and each stretch trades precision for reach. Next: a stranger thing models do with their first few tokens.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Results on standard benchmarks",
+       "url": "https://arxiv.org/abs/2306.15595",
+       "quote": "the extended LLaMA models saw a minor degradation on several standard benchmarks within a 2048 token limit"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Attention Sinks",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Beyond the bottom two layers, attention concentrates on the initial tokens across all layers and heads, irrespective of their relevance.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Attention sinks section",
+       "url": "https://arxiv.org/abs/2309.17453",
+       "quote": "beyond the bottom two layers, the model consistently focuses on the initial tokens across all layers and heads"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2309.17453",
+       "quote": "irrespective of their relevance to the language modeling task"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The streaming paper plots attention from every layer and names the first tokens attention sinks. This chart is labeled as a schematic.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Attention sinks section",
+       "url": "https://arxiv.org/abs/2309.17453",
+       "quote": "We visualize attention maps from all layers and heads of the Llama-2-7B"
+      },
+      {
+       "label": "Attention sinks section",
+       "url": "https://arxiv.org/abs/2309.17453",
+       "quote": "We term these tokens"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Softmax weights must sum to one, so attention with nowhere to go lands on a few tokens; the streaming paper gives this as the reason sinks form.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Attention sinks section",
+       "url": "https://arxiv.org/abs/2309.17453",
+       "quote": "prevents all attended tokens from having zero values"
+      },
+      {
+       "label": "Attention sinks section",
+       "url": "https://arxiv.org/abs/2309.17453",
+       "quote": "the model tends to dump unnecessary attention values to specific tokens"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "A sliding window drops the oldest tokens first, so it drops the first token, and the model collapses once the sequence exceeds the cache.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Window attention",
+       "url": "https://arxiv.org/abs/2309.17453",
+       "quote": "the model collapses once the sequence length exceeds the cache size"
+      },
+      {
+       "label": "Window attention",
+       "url": "https://arxiv.org/abs/2309.17453",
+       "quote": "even just evicting the KV of the first token"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Measure the damage on this toy's layer output. Renormalizing without the sink swings the output vector by more than ninety nine percent of its own length. The next layer would read a very different vector.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Attention sinks section",
+       "url": "https://arxiv.org/abs/2309.17453",
+       "quote": "will remove a considerable portion of the denominator in the SoftMax function"
+      },
+      {
+       "label": "Attention sinks section",
+       "url": "https://arxiv.org/abs/2309.17453",
+       "quote": "This alteration leads to a significant shift in the distribution of attention scores"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Keeping the first four tokens in the cache restores the perplexity that window attention loses, at the cost of four slots.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Table 1 caption",
+       "url": "https://arxiv.org/abs/2309.17453",
+       "quote": "the perplexity is restored when we reintroduce the initial four tokens alongside the recent 1020 tokens"
+      },
+      {
+       "label": "Table 2 discussion",
+       "url": "https://arxiv.org/abs/2309.17453",
+       "quote": "a threshold of four initial tokens appears enough"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Sinks matter for their position and the mass they absorb, not for their meaning.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Table 1 discussion",
+       "url": "https://arxiv.org/abs/2309.17453",
+       "quote": "the absolute position of the starting tokens, rather than their semantic value, holds greater significance"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Context Rot",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "A needle test hides one fact in a long input and asks for it back; the needle-in-a-haystack setup is the one the literature uses.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Experimental setup",
+       "url": "https://arxiv.org/abs/2307.03172",
+       "quote": "Our experimental setup is similar to the needle-in-a-haystack experiments of Ivgi et al."
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Here is a hundred-token toy of that game. We give it the bias that long-context papers report: retrieval scores get a bump near the start of the document and another near the end, with noisy distractors everywhere.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2307.03172",
+       "quote": "language model performance is highest when relevant information occurs at the very beginning (primacy bias) or end of its input context (recency bias)"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Out comes a U, because we put those two bumps in. Papers report a U in real models too. In our toy, recall is ninety eight percent at the very start, seventy six a tenth of the way in, thirty one in the middle.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2307.03172",
+       "quote": "we observe a distinctive U-shaped performance curve"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2307.03172",
+       "quote": "even for explicitly long-context models"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2307.03172",
+       "quote": "extended-context models are not necessarily better at using their input context"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Past the length a model was trained for, a dense attention model fails at a wall (perplexity can shoot up); the rot in the middle happens inside the window.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2306.15595",
+       "quote": "the perplexity may shoot up to very high numbers"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2309.17453",
+       "quote": "the dense attention technique fails when the input length exceeds its pre-training window"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The paper suggests reranking retrieved documents or truncating the ranked list as promising directions for how readers use retrieved context.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Discussion of retrieval-augmented readers",
+       "url": "https://arxiv.org/abs/2307.03172",
+       "quote": "may be promising directions for improving how language-model-based readers use retrieved context"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Bill",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Time to pay for all of it. Take the same reference model as before — forty eight layers, a hundred ninety two kibibytes of cache per token — and slide the context from eight thousand tokens to a million.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Architecture",
+       "url": "https://arxiv.org/abs/2407.21783",
+       "quote": "with 8 key-value heads to improve inference speed and to reduce the size of key-value caches during decoding"
+      },
+      {
+       "label": "Section 2, KV cache",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "The attention key and value tensors of each layer, which we refer to as the KV cache"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "A 192 GiB cache is about 206 GB. It fits in the 288 GB of HBM3E on an AMD Instinct MI355X and leaves about 82 GB.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "MI355X datasheet",
+       "url": "https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/product-briefs/amd-instinct-mi355x-gpu-brochure.pdf#page=2",
+       "quote": "Featuring a massive 288 GB HBM3E memory capacity"
+      },
+      {
+       "label": "Binary prefixes",
+       "url": "https://physics.nist.gov/cuu/Units/binary.html",
+       "quote": "1 GiB = 2 30 B = 1 073 741 824 B"
+      },
+      {
+       "label": "Extending the models to a context window of 8192 tokens (the line's eight thousand, 8192)",
+       "url": "https://arxiv.org/abs/2306.15595",
+       "quote": "extending 7B, 13B and 33B models to the 8192 context window size"
+      },
+      {
+       "label": "Table 1 column headers under Evaluation Context Window Size: 8192 is the first column and 131072 the last (the line's 131,072, a hundred twenty eight thousand)",
+       "url": "https://arxiv.org/abs/2309.00071",
+       "quote": "| Size | Method | tuned | Steps | Scale $s$ | 8192 | 16384 | 32768 | 65536 | 131072 |"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Self-attention costs O(n^2 times d), and the decoder masks later positions, so each token attends to every earlier one.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 1",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "Self-Attention | $O(n^{2}\\cdot d)$"
+      },
+      {
+       "label": "Section 3.1, decoder",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "prevent positions from attending to subsequent positions"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "128 squared is 16,384, so growing the context 128 times multiplies the quadratic attention work by 16,384.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Table 1",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "Self-Attention | $O(n^{2}\\cdot d)$"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Every generated token needs the whole KV cache loaded from off-chip memory, so memory bandwidth sets a ceiling: 8 x 10^12 bytes per second over about 206 x 10^9 bytes is near 39 tokens a second on an AMD Instinct MI355X, counting the cache only.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, memory time",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "The on-chip memory needs to load this KV cache from off-chip memory once for every token generated"
+      },
+      {
+       "label": "MI355X datasheet",
+       "url": "https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/product-briefs/amd-instinct-mi355x-gpu-brochure.pdf#page=2",
+       "quote": "288 GB of HBM3E memory with 8 TB/s on-package peak throughput"
+      },
+      {
+       "label": "Binary prefixes",
+       "url": "https://physics.nist.gov/cuu/Units/binary.html",
+       "quote": "1 GiB = 2 30 B = 1 073 741 824 B"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "No. Streaming keeps the model running and its output stable, but it cannot extend the context: what the window dropped stays out of reach.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Streaming results discussion",
+       "url": "https://arxiv.org/abs/2309.17453",
+       "quote": "it cannot extend the context length of language models"
+      },
+      {
+       "label": "Window attention",
+       "url": "https://arxiv.org/abs/2309.17453",
+       "quote": "ensures constant memory usage and decoding speed after the cache is initially filled"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "And the hybrid from the previous book divides that line by eight: twenty four gibibytes at a million tokens instead of one hundred ninety two. Full recall where it counts, a fixed state everywhere else.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Architecture",
+       "url": "https://arxiv.org/abs/2501.08313",
+       "quote": "The model currently retains a 1/8 component with vanilla softmax attention"
+      },
+      {
+       "label": "Linear attention complexity",
+       "url": "https://arxiv.org/abs/2501.08313",
+       "quote": "irrespective of the sequence length"
+      },
+      {
+       "label": "Retrieval results",
+       "url": "https://arxiv.org/abs/2501.08313",
+       "quote": "our hybrid model not only matches but also surpasses softmax attention in both retrieval and extrapolation tasks"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Llama 3 stays a dense Transformer with a 128K context window and raises the RoPE base frequency to 500,000, so hybrids are one way out, not the only one.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2407.21783",
+       "quote": "Our largest model is a dense Transformer with 405B parameters and a context window of up to 128K tokens"
+      },
+      {
+       "label": "Architecture",
+       "url": "https://arxiv.org/abs/2407.21783",
+       "quote": "We increase the RoPE base frequency hyperparameter to 500,000"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

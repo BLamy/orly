@@ -1,468 +1,701 @@
-// An Address for Every Byte
-//
-// Grounding: PROTOCOL.md §5.1 (PUT create → 201 Created, idempotent
-// create-or-ensure), §5.2 (POST append → Stream-Next-Offset), §5.6 (GET
-// catch-up reads), §8 (offsets: opaque, lexicographically sortable, strictly
-// increasing; sentinels `-1` = stream beginning, `now` = current tail;
-// "Clients MUST use the Stream-Next-Offset value returned in responses");
-// packages/client/src/constants.ts (STREAM_OFFSET_HEADER = Stream-Next-Offset,
-// OFFSET_QUERY_PARAM = offset). Offset tokens styled after streams.md's
-// example `01JQXK5V00`.
-//
-// Centerpiece: the tape machine assembled from nothing — a PUT mints an empty
-// tape at a URL, POSTs land cells stamped with offset ticks, and a playhead
-// climbs the tape hand over hand on the ask → receive → save-offset loop.
-// Sentinels rewind it to the start or vault a second reader to the tail; a
-// rogue overwrite bounces off — bytes at an offset never change.
+// Electric Streams, chapter 2: the tape strips down to its URL; a PUT unrolls an empty tape, POSTs append at the end, the
+// next-offset chip rides the tail, a reader's flag climbs it chunk by chunk, rewinds with -1, a newcomer vaults to "now".
+import { Timeline, ease, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
+import recording from './chapter-2.voice.json';
 import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, SceneState } from '../../core';
-import { ServiceNode, Zone } from '../../primitives';
+  ANSWER,
+  Actor,
+  BAD,
+  CastDefs,
+  Cell,
+  DIM,
+  Example,
+  FLAG_LIT,
+  Flag,
+  GOOD,
+  GREY,
+  INK,
+  LinkIcon,
+  MESSAGES,
+  Packet,
+  Padlock,
+  READER,
+  READER_LIT,
+  Rewind,
+  SOFT,
+  Strike,
+  TAPE_LIT,
+  TAPE_PALE,
+  TapeBody,
+  TapeText,
+  Txt,
+  UrlTag,
+  WRITER,
+  arc,
+  blip,
+  cellCX,
+  cellX,
+  clamp01,
+  countBy,
+  lerp,
+  mix,
+  mono,
+  rgba,
+  span,
+  win,
+} from './cast';
+import type { CellLook, TapeGeo } from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const win = (p: number, n: number, i: number, span: number): number =>
-  clamp01((p * (n + span) - i) / span);
+const voice = voiceTrack(recording);
+const UID = 'electric-streams-2';
+const D = voice.duration;
 
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+// ── the words ──────────────────────────────────────────────────────────────
+const tStrip = voice.on(0, 'Strip');
+const tUrlSaid = voice.on(0, 'URL');
+const tBroker = voice.on(0, 'broker');
+const tInstall = voice.on(0, 'install');
+const tSocket = voice.on(0, 'special');
+const tProtocol = voice.on(0, 'protocol');
+const tWeb = voice.on(0, 'web request');
+const tPut = voice.on(1, 'put');
+const tCreated = voice.on(1, 'answers');
+const tEmpty = voice.on(1, 'empty');
+const tPost = voice.on(2, 'post');
+const tAppended = voice.on(2, 'appended');
+const tAtEnd = voice.on(2, 'at the end');
+const tInserted = voice.on(2, 'inserted');
+const tOverwritten = voice.on(2, 'overwritten');
+const tZero = voice.on(2, 'position zero');
+const tHeader = voice.on(3, 'header');
+const tNextOff = voice.on(3, 'next offset');
+const tExact = voice.on(3, 'exact address');
+const tEvery = voice.on(3, 'Every append');
+const tForward = voice.on(3, 'only ever');
+const tOpaque = voice.on(4, 'opaque');
+const tParse = voice.on(4, 'parse');
+const tMath = voice.on(4, 'math');
+const tSave = voice.on(4, 'save');
+const tGet = voice.on(5, 'get');
+const tReturns = voice.on(5, 'returns');
+const tChunk = voice.on(5, 'chunk');
+const tNextAsk = voice.on(5, 'next offset');
+const tLoop = voice.on(6, 'little loop');
+const tAsk1 = voice.on(6, 'Ask');
+const tRecv1 = voice.on(6, 'receive');
+const tSave1 = voice.on(6, 'save');
+const tAsk2 = voice.on(6, 'ask again');
+const tClimb = voice.on(6, 'climbing');
+const tCache = voice.on(6, 'cacheable');
+const tStop = voice.on(7, 'Stop');
+const tKept = voice.on(7, 'While');
+const tMinus = voice.on(7, 'minus');
+const tReplays = voice.on(7, 'replays');
+const tDrop = voice.on(7, 'Servers');
+const tIdle = voice.on(7, 'idle');
+const tSkip = voice.on(8, 'skip');
+const tNow = voice.on(8, 'now');
+const tVault = voice.on(8, 'vaults');
+const tFuture = voice.on(8, 'only future');
+const tNever = voice.on(9, 'never changes');
+const tImmutable = voice.on(9, 'immutable');
+const tCite = voice.on(9, 'cite');
 
-// ---------------------------------------------------------------------------
-// Layout — writer left, reader right, the tape across the middle.
-// ---------------------------------------------------------------------------
+// ── geometry ───────────────────────────────────────────────────────────────
+const G: TapeGeo = { x0: 90, y: 290, w: 100, h: 100 };
+const G1: TapeGeo = { x0: 80, y: 296, w: 80, h: 92 }; // chapter 1's tape, as it was left
+const RAIL = G.y - 16;
+const LABEL_Y = 488;
+const ABOVE_Y = 248;
+const FLAG_H = 68;
+const WRITER_C = { cx: 170, cy: 92, w: 200, h: 72 };
+const READER_C = { cx: 1090, cy: 100, w: 200, h: 72 };
+const URL_TEXT = 'https://example.com/stream/chat-1';
+const URL_BIG = { cx: 640, cy: 250, size: 44 };
+const URL_HOME = { x: 90, cy: 166, size: 26 };
+const bx = (b: number) => cellX(G, b); // x of the boundary before cell b
+/** the example offset token of position n, in the docs' style */
+const token = (n: number) => `01JQXK5V0${'0123456789ABCDEFGHJKMNPQRSTVWXYZ'[n]}`;
 
-const WRITER = { x: 150, y: 470 } as const;
-const READER = { x: 1130, y: 470 } as const;
-const URLCHIP = { x: 640, y: 120 } as const;
+// writes: hello, plan?, then cells 2..9 quickly, then "ok" in line 8
+const land: number[] = [
+  tAppended + 0.1,
+  tOverwritten + 0.75,
+  ...Array.from({ length: 8 }, (_, k) => tEvery + 0.05 + 0.42 * k),
+  tFuture + 0.65,
+];
+const FLY = 0.6;
 
-const TAPE = { x0: 300, y: 330, cellW: 70, cellH: 46, n: 10 } as const;
-const cellX = (i: number): number => TAPE.x0 + i * TAPE.cellW; // cell center
+// reads by the first reader: cells 0..4, 5..7, 8..9; then the replay from -1
+const recv1 = tChunk;
+const recv2 = tRecv1;
+const recv3 = tAsk2 + 0.5;
+const firstRead = (i: number) => (i < 5 ? recv1 : i < 8 ? recv2 : recv3);
+const rewindAt = tMinus + 0.4;
+const replayAt = (i: number) => tReplays + 0.25 + 0.17 * i;
 
-// the stream's messages (an agent chat) and their server-minted offsets
-const MSGS = ['hello', 'plan?', 'step 1', 'step 2', 'run it', 'logs', 'diff', 'patch', 'green', 'done'] as const;
-const OFFS = MSGS.map((_, i) => `01JQXK5V0${i}`);
-const N = MSGS.length;
-const CHUNK = 5; // cells returned by the first catch-up GET
-
-// k stays low enough that the writer and reader nodes (168 wide, centred at
-// x 150 and 1130) remain inside the 1280-wide stage.
-const CAM_URL: CameraState = { x: 640, y: 290, k: 1.1 }; // lifts the writer clear of the caption pill
-const CAM_TAPE: CameraState = { x: 640, y: 340, k: 1.1 };
-const CAM_MAG: CameraState = { x: cellX(4), y: 380, k: 1.5 };
-const CAM_WIDE: CameraState = CAMERA_HOME;
-
-// ---------------------------------------------------------------------------
-// Timeline (~86s, ten beats).
-// ---------------------------------------------------------------------------
-
-export function buildScene() {
-  const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_URL, cameraInterp);
-
-  const urlU = tl.channel('urlU', 0); // the bare URL chip
-  const writerU = tl.channel('writerU', 0); // writer node
-  const putU = tl.channel('putU', 0); // PUT packet travels to the URL
-  const createdU = tl.channel('createdU', 0); // 201 chip + empty rail draws
-  const post1U = tl.channel('post1U', 0); // first append lands at position 0
-  const ackU = tl.channel('ackU', 0); // Stream-Next-Offset response chip
-  const fillU = tl.channel('fillU', 0); // appends 1..7 land, ticks stamp
-  const arrowU = tl.channel('arrowU', 0); // "only ever forward" arrow
-  const magU = tl.channel('magU', 0); // magnifier on one opaque token
-  const readerNU = tl.channel('readerNU', 0); // reader node enters
-  const getU = tl.channel('getU', 0); // first GET round trip
-  const chunkU = tl.channel('chunkU', 0); // brace over the returned chunk
-  const headU = tl.channel('headU', -1); // playhead position, cell units
-  const loopU = tl.channel('loopU', 0); // 3 ask→receive→save hops
-  const sweepU = tl.channel('sweepU', 0); // full replay highlight from -1
-  const nowU = tl.channel('nowU', 0); // second reader pops at the tail
-  const lastU = tl.channel('lastU', 0); // appends 8..9 land during the loop
-  const bounceU = tl.channel('bounceU', 0); // overwrite attempt deflects
-  const dimU = tl.channel('dimU', 0);
-  const cardU = tl.channel('cardU', 0);
-
-  // — beat 1 · a stream is just a URL —
-  tl.caption({
-    at: 0.5,
-    dur: 6.0,
-    text: 'Strip everything away, and a durable stream is just a URL. No broker to install, no special socket protocol — if you can make a web request, you can make a stream.',
-  });
-  tl.tween(urlU, 1, { at: 0.6, dur: 0.7, ease: ease.enter });
-  tl.tween(writerU, 1, { at: 2.2, dur: 0.7, ease: ease.enter });
-  tl.hold(6.5, 0.4);
-
-  // — beat 2 · PUT creates the tape —
-  tl.caption({
-    at: 6.9,
-    dur: 5.8,
-    text: 'One put request creates it. The server answers created, and an empty tape now lives at that address, waiting for bytes.',
-  });
-  tl.tween(putU, 1, { at: 7.2, dur: 1.4, ease: ease.move });
-  tl.tween(cam, CAM_TAPE, { at: 8.4, dur: 1.4, ease: ease.move });
-  tl.tween(createdU, 1, { at: 8.8, dur: 1.4, ease: ease.draw });
-  tl.hold(12.7, 0.4);
-
-  // — beat 3 · POST appends at the end —
-  tl.caption({
-    at: 13.1,
-    dur: 6.0,
-    text: 'Writes are post requests. The body is appended at the end of the tape — never inserted, never overwritten — and the first message lands at position zero.',
-  });
-  tl.tween(post1U, 1, { at: 13.6, dur: 1.6, ease: ease.move });
-  tl.hold(19.1, 0.4);
-
-  // — beat 4 · the header that matters: the next offset —
-  tl.caption({
-    at: 19.5,
-    dur: 6.4,
-    text: 'The server answers with the crucial header: the next offset — the exact address where the tape now ends. Every append moves it forward, and it only ever moves forward.',
-  });
-  tl.tween(ackU, 1, { at: 19.9, dur: 0.7, ease: ease.pop });
-  tl.tween(fillU, 1, { at: 21.2, dur: 4.2, ease: ease.linear });
-  tl.tween(arrowU, 1, { at: 24.4, dur: 1.2, ease: ease.draw });
-  tl.hold(25.9, 0.4);
-
-  // — beat 5 · offsets are opaque —
-  tl.caption({
-    at: 26.3,
-    dur: 6.4,
-    text: 'Offsets look like gibberish, and that is deliberate. They are opaque tokens — you never parse one, never do math on one. You only remember it, and hand it back.',
-  });
-  tl.tween(cam, CAM_MAG, { at: 26.5, dur: 1.4, ease: ease.move });
-  tl.tween(magU, 1, { at: 27.6, dur: 0.8, ease: ease.enter });
-  tl.hold(32.3, 0.4);
-
-  // — beat 6 · reading: a chunk plus the next offset —
-  tl.caption({
-    at: 32.7,
-    dur: 6.0,
-    text: 'Reading is a get request from any offset you like. The server returns a chunk of data — and, again, the next offset to ask from.',
-  });
-  tl.tween(cam, CAM_TAPE, { at: 32.9, dur: 1.3, ease: ease.move });
-  tl.tween(magU, 0, { at: 32.9, dur: 0.6, ease: ease.enter });
-  tl.tween(readerNU, 1, { at: 33.4, dur: 0.7, ease: ease.enter });
-  tl.tween(getU, 1, { at: 34.2, dur: 2.0, ease: ease.move });
-  tl.tween(chunkU, 1, { at: 36.0, dur: 1.0, ease: ease.draw });
-  tl.tween(headU, CHUNK, { at: 36.6, dur: 1.2, ease: ease.move });
-  tl.hold(38.3, 0.4);
-
-  // — beat 7 · the hand-over-hand loop —
-  tl.caption({
-    at: 38.7,
-    dur: 6.6,
-    text: 'That little loop is the whole read protocol. Ask, receive, save the offset, ask again — a playhead climbing the tape hand over hand, in plain cacheable web requests.',
-  });
-  tl.tween(loopU, 3, { at: 39.2, dur: 5.4, ease: ease.linear });
-  tl.tween(headU, CHUNK + 3, { at: 39.2, dur: 5.4, ease: ease.linear });
-  tl.tween(lastU, 1, { at: 40.0, dur: 2.8, ease: ease.linear });
-  tl.hold(45.3, 0.4);
-
-  // — beat 8 · offset minus one: replay everything —
-  tl.caption({
-    at: 45.7,
-    dur: 6.0,
-    text: 'Stop anytime, and nothing is lost. Come back tomorrow with offset minus one, and the tape replays from the very beginning, byte for byte.',
-  });
-  tl.tween(headU, 0, { at: 46.3, dur: 0.9, ease: ease.move });
-  tl.tween(sweepU, 1, { at: 47.4, dur: 3.4, ease: ease.move });
-  tl.tween(headU, N, { at: 47.4, dur: 3.4, ease: ease.move });
-  tl.hold(51.7, 0.4);
-
-  // — beat 9 · offset now: skip to the tail —
-  tl.caption({
-    at: 52.1,
-    dur: 5.8,
-    text: 'Or skip the history entirely. The special offset called now vaults a brand-new reader straight to the tail, where only future appends will arrive.',
-  });
-  tl.tween(nowU, 1, { at: 52.7, dur: 1.2, ease: ease.pop });
-  tl.hold(57.9, 0.4);
-
-  // — beat 10 · immutable by position —
-  tl.caption({
-    at: 58.3,
-    dur: 7.0,
-    text: 'And beneath every playhead, the tape itself never changes. Bytes at an offset are immutable — a fact you can cite by address. The next chapter keeps that address live.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 58.5, dur: 1.4, ease: ease.move });
-  tl.tween(bounceU, 1, { at: 59.4, dur: 1.6, ease: ease.move });
-  tl.tween(dimU, 1, { at: 61.6, dur: 1.1, ease: ease.move });
-  tl.tween(cardU, 1, { at: 62.9, dur: 0.9, ease: ease.pop });
-  tl.hold(65.3, 1.8);
-
-  return {
-    tl, cam, urlU, writerU, putU, createdU, post1U, ackU, fillU, arrowU,
-    magU, readerNU, getU, chunkU, headU, loopU, sweepU, nowU, lastU,
-    bounceU, dimU, cardU,
-  };
+interface Key {
+  at: number;
+  to: number;
+  dur: number;
 }
+/** a value that moves through keyed positions */
+function track(T: number, start: number, keys: Key[]): { v: number; hop: number } {
+  let v = start;
+  let hop = 0;
+  for (const k of keys) {
+    if (T < k.at) break;
+    const u = clamp01((T - k.at) / k.dur);
+    v = lerp(v, k.to, ease.move(u));
+    if (u < 1) hop = Math.sin(Math.PI * u);
+    if (u >= 1) v = k.to;
+  }
+  return { v, hop };
+}
+const flag1Keys: Key[] = [
+  { at: tSave1, to: 8, dur: 0.4 },
+  { at: tAsk2 + 1.1, to: 10, dur: 0.4 },
+  { at: rewindAt, to: 0, dur: 0.8 },
+  ...Array.from({ length: 10 }, (_, i) => ({ at: replayAt(i), to: i + 1, dur: 0.15 })),
+];
 
+function buildScene() {
+  const tl = new Timeline();
+  voice.captions(tl);
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
+  return { tl, clock };
+}
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render — pure function of the sampled state.
-// ---------------------------------------------------------------------------
-
-export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const urlU = s.get(scene.urlU);
-  const writerU = s.get(scene.writerU);
-  const putU = s.get(scene.putU);
-  const createdU = s.get(scene.createdU);
-  const post1U = s.get(scene.post1U);
-  const ackU = s.get(scene.ackU);
-  const fillU = s.get(scene.fillU);
-  const arrowU = s.get(scene.arrowU);
-  const magU = s.get(scene.magU);
-  const readerNU = s.get(scene.readerNU);
-  const getU = s.get(scene.getU);
-  const chunkU = s.get(scene.chunkU);
-  const headU = s.get(scene.headU);
-  const loopU = s.get(scene.loopU);
-  const sweepU = s.get(scene.sweepU);
-  const nowU = s.get(scene.nowU);
-  const lastU = s.get(scene.lastU);
-  const bounceU = s.get(scene.bounceU);
-  const dimU = s.get(scene.dimU);
-  const cardU = s.get(scene.cardU);
-
-  const machineOp = 1 - 0.88 * dimU;
-  const railX1 = cellX(N - 1) + TAPE.cellW / 2 + 26;
-  // the chunk is lit as soon as the server starts returning it, not only once the GET lands
-  const chunkShow = Math.max(chunkU, getU > 0.5 ? 1 : 0);
-
-  // cell landing progress: cell 0 via post1U, 1..7 via fillU, 8..9 via lastU
-  const landU = (i: number): number =>
-    i === 0 ? post1U : i <= 7 ? win(fillU, 7, i - 1, 1.8) : win(lastU, 2, i - 8, 1.6);
-  const landed = Math.max(0, Math.min(N, (post1U >= 1 ? 1 : 0) + Math.floor(fillU * 7) + Math.floor(lastU * 2)));
-
-  // playhead
-  const headOn = headU >= 0 ? 1 : 0;
-  const headX = cellX(Math.min(headU, N - 0.5)) - TAPE.cellW / 2;
-  const hopFrac = loopU > 0 && loopU < 3 ? loopU - Math.floor(loopU) : 0;
-
-  // the PUT packet path: writer → URL chip
-  const putP = {
-    x: WRITER.x + (URLCHIP.x - 150 - WRITER.x) * putU,
-    y: WRITER.y - 40 + (URLCHIP.y + 20 - (WRITER.y - 40)) * putU,
-  };
-  // first POST path: writer → cell 0
-  const postP = {
-    x: WRITER.x + (cellX(0) - WRITER.x) * post1U,
-    y: WRITER.y - 40 + (TAPE.y - (WRITER.y - 40)) * post1U,
-  };
-  // GET round trip: reader → tape edge and back (0..0.5 out, 0.5..1 home)
-  const getOut = clamp01(getU * 2);
-  const getBack = clamp01(getU * 2 - 1);
-  const getP = {
-    x: READER.x + (railX1 - READER.x) * (getBack > 0 ? 1 - getBack : getOut),
-    y: READER.y - 40 + (TAPE.y - (READER.y - 40)) * (getBack > 0 ? 1 - getBack : getOut),
-  };
-  // overwrite attempt: dives at cell 2, deflects down-left
-  const bAim = clamp01(bounceU * 1.6);
-  const bDefl = clamp01(bounceU * 1.6 - 0.6);
-  const bounceP = bDefl > 0
-    ? { x: cellX(2) - 60 * bDefl, y: TAPE.y - TAPE.cellH / 2 + 120 * bDefl * bDefl + 20 * bDefl }
-    : { x: cellX(2), y: 120 + (TAPE.y - TAPE.cellH / 2 - 130) * bAim };
-
+function Clock({ x, y, r, turn, opacity }: { x: number; y: number; r: number; turn: number; opacity: number }) {
+  if (opacity <= 0.01) return null;
+  const a = turn * Math.PI * 2 - Math.PI / 2;
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        {/* the URL — the whole address of the stream */}
-        {/* fades out while the magnifier camera is on the tape, so it never sits off-stage */}
-        <g opacity={urlU * machineOp * (1 - magU)}>
-          <rect x={URLCHIP.x - 240} y={URLCHIP.y - 26} width={480} height={52} rx={12} fill={colors.PANEL} stroke={createdU > 0.2 ? colors.TEAL : colors.GRID} strokeWidth={1.5} />
-          <text x={URLCHIP.x} y={URLCHIP.y + 6} textAnchor="middle" fill={colors.TEXT} fontSize={17} fontFamily={MONO}>
-            https://streams.example.com/v1/stream/chat
-          </text>
-          <g opacity={createdU}>
-            <rect x={URLCHIP.x + 254} y={URLCHIP.y - 15} width={112} height={30} rx={8} fill={colors.BG} stroke={colors.POSITIVE} />
-            <text x={URLCHIP.x + 310} y={URLCHIP.y + 5} textAnchor="middle" fill={colors.POSITIVE} fontSize={13} fontFamily={MONO}>
-              201 Created
-            </text>
-          </g>
-        </g>
-
-        {/* writer + reader */}
-        {/* the magnifier beat zooms past the writer, so it fades for that beat */}
-        <g opacity={machineOp * (1 - magU)}>
-          <ServiceNode x={WRITER.x} y={WRITER.y} kind="server" label="writer" sublabel="appends" u={writerU} />
-          <ServiceNode x={READER.x} y={READER.y} kind="client" label="reader" sublabel="replays" u={readerNU} />
-        </g>
-
-        {/* the tape */}
-        <g opacity={machineOp}>
-          {/* the zone is tall enough that the playhead chips sit inside it, below the label */}
-          <Zone x={TAPE.x0 - 50} y={TAPE.y - 130} w={railX1 - TAPE.x0 + 130} h={240} label="the durable stream — append-only" kind="group" u={createdU} color={colors.TEAL} />
-          <line x1={TAPE.x0 - TAPE.cellW / 2} y1={TAPE.y + TAPE.cellH / 2 + 12} x2={railX1} y2={TAPE.y + TAPE.cellH / 2 + 12} stroke={colors.GRID} strokeWidth={1.5} opacity={createdU} />
-
-          {/* cells + offset ticks */}
-          {MSGS.map((m, i) => {
-            const u = landU(i);
-            if (u <= 0) return null;
-            const x = cellX(i) - TAPE.cellW / 2 + 3;
-            const drop = (1 - u) * (1 - u) * 70;
-            const swept = sweepU > 0 && headU >= i + 0.5 && cardU < 0.5;
-            const inChunk = chunkShow > 0 && i < CHUNK && loopU <= 0;
-            const stone = bounceU > 0.3;
-            return (
-              <g key={i} opacity={u}>
-                <rect
-                  x={x}
-                  y={TAPE.y - TAPE.cellH / 2 - drop}
-                  width={TAPE.cellW - 6}
-                  height={TAPE.cellH}
-                  rx={7}
-                  fill={colors.PANEL}
-                  stroke={swept ? colors.WARM : inChunk ? colors.POSITIVE : colors.ACCENT}
-                  strokeWidth={stone ? 2.2 : swept || inChunk ? 2 : 1.2}
-                />
-                <text x={x + (TAPE.cellW - 6) / 2} y={TAPE.y + 4 - drop} textAnchor="middle" fill={colors.TEXT} fontSize={13} fontFamily={MONO}>
-                  {m}
-                </text>
-                <text x={x + (TAPE.cellW - 6) / 2} y={TAPE.y + TAPE.cellH / 2 + 28} textAnchor="middle" fill={u >= 1 ? colors.MUTED : colors.GRID} fontSize={13} fontFamily={MONO}>
-                  {`…V0${i}`}
-                </text>
-              </g>
-            );
-          })}
-
-          {/* forward-only arrow under the ticks */}
-          <g opacity={arrowU * machineOp * (1 - magU)}>
-            <line x1={cellX(0)} y1={TAPE.y + TAPE.cellH / 2 + 44} x2={cellX(0) + (cellX(N - 1) - cellX(0)) * arrowU} y2={TAPE.y + TAPE.cellH / 2 + 44} stroke={colors.SECONDARY} strokeWidth={2} />
-            <path d={`M ${cellX(0) + (cellX(N - 1) - cellX(0)) * arrowU} ${TAPE.y + TAPE.cellH / 2 + 44} l -10 -5 l 0 10 Z`} fill={colors.SECONDARY} />
-            {/* starts right of the magnifier ring so the ring never crosses the words */}
-            <text x={cellX(5)} y={TAPE.y + TAPE.cellH / 2 + 66} fill={colors.SECONDARY} fontSize={13}>
-              offsets only ever move forward — sorted, never reused
-            </text>
-          </g>
-
-          {/* Stream-Next-Offset response chip */}
-          <g opacity={ackU * (1 - 0.3 * dimU) * (1 - magU)}>
-            <rect x={TAPE.x0 - 40} y={TAPE.y - 170} width={330} height={30} rx={8} fill={colors.BG} stroke={colors.WARM} />
-            <text x={TAPE.x0 + 125} y={TAPE.y - 150} textAnchor="middle" fill={colors.WARM} fontSize={13} fontFamily={MONO}>
-              {`Stream-Next-Offset: ${OFFS[Math.max(0, Math.min(N - 1, landed - 1))]}`}
-            </text>
-          </g>
-
-          {/* magnifier on one opaque token: the ring encloses only its own offset tick,
-              and the one-line callout sits inside the zone above its bottom edge */}
-          <g opacity={magU}>
-            <circle cx={cellX(4)} cy={TAPE.y + TAPE.cellH / 2 + 25} r={22} fill="none" stroke={colors.WARM} strokeWidth={2} />
-            <rect x={cellX(4) - 165} y={TAPE.y + TAPE.cellH / 2 + 49} width={330} height={30} rx={8} fill={colors.PANEL} stroke={colors.WARM} />
-            <text x={cellX(4)} y={TAPE.y + TAPE.cellH / 2 + 69} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-              01JQXK5V04
-              <tspan fill={colors.MUTED} fontSize={12} fontFamily="inherit">{'  opaque — remember it, hand it back'}</tspan>
-            </text>
-          </g>
-
-          {/* chunk brace over cells 0..4 */}
-          <g opacity={chunkShow * (loopU > 0 ? clamp01(1 - loopU) : 1) * machineOp}>
-            <path
-              d={`M ${cellX(0) - TAPE.cellW / 2 + 4} ${TAPE.y - TAPE.cellH / 2 - 12} L ${cellX(0) - TAPE.cellW / 2 + 4} ${TAPE.y - TAPE.cellH / 2 - 22} L ${cellX(CHUNK - 1) + TAPE.cellW / 2 - 8} ${TAPE.y - TAPE.cellH / 2 - 22} L ${cellX(CHUNK - 1) + TAPE.cellW / 2 - 8} ${TAPE.y - TAPE.cellH / 2 - 12}`}
-              fill="none"
-              stroke={colors.POSITIVE}
-              strokeWidth={1.5}
-            />
-            <text x={(cellX(0) + cellX(CHUNK - 1)) / 2} y={TAPE.y - TAPE.cellH / 2 - 32} textAnchor="middle" fill={colors.POSITIVE} fontSize={12} fontFamily={MONO}>
-              200 OK — one chunk
-            </text>
-          </g>
-
-          {/* the playhead */}
-          {headOn > 0 && (
-            <g opacity={machineOp}>
-              <path d={`M ${headX} ${TAPE.y - TAPE.cellH / 2 - 18} l 9 -14 l -18 0 Z`} fill={colors.POSITIVE} />
-              {/* per-hop ask/receive chip above the head */}
-              {hopFrac > 0 && (
-                <g>
-                  <rect x={headX - 92} y={TAPE.y - TAPE.cellH / 2 - 66} width={184} height={26} rx={8} fill={colors.BG} stroke={hopFrac < 0.5 ? colors.ACCENT : colors.WARM} />
-                  <text x={headX} y={TAPE.y - TAPE.cellH / 2 - 48} textAnchor="middle" fill={hopFrac < 0.5 ? colors.ACCENT : colors.WARM} fontSize={13} fontFamily={MONO}>
-                    {hopFrac < 0.5 ? 'GET ?offset=…' : 'data + next offset'}
-                  </text>
-                </g>
-              )}
-              {/* rewind chip */}
-              {sweepU > 0 && sweepU < 1 && (
-                <g>
-                  <rect x={headX - 66} y={TAPE.y - TAPE.cellH / 2 - 66} width={132} height={26} rx={8} fill={colors.BG} stroke={colors.WARM} />
-                  <text x={headX} y={TAPE.y - TAPE.cellH / 2 - 48} textAnchor="middle" fill={colors.WARM} fontSize={13} fontFamily={MONO}>
-                    GET ?offset=-1
-                  </text>
-                </g>
-              )}
-            </g>
-          )}
-
-          {/* the offset=now late joiner */}
-          <g opacity={nowU * machineOp}>
-            <path d={`M ${railX1 - 6} ${TAPE.y - TAPE.cellH / 2 - 18} l 9 -14 l -18 0 Z`} fill={colors.WARM} />
-            <rect x={railX1 - 78} y={TAPE.y - TAPE.cellH / 2 - 66} width={148} height={26} rx={8} fill={colors.BG} stroke={colors.WARM} />
-            <text x={railX1 - 4} y={TAPE.y - TAPE.cellH / 2 - 48} textAnchor="middle" fill={colors.WARM} fontSize={13} fontFamily={MONO}>
-              GET ?offset=now
-            </text>
-            <rect x={railX1 + 8} y={TAPE.y - TAPE.cellH / 2} width={TAPE.cellW - 6} height={TAPE.cellH} rx={7} fill="none" stroke={colors.GRID} strokeDasharray="5 4" />
-            <text x={railX1 + 8 + (TAPE.cellW - 6) / 2} y={TAPE.y + 4} textAnchor="middle" fill={colors.MUTED} fontSize={13}>
-              future
-            </text>
-            <text x={railX1 + 8 + (TAPE.cellW - 6) / 2} y={TAPE.y + TAPE.cellH / 2 + 28} textAnchor="middle" fill={colors.WARM} fontSize={12} fontFamily={MONO}>
-              new reader
-            </text>
-          </g>
-        </g>
-
-        {/* traveling request packets */}
-        <g opacity={machineOp}>
-          {putU > 0 && putU < 1 && (
-            <g>
-              <circle cx={putP.x} cy={putP.y} r={9} fill={colors.SECONDARY} />
-              <text x={putP.x} y={putP.y - 14} textAnchor="middle" fill={colors.SECONDARY} fontSize={12} fontFamily={MONO}>
-                PUT
-              </text>
-            </g>
-          )}
-          {post1U > 0 && post1U < 1 && (
-            <g>
-              <circle cx={postP.x} cy={postP.y} r={9} fill={colors.ACCENT} />
-              <text x={postP.x} y={postP.y - 14} textAnchor="middle" fill={colors.ACCENT} fontSize={12} fontFamily={MONO}>
-                POST {'{'}…{'}'}
-              </text>
-            </g>
-          )}
-          {getU > 0 && getU < 1 && (
-            <circle cx={getP.x} cy={getP.y} r={8} fill={getBack > 0 ? colors.POSITIVE : 'none'} stroke={colors.POSITIVE} strokeWidth={2} />
-          )}
-          {bounceU > 0 && bounceU < 1 && (
-            <g>
-              <circle cx={bounceP.x} cy={bounceP.y} r={9} fill={colors.NEGATIVE} />
-              <text x={bounceP.x + 16} y={bounceP.y - 8} fill={colors.NEGATIVE} fontSize={13} fontFamily={MONO}>
-                overwrite? no.
-              </text>
-            </g>
-          )}
-        </g>
-
-        {/* closing card */}
-        <g opacity={cardU}>
-          <rect x={340} y={230} width={600} height={160} rx={16} fill={colors.PANEL} stroke={colors.TEAL} strokeWidth={1.5} />
-          <text x={640} y={288} textAnchor="middle" fill={colors.TEXT} fontSize={21} fontWeight={700}>
-            Immutable by position
-          </text>
-          <text x={640} y={322} textAnchor="middle" fill={colors.MUTED} fontSize={15}>
-            bytes at an offset never change — a fact you can cite by address
-          </text>
-          <text x={640} y={358} textAnchor="middle" fill={colors.ACCENT} fontSize={14} fontFamily={MONO}>
-            PUT creates · POST appends · GET ?offset=… replays
-          </text>
-        </g>
-      </Camera>
-    </>
+    <g opacity={opacity}>
+      <circle cx={x} cy={y} r={r} fill="none" stroke={SOFT} strokeWidth={3} />
+      <line x1={x} y1={y} x2={x + Math.cos(a) * r * 0.75} y2={y + Math.sin(a) * r * 0.75} stroke={SOFT} strokeWidth={3} strokeLinecap="round" />
+      <line x1={x} y1={y} x2={x} y2={y - r * 0.5} stroke={SOFT} strokeWidth={3} strokeLinecap="round" />
+    </g>
   );
 }
 
+export function Render({ s }: { s: SceneState }) {
+  const T = s.get(scene.clock);
+
+  // ── the opening: chapter 1's last frame, stripped ──
+  const stripU = win(T, tStrip, 0.7, ease.move);
+  const morph = win(T, tStrip + 0.4, 1.2, ease.move);
+  const oldOp = 1 - stripU;
+  const urlType = clamp01((T - (tStrip + 1.3)) / 1.6);
+  const toHome = win(T, voice.end(0) + 0.15, 1.0, ease.move);
+  const urlSize = lerp(URL_BIG.size, URL_HOME.size, toHome);
+  const urlW = URL_TEXT.length * urlSize * 0.6 + 58;
+  const urlCx = lerp(URL_BIG.cx, URL_HOME.x + urlW / 2, toHome);
+  const urlCy = lerp(URL_BIG.cy, URL_HOME.cy, toHome);
+  // the tape body shrinking into the tag
+  const bigW = URL_TEXT.length * URL_BIG.size * 0.6 + 58;
+  const bodyL = lerp(G1.x0, URL_BIG.cx - bigW / 2, morph);
+  const bodyR = lerp(cellX(G1, 14), URL_BIG.cx + bigW / 2, morph);
+  const bodyT = lerp(G1.y - 16, URL_BIG.cy - (URL_BIG.size + 24) / 2, morph);
+  const bodyB = lerp(G1.y + G1.h + 16, URL_BIG.cy + (URL_BIG.size + 24) / 2, morph);
+  const shellOp = T < tStrip + 1.7 ? 1 : 1 - win(T, tStrip + 1.6, 0.3);
+  const urlOp = win(T, tStrip + 1.5, 0.3);
+
+  // line 0 furniture
+  const brokerOp = span(T, tBroker, voice.end(0) + 0.1, 0.4, 0.5);
+  const socketOp = span(T, tSocket, voice.end(0) + 0.1, 0.4, 0.5);
+  const webOp = span(T, tWeb - 0.1, voice.end(0) + 0.2, 0.5, 0.5);
+  const webPkt = clamp01((T - tWeb) / 1.0);
+
+  // writer, reader
+  const writerOp = win(T, voice.end(0) + 0.6, 0.6);
+  const readerOp = span(T, voice.at(5), tSkip, 0.6, 0.5);
+  const readerDark = win(T, tStop, 0.4) * (1 - win(T, tMinus - 0.1, 0.4));
+  const newReaderOp = win(T, tNow - 0.3, 0.6, ease.pop);
+
+  // tape
+  const unroll = win(T, tEmpty, 1.1, ease.draw);
+  const n = T >= land[10] - 0.6 ? 11 : 10;
+  const tapeRight = lerp(G.x0, cellX(G, 10), unroll) + (n === 11 ? win(T, land[10] - 0.6, 0.5) * G.w : 0);
+  const written = countBy(T, land);
+  const dimOld = win(T, tSkip, 0.6) * (1 - win(T, voice.at(9), 0.6));
+  const locks = (i: number) => win(T, tImmutable - 0.3 + i * 0.07, 0.35, ease.pop);
+
+  const lit1 = (i: number) => {
+    if (T >= firstRead(i) && T < rewindAt) return 1;
+    if (T >= replayAt(i) && T < tSkip) return 1;
+    return 0;
+  };
+  const cells: CellLook[] = MESSAGES.map((w, i) => {
+    const fill = win(T, land[i], 0.25);
+    const appear = i < 10 ? clamp01((tapeRight - cellX(G, i)) / G.w) : win(T, land[10] - 0.6, 0.5);
+    let lit = lit1(i) * (1 - win(T, tSkip, 0.5));
+    if (i === 10) lit = win(T, land[10], 0.3);
+    return { word: w, num: i, fill, lit, litColor: READER_LIT, opacity: appear, dy: -10 * (1 - fill), dim: i < 10 ? dimOld : 0 };
+  });
+
+  // next-offset chip (the writer's)
+  const chipOp = span(T, tNextOff - 0.1, tSave + 0.9, 0.4, 0.4);
+  const chipGrow = win(T, tOpaque, 0.8, ease.move) * (1 - win(T, tSave, 0.9, ease.move));
+  const tailB = Math.min(10, written);
+  const cursorX = (() => {
+    // slide with each landing
+    const lastLand = land[Math.max(0, written - 1)];
+    const prev = Math.max(0, tailB - 1);
+    const u = written > 0 ? win(T, lastLand, 0.3, ease.move) : 1;
+    return lerp(bx(prev), bx(tailB), u);
+  })();
+  const chipText = `Stream-Next-Offset: ${token(tailB)}`;
+  const chipW = chipText.length * 22 * 0.6 + 26;
+  const chipX = Math.max(60 + chipW / 2, Math.min(1220 - chipW / 2, cursorX));
+  const endsLbl = span(T, tExact - 0.1, voice.end(3) + 0.5);
+  const fwdLbl = span(T, tForward, voice.at(4) + 0.5);
+  const saveLbl = span(T, tSave, voice.at(5) + 1.2);
+
+  // reader flag
+  const flag1In = win(T, tNextAsk, 0.5, ease.pop) * (1 - win(T, tSkip, 0.5));
+  const f1 = track(T, 5, flag1Keys);
+  const flag1X = bx(f1.v);
+  const rewinding = T >= rewindAt && T < rewindAt + 0.8;
+  const flag1Text = rewinding || (T >= tMinus && T < rewindAt) ? 'offset -1' : `offset ${Math.round(f1.v)}`;
+  // newcomer's flag: vaults to the tail, then follows the new cell
+  const vaultU = clamp01((T - tVault) / 1.0);
+  const newFlagB = T < land[10] + 0.3 ? 10 : 10 + win(T, land[10] + 0.3, 0.4, ease.move);
+  const [nfx, nfy] = arc(READER_C.cx - 40, READER_C.cy + 40, bx(10), RAIL, 160, ease.move(vaultU));
+  const newFlagX = vaultU < 1 ? nfx : bx(newFlagB);
+  const newFlagLift = vaultU < 1 ? RAIL - nfy : Math.sin(Math.PI * clamp01((T - land[10] - 0.3) / 0.4)) * 14;
+
+  // labels
+  const emptyLbl = span(T, tEmpty, voice.end(1) + 0.6);
+  const createdOp = span(T, tCreated, voice.end(1) + 0.5, 0.35, 0.5);
+  const endLbl = span(T, tAtEnd, voice.end(2) + 0.6);
+  const zeroLbl = span(T, tZero - 0.1, voice.at(3) + 2.2);
+  const chunkLbl = span(T, tReturns, tNextAsk - 0.2, 0.4, 0.4);
+  const loopOp = span(T, tLoop, voice.end(6) + 0.6);
+  const cacheLbl = span(T, tCache - 0.1, voice.end(6) + 0.6);
+  const keptLbl = span(T, tKept, voice.end(7) + 0.4);
+  const minusLbl = span(T, tMinus, voice.end(7) + 0.4);
+  const dropLbl = span(T, tDrop, voice.end(7) + 0.4);
+  const idleLbl = span(T, tIdle - 0.1, voice.end(7) + 0.4);
+  const skipLbl = span(T, tSkip, voice.end(8) + 0.5);
+  const futureLbl = span(T, tFuture, voice.end(8) + 0.6);
+  const neverLbl = win(T, tNever, 0.5);
+  const citeLbl = win(T, tCite - 0.1, 0.5);
+  const exampleOp = win(T, tStrip + 1.6, 0.5);
+
+  // little loop words in the label row
+  const loopWords = ['ask', 'receive', 'save', 'ask again'];
+  const loopTimes = [tAsk1, tRecv1, tSave1, tAsk2];
+  const loopAt = countBy(T, loopTimes) - 1;
+
+  // the request packets (GET) from the reader
+  const gets: { at: number; to: number; text: string }[] = [
+    { at: tGet, to: 0, text: 'GET' },
+    { at: tAsk1, to: 5, text: 'GET' },
+    { at: tAsk2, to: 8, text: 'GET' },
+  ];
+  // chunks flying up to the reader
+  const chunks: { at: number; from: number; to: number }[] = [
+    { at: recv1 + 0.2, from: 0, to: 5 },
+    { at: recv2 + 0.1, from: 5, to: 8 },
+    { at: recv3 + 0.1, from: 8, to: 10 },
+  ];
+
+  const sheen = ((T * 0.16) % 1.4) - 0.2;
+  const tapeOn = unroll > 0.001;
+
+  return (
+    <g>
+      <CastDefs uid={UID} />
+
+      {/* ── opening: chapter 1's tape, stripped down to its address ── */}
+      {T < tStrip + 2.2 && (
+        <g>
+          {oldOp > 0.01 && (
+            <g opacity={oldOp}>
+              <Actor cx={155} cy={110} w={190} h={74} name="model" glyph="model" color={WRITER} uid={UID} size={28} scale={1 - 0.3 * stripU} />
+              <Actor cx={1078} cy={110} w={236} h={74} name="browser tab" glyph="browser" color={READER} uid={UID} size={26} scale={1 - 0.3 * stripU} />
+              <Flag x={cellX(G1, 14)} baseY={G1.y - 16} h={84} text="offset 14" uid={UID} side="left" size={24} />
+              <g transform={`translate(0 ${30 * stripU})`}>
+                <Padlock x={232} y={LABEL_Y - 4} s={1.4} color={TAPE_PALE} />
+                <Txt x={258} y={LABEL_Y - 2} size={34} weight={700} anchor="start">
+                  durable
+                </Txt>
+                <LinkIcon x={548} y={LABEL_Y - 2} s={1.3} />
+                <Txt x={576} y={LABEL_Y - 2} size={34} weight={700} anchor="start">
+                  addressable
+                </Txt>
+                <Rewind x={888} y={LABEL_Y - 2} s={1.1} />
+                <Txt x={914} y={LABEL_Y - 2} size={34} weight={700} anchor="start">
+                  replayable
+                </Txt>
+              </g>
+              {[0, 1, 2].map((k) => {
+                const y = 238 - k * 40 - 30 * stripU * (k + 1);
+                const w = 640 - k * 60;
+                return <rect key={k} x={640 - w / 2} y={y} width={w} height={32} rx={9} fill={rgba(TAPE_LIT, 0.16 + 0.08 * k)} stroke={rgba(TAPE_PALE, 0.75)} strokeWidth={1.8} />;
+              })}
+              <Txt x={640} y={174 - 60 * stripU} size={26} weight={700}>
+                everything else is built on this
+              </Txt>
+            </g>
+          )}
+          {shellOp > 0.01 && (
+            <rect x={bodyL} y={bodyT} width={bodyR - bodyL} height={bodyB - bodyT} rx={lerp(8, 12, morph)} fill={`url(#${UID}-body)`} stroke={TAPE_LIT} strokeWidth={lerp(1.5, 2.5, morph)} opacity={shellOp} />
+          )}
+          {/* the old cells, vanishing from both ends inward */}
+          {ANSWER.map((w, i) => {
+            const order = Math.min(i, 13 - i);
+            const op = 1 - win(T, tStrip + 0.05 + order * 0.07, 0.3);
+            return op > 0.01 ? <Cell key={i} g={G1} i={i} uid={UID} c={{ fill: 1, opacity: op, lit: 0.3 }} /> : null;
+          })}
+          <TapeText
+            g={G1}
+            cells={ANSWER.map((w, i) => ({ word: w, num: i, fill: 1, opacity: 1 - win(T, tStrip + 0.05 + Math.min(i, 13 - i) * 0.07, 0.3) }))}
+          />
+        </g>
+      )}
+
+      {/* the address */}
+      {urlOp > 0.01 && (
+        <g opacity={urlOp}>
+          {toHome < 0.999 ? (
+            <g>
+              <ellipse cx={urlCx} cy={urlCy} rx={urlW * 0.62} ry={150 * (1 - toHome) + 30} fill={`url(#${UID}-glow)`} opacity={1 - toHome} />
+              <rect x={urlCx - urlW / 2} y={urlCy - (urlSize + 24) / 2} width={urlW} height={urlSize + 24} rx={12} fill="#0a2036" stroke={TAPE_LIT} strokeWidth={2.5} />
+              <LinkIcon x={urlCx - urlW / 2 + 26} y={urlCy} s={urlSize / 24} />
+              <Txt x={urlCx - urlW / 2 + 48 * (urlSize / 26)} y={urlCy + 1} size={urlSize} weight={600} font={mono} color={TAPE_PALE} anchor="start">
+                {URL_TEXT.slice(0, Math.round(URL_TEXT.length * urlType))}
+              </Txt>
+              {urlType < 1 && (
+                <rect x={urlCx - urlW / 2 + 48 * (urlSize / 26) + Math.round(URL_TEXT.length * urlType) * urlSize * 0.6 + 2} y={urlCy - urlSize * 0.45} width={3} height={urlSize * 0.9} fill={TAPE_PALE} opacity={Math.sin(T * 9) > 0 ? 1 : 0.2} />
+              )}
+            </g>
+          ) : (
+            <UrlTag x={URL_HOME.x} y={URL_HOME.cy} text={URL_TEXT} size={URL_HOME.size} />
+          )}
+        </g>
+      )}
+      <Txt x={URL_BIG.cx} y={URL_BIG.cy - 64} size={32} weight={700} color={INK} opacity={span(T, Math.min(tUrlSaid - 0.2, tStrip + 1.9), voice.end(0) + 0.1, 0.4, 0.4)}>
+        a stream is just a URL
+      </Txt>
+      <Example x={URL_BIG.cx} y={URL_BIG.cy + 54} opacity={exampleOp * (1 - toHome)}>
+        an example address
+      </Example>
+      <Example x={1190} y={530} anchor="end" opacity={toHome * exampleOp}>
+        {written > 0 ? 'example address and messages, made-up' : 'an example address'}
+      </Example>
+
+      {/* no broker, no special socket */}
+      {brokerOp > 0.01 && (
+        <g opacity={brokerOp}>
+          <Txt x={420} y={340} size={30} color={SOFT}>
+            broker to install
+          </Txt>
+          <Strike x={420} y={340} w={250} draw={win(T, tInstall, 0.4)} />
+        </g>
+      )}
+      {socketOp > 0.01 && (
+        <g opacity={socketOp}>
+          <Txt x={870} y={340} size={30} color={SOFT}>
+            special socket protocol
+          </Txt>
+          <Strike x={870} y={340} w={340} draw={win(T, tProtocol, 0.4)} />
+        </g>
+      )}
+      {webOp > 0.01 && (
+        <g opacity={webOp}>
+          <Actor cx={260} cy={448} w={210} h={72} name="browser" glyph="browser" color={READER} uid={UID} size={28} />
+          <Actor cx={1020} cy={448} w={200} h={72} name="server" glyph="server" color={TAPE_LIT} uid={UID} size={28} />
+          <line x1={365} x2={920} y1={448} y2={448} stroke={TAPE_PALE} strokeWidth={3} />
+          <Txt x={642} y={414} size={26} color={TAPE_PALE}>
+            a web request
+          </Txt>
+          <circle cx={lerp(372, 912, ease.move(webPkt))} cy={448} r={8} fill={INK} />
+        </g>
+      )}
+
+      {/* ── the tape ── */}
+      {tapeOn && (
+        <g>
+          <TapeBody g={G} from={G.x0} to={Math.max(G.x0 + 1, tapeRight)} uid={UID} glow={0.55 + 0.12 * Math.sin(T * 0.7)} />
+          {sheen > -0.1 && sheen < 1.1 && tapeRight > G.x0 + 100 && (
+            <rect x={Math.max(G.x0, lerp(G.x0, tapeRight, sheen) - 40)} y={RAIL} width={Math.max(0, Math.min(tapeRight, lerp(G.x0, tapeRight, sheen) + 40) - Math.max(G.x0, lerp(G.x0, tapeRight, sheen) - 40))} height={G.h + 32} fill="rgba(160,205,255,0.07)" />
+          )}
+          {cells.map((c, i) => (
+            <Cell key={i} g={G} i={i} uid={UID} c={c} />
+          ))}
+          <TapeText g={G} cells={cells} wordSize={24} />
+          {/* padlocks */}
+          {cells.map((c, i) => {
+            const l = i === 3 ? Math.max(locks(i), win(T, tNever + 0.25, 0.3, ease.pop)) : locks(i);
+            return l > 0.01 ? <Padlock key={i} x={cellX(G, i) + G.w - 20} y={G.y + 18} s={0.75 * l} color={SOFT} opacity={l} /> : null;
+          })}
+        </g>
+      )}
+
+      {/* PUT and its 201 */}
+      {T > tPut && T < tPut + 1.2 && (() => {
+        const u = clamp01((T - tPut) / 1.0);
+        const [x, y] = arc(WRITER_C.cx, WRITER_C.cy + 40, 520, URL_HOME.cy, 40, ease.move(u));
+        return <Packet x={x} y={y} text="PUT" color={WRITER} size={24} opacity={1 - clamp01((u - 0.85) / 0.15)} />;
+      })()}
+      {createdOp > 0.01 && (() => {
+        const u = win(T, tCreated, 0.7, ease.move);
+        return <Packet x={lerp(560, 400, u)} y={lerp(URL_HOME.cy, WRITER_C.cy, u)} text="201 Created" color={GOOD} size={24} opacity={createdOp} />;
+      })()}
+
+      {/* POSTs flying in */}
+      {land.map((lt, i) => {
+        if (i === 1) return null;
+        const u = clamp01((T - (lt - FLY)) / FLY);
+        if (u <= 0 || u >= 1) return null;
+        const [x, y] = arc(WRITER_C.cx + 30, WRITER_C.cy + 44, cellCX(G, i), G.y + G.h / 2, 90, ease.move(u));
+        return <Packet key={i} x={x} y={y} text={i === 0 ? 'POST hello' : MESSAGES[i]} color={WRITER} size={22} />;
+      })}
+      {/* plan? tries the middle, then the start, then lands at the end */}
+      {T > tInserted - 0.6 && T < land[1] && (() => {
+        const path: [number, number, number][] = [
+          [tInserted - 0.6, cellCX(G, 5), G.y - 40],
+          [tInserted, cellCX(G, 5), G.y - 4],
+          [tInserted + 0.35, cellCX(G, 5), G.y - 46],
+          [tOverwritten, cellCX(G, 0), G.y - 4],
+          [tOverwritten + 0.35, cellCX(G, 0), G.y - 46],
+          [land[1] - 0.2, cellCX(G, 1), G.y - 40],
+          [land[1], cellCX(G, 1), G.y + G.h / 2],
+        ];
+        let x = WRITER_C.cx;
+        let y = WRITER_C.cy + 40;
+        let k = 0;
+        while (k < path.length && T >= path[k][0]) {
+          x = path[k][1];
+          y = path[k][2];
+          k++;
+        }
+        if (k < path.length) {
+          const [t1, x1, y1] = path[k];
+          const t0 = k > 0 ? path[k - 1][0] : tInserted - 1.2;
+          const u = ease.move(clamp01((T - t0) / (t1 - t0)));
+          x = lerp(x, x1, u);
+          y = lerp(y, y1, u);
+        }
+        const hit = blip(T, tInserted, 0.6) + blip(T, tOverwritten + 0.05, 0.6);
+        return (
+          <g>
+            <Packet x={x} y={y} text="POST plan?" color={WRITER} size={22} />
+            {hit > 0.01 && <Txt x={x} y={G.y - 86} size={30} weight={800} color={BAD} opacity={hit}>✕</Txt>}
+          </g>
+        );
+      })()}
+
+      {/* the next-offset cursor and its chip */}
+      {chipOp > 0.01 && (
+        <g opacity={chipOp}>
+          <line x1={cursorX} x2={cursorX} y1={RAIL - 6} y2={G.y + G.h + 22} stroke={INK} strokeWidth={4} strokeLinecap="round" />
+          <circle cx={cursorX} cy={RAIL - 10} r={6} fill={INK} />
+          {chipGrow < 0.02 ? (
+            <g>
+              <line x1={cursorX} x2={chipX} y1={G.y + G.h + 22} y2={LABEL_Y - 18} stroke={rgba(INK, 0.6)} strokeWidth={2} />
+              <Packet x={chipX} y={LABEL_Y} text={chipText} color={TAPE_PALE} size={22} />
+            </g>
+          ) : (
+            <g>
+              {(() => {
+                const cx = lerp(chipX, 945, chipGrow);
+                const cy = lerp(LABEL_Y, 150, chipGrow);
+                const w = lerp(chipW, 520, chipGrow);
+                const h = lerp(38, 180, chipGrow);
+                const crack = blip(T, tParse, 1.1);
+                const mathOp = blip(T, tMath, 1.3);
+                return (
+                  <g>
+                    <rect x={cx - w / 2} y={cy - h / 2} width={w} height={h} rx={lerp(19, 18, chipGrow)} fill="#0b1c30" stroke={TAPE_PALE} strokeWidth={2.5} />
+                    <g opacity={clamp01((chipGrow - 0.6) / 0.4)}>
+                      <Txt x={cx} y={cy - 62} size={28} weight={700} color={INK}>
+                        opaque = don't open it
+                      </Txt>
+                      {crack < 0.01 ? (
+                        <Txt x={cx} y={cy - 6} size={48} weight={800} font={mono} color={FLAG_LIT}>
+                          {token(10)}
+                        </Txt>
+                      ) : (
+                        <g>
+                          {['01JQ', 'XK5V', '0A'].map((p, k) => (
+                            <Txt key={k} x={cx - 130 + [0, 116, 216][k] + (k - 1) * 26 * crack + 58} y={cy - 6} size={48} weight={800} font={mono} color={FLAG_LIT} anchor="middle">
+                              {p}
+                            </Txt>
+                          ))}
+                          <Txt x={cx} y={cy + 30} size={34} weight={800} color={BAD} opacity={crack}>
+                            ✕
+                          </Txt>
+                        </g>
+                      )}
+                      {mathOp > 0.01 && (
+                        <g opacity={mathOp}>
+                          <Txt x={cx + 196} y={cy - 6} size={36} weight={800} color={SOFT} font={mono}>
+                            +1
+                          </Txt>
+                          <Strike x={cx + 196} y={cy - 6} w={60} draw={clamp01((T - tMath - 0.2) / 0.3)} />
+                        </g>
+                      )}
+                      <Txt x={cx} y={cy + 56} size={22} weight={600} font={mono} color={TAPE_PALE}>
+                        0000000000000000_0000000000000000
+                      </Txt>
+                    </g>
+                  </g>
+                );
+              })()}
+            </g>
+          )}
+        </g>
+      )}
+      <Txt x={Math.max(240, Math.min(1040, cursorX))} y={ABOVE_Y - 6} size={26} color={INK} opacity={endsLbl}>
+        where the tape ends now
+      </Txt>
+      <Txt x={G.x0} y={LABEL_Y} size={26} color={INK} anchor="start" opacity={fwdLbl}>
+        only moves forward →
+      </Txt>
+      <Txt x={Math.max(240, Math.min(1040, cursorX))} y={ABOVE_Y - 6} size={26} color={FLAG_LIT} opacity={saveLbl}>
+        save it, hand it back
+      </Txt>
+
+      {/* line 1-2 labels */}
+      <Txt x={640} y={LABEL_Y} size={28} color={TAPE_PALE} opacity={emptyLbl}>
+        an empty tape
+      </Txt>
+      <Txt x={1190} y={LABEL_Y} size={26} color={TAPE_PALE} anchor="end" opacity={endLbl}>
+        added at the end →
+      </Txt>
+      <Txt x={cellCX(G, 0) - 10} y={LABEL_Y} size={26} color={INK} anchor="start" opacity={zeroLbl}>
+        ↑ first message: position 0
+      </Txt>
+
+      {/* GET packets and chunks */}
+      {gets.map((g, k) => {
+        const u = clamp01((T - g.at) / 0.5);
+        if (T < g.at || u >= 1) return null;
+        const [x, y] = arc(READER_C.cx - 40, READER_C.cy + 40, bx(g.to) + 30, RAIL - 30, 40, ease.move(u));
+        return <Packet key={k} x={x} y={y} text={k > 0 && T > tLoop ? 'GET · cacheable' : g.text} color={READER_LIT} size={22} />;
+      })}
+      {chunks.map((c, k) => {
+        const u = clamp01((T - c.at) / 0.9);
+        if (T < c.at || u >= 1) return null;
+        return (
+          <g key={k} opacity={1 - clamp01((u - 0.8) / 0.2)}>
+            {Array.from({ length: c.to - c.from }, (_, j) => {
+              const i = c.from + j;
+              const [x, y] = arc(cellCX(G, i), G.y, READER_C.cx - 40 + j * 12, READER_C.cy + 30, 40, ease.move(clamp01(u * 1.1 - j * 0.03)));
+              return <rect key={i} x={x - 16} y={y - 16} width={32} height={32} rx={6} fill={`url(#${UID}-cell)`} stroke={READER_LIT} strokeWidth={2} />;
+            })}
+          </g>
+        );
+      })}
+      {chunkLbl > 0.01 && (
+        <g opacity={chunkLbl}>
+          <path d={`M ${bx(0) + 6} ${RAIL - 4} V ${RAIL - 16} H ${bx(5) - 6} V ${RAIL - 4}`} fill="none" stroke={READER_LIT} strokeWidth={3} />
+          <Txt x={(bx(0) + bx(5)) / 2} y={RAIL - 40} size={26} color={READER_LIT}>
+            a chunk: cells 0–4
+          </Txt>
+        </g>
+      )}
+
+      {/* the reader and its flag */}
+      <Actor cx={READER_C.cx} cy={READER_C.cy} w={READER_C.w} h={READER_C.h} name="reader" glyph="reader" color={READER} uid={UID} size={28} opacity={readerOp} dark={readerDark * 0.85} />
+      {flag1In > 0.01 && (
+        <g>
+          <Flag x={flag1X} baseY={RAIL} h={FLAG_H} lift={f1.hop * 14} text={flag1Text} uid={UID} side="left" size={24} opacity={flag1In} glow={0.35} />
+          {rewinding && <Rewind x={flag1X - 40} y={RAIL - FLAG_H - 44} s={1.2} />}
+        </g>
+      )}
+      <Txt x={640} y={LABEL_Y} size={26} color={FLAG_LIT} opacity={span(T, tNextAsk, tLoop, 0.4, 0.4)}>
+        next offset: 5
+      </Txt>
+
+      {/* the little loop */}
+      {loopOp > 0.01 && (
+        <g opacity={loopOp}>
+          {loopWords.map((w, k) => {
+            const on = win(T, loopTimes[k] - 0.1, 0.35) * (loopAt === k ? 1 : 0.6);
+            const x = [330, 520, 720, 910][k];
+            return (
+              <g key={k}>
+                <Txt x={x} y={LABEL_Y} size={30} weight={700} color={loopAt === k ? FLAG_LIT : INK} opacity={on}>
+                  {w}
+                </Txt>
+                {k < 3 && on > 0.01 && (
+                  <Txt x={x + [95, 100, 95][k]} y={LABEL_Y} size={26} color={DIM} opacity={win(T, loopTimes[k + 1] - 0.1, 0.35)}>
+                    →
+                  </Txt>
+                )}
+              </g>
+            );
+          })}
+        </g>
+      )}
+      <Txt x={640} y={ABOVE_Y - 6} size={26} color={READER_LIT} opacity={cacheLbl}>
+        plain, cacheable web requests
+      </Txt>
+      {T > tClimb && T < tClimb + 1.4 && (
+        <Txt x={bx(10) - 90} y={RAIL - FLAG_H - 34} size={24} color={FLAG_LIT} opacity={blip(T, tClimb, 1.4)}>
+          playhead
+        </Txt>
+      )}
+
+      {/* stop, rewind, retention */}
+      <Txt x={1190} y={LABEL_Y} size={26} color={SOFT} anchor="end" opacity={keptLbl}>
+        while the stream is kept
+      </Txt>
+      <Txt x={G.x0} y={LABEL_Y} size={26} color={FLAG_LIT} anchor="start" opacity={minusLbl}>
+        offset -1 = from the very beginning
+      </Txt>
+      {dropLbl > 0.01 && (
+        <g opacity={dropLbl}>
+          <rect x={bx(0) - 4} y={G.y - 2} width={2 * G.w + 8} height={G.h + 4} rx={10} fill="rgba(120,130,150,0.18)" stroke={GREY} strokeWidth={2.5} strokeDasharray="9 7" />
+          <Txt x={G.x0} y={ABOVE_Y - 6} size={26} color={SOFT} anchor="start">
+            old data may be dropped: 410 Gone
+          </Txt>
+        </g>
+      )}
+      {idleLbl > 0.01 && (
+        <g opacity={idleLbl}>
+          <Clock x={530} y={110} r={20} turn={(T - tIdle) * 0.5} opacity={1} />
+          <Txt x={562} y={110} size={26} color={SOFT} anchor="start">
+            an idle stream can expire
+          </Txt>
+        </g>
+      )}
+
+      {/* now */}
+      <Actor cx={READER_C.cx} cy={READER_C.cy} w={READER_C.w + 30} h={READER_C.h} name="new reader" glyph="reader" color={READER} uid={UID} size={26} opacity={newReaderOp} scale={0.6 + 0.4 * newReaderOp} />
+      {newReaderOp > 0.01 && T > tNow && (
+        <Flag x={newFlagX} baseY={RAIL} h={FLAG_H} lift={newFlagLift} text="now" uid={UID} side="left" size={26} opacity={win(T, tNow, 0.4)} glow={0.4} />
+      )}
+      <Txt x={640} y={LABEL_Y} size={28} color={SOFT} opacity={skipLbl}>
+        skips the history
+      </Txt>
+      <Txt x={1190} y={LABEL_Y + 0} size={26} color={READER_LIT} anchor="end" opacity={futureLbl * (1 - skipLbl * 0)}>
+        only future appends
+      </Txt>
+
+      {/* never changes */}
+      {T > tNever - 0.8 && T < tNever + 1.2 && (() => {
+        const u = clamp01((T - (tNever - 0.8)) / 0.8);
+        const back = clamp01((T - tNever) / 0.4);
+        const [x, y] = arc(WRITER_C.cx + 30, WRITER_C.cy + 44, cellCX(G, 3), G.y - 10, 60, ease.move(u));
+        return <Packet x={x} y={y - 60 * back} text="new bytes?" color={BAD} size={22} opacity={1 - clamp01((T - tNever - 0.6) / 0.5)} />;
+      })()}
+      <Txt x={640} y={ABOVE_Y - 6} size={28} weight={700} color={INK} opacity={neverLbl}>
+        bytes at an offset never change
+      </Txt>
+      <Txt x={cellCX(G, 3) - 10} y={LABEL_Y} size={26} color={TAPE_PALE} anchor="start" opacity={citeLbl}>
+        ↑ cell 3 = {token(3)}, unchanged
+      </Txt>
+
+      {/* the writer */}
+      <Actor cx={WRITER_C.cx} cy={WRITER_C.cy} w={WRITER_C.w} h={WRITER_C.h} name="writer" glyph="producer" color={WRITER} uid={UID} size={28} opacity={writerOp} />
+    </g>
+  );
+}
 export const vizScene = () => scene;

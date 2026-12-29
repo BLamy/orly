@@ -1,0 +1,486 @@
+{
+ "slug": "envharness-adaptive-worlds",
+ "title": "Awakening Static Worlds",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "cfd3049977d9b069",
+ "watchedAt": "2026-12-29T11:21:51.632Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 7,
+  "story": 8,
+  "visual": 7,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.63,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims trace to a quote, and the stage numbers match the narration. It is held back by three things. Ch3 0:08 calls the paper's Chain 'Link' without saying so. Ch4 1:10 gives design costs against GenEnv but omits the whole-run totals (228.0M vs 64.2M) and that GenEnv's runs are simulated; that caveat appears only as small on-stage text at 1:16. Ch5 1:03 labels the 300-environment curve 'SWE-bench Verified', which the cited quotes never name. Ch2 1:00 says 'every time' where the paper limits the reset assumption to validation.",
+  "depth": "The mechanisms are real and specific: Setup replays a fixed action list, Rules runs the action, transition and observation hooks in order, Link carries at most 1,500 characters of A's last observation, and a compile error becomes a trace before the benchmark starts. Two edge cases land well: a transition rule can rewrite per-step reward while the verifier keeps the verdict (ch2 0:49-1:03), and the paper's reset assumption excludes live services (ch2 1:06). It is held back by three SWE-bench success figures for different setups (54.30 at ch3 1:00, 52.58 at ch5 0:29, 54.79 at ch5 1:04) that are never reconciled, and by almost no trade-off beyond cost.",
+  "clarity": "The narration is short and speakable, numbers are spelled out, and ch2 introduces each lever with 'the paper calls it / the code calls it'. A curious newcomer gets lost at four points. 'Actionable environment' (ch1 0:41) is never defined. 'Rollout' (ch4 0:00) and 'held-out' (ch5 0:07) are not explained. Ch3 switches to 'Link' with no tie to the paper's 'Chain'. Ch5 0:59 shows held-out success above in-distribution success for the original policy with no explanation.",
+  "story": "The arc is clear: a frozen benchmark (ch1), two levers (ch2), a longer horizon (ch3), a diagnostic loop (ch4), and results with a moving boundary (ch5). The lock and frozen-world motif recurs, and the closing line (ch5 1:17) answers the opening of ch1. The live-services limit raised in ch2 is never carried into the final chapter, which leaves that thread open.",
+  "visual": "Frames are clean and uncluttered, and the film-strip and chain diagrams carry their ideas. But the ch5 0:31 chart plots steps (55.01, 49.61) on the same axis as success percentages, and the ch5 1:03 scaling chart runs from 46 to 56, so the 7-point gain fills most of its height. Overprints show in the frames at ch1 0:54 and ch5 1:03, and a card is half-hidden at ch1 0:16. Several chapters lean on generic boxes, so the picture only partly carries some ideas.",
+  "sync": "Labels land on the words within about 0.3 to 0.7 seconds almost everywhere: ch1 0:27 to 0:31, ch2 0:25 to 0:29, ch4 0:17 to 0:23, ch4 0:55 to 1:00. Exceptions: 'final: success' appears about 1.6 seconds after its words (ch3 0:54), and the ch3 baseline numbers (49.88 and 55.01) are on screen from 1:00 but are never spoken. The picture leads the voice on the charts, which is acceptable here.",
+  "sound": "Pace is 113 to 168 wpm, with typical lines at about 145 in ch1, 151 in ch3, 138 in ch4 and 140 in ch5. Ch2 usually runs at 163, and three lines were slowed to 168 to correct the pace, so they still sound hurried. There are no slips, levels are consistent at -17.4 LUFS, the longest pause is 1.4 s, and with no music the voice is clear.",
+  "curiosity": "Several sharp ideas make a viewer want more: a transition rule can double a per-step reward while the original verifier keeps the final verdict (ch2 0:49-1:03), a wrapper can make success easier by changing the start (ch1 0:56), and Link cut steps without raising success (ch3 1:00). Each one makes you want to open the rules code, Link and its tests."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:49",
+   "severity": "major",
+   "problem": "The numbered step badges collide with the labels: '2' sits on 'transition' and '3' on 'observation'. Both sit over the middle bar, while the narration's 'transition' is the right-hand bar, so the mapping from step to bar is confusing.",
+   "fix": "Put each badge on its own bar, move the bar labels clear of the badges, and make the order match the narration (action, transition, observation).",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:08",
+   "severity": "major",
+   "problem": "The paper calls this composition Chain (Table 5 rows 'Chain Only' and 'Stage / Contract + Chain', quoted in the sources), but the narration and stage say Link throughout and never connect the two names. Chapter 2 uses the 'paper calls it / code calls it' pattern, and chapter 3 drops it.",
+   "fix": "Add a line at 0:08 such as 'The paper calls it Chain; the code calls it Link', then keep both names consistent through the stage label at 1:04.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "major",
+   "problem": "Three SWE-bench success figures appear with no reconciliation: 54.30 for Stage, Contract and Link together (ch3 1:00), 52.58 for full EnvHarness skills (ch5 0:29), and 54.79 at 300 environments (ch5 1:04). The stage labels the 300-environment curve SWE-bench Verified, but the cited quotes do not name a benchmark for it.",
+   "fix": "State which configuration each number comes from. Cite the benchmark for the 300-environment curve, or remove the SWE-bench label from it.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "Cost is framed as 1.46M design tokens against 38K for GenEnv, and 'the runs cost far more than the design'. The narration omits the whole-run totals (228.0M against 64.2M, so EnvHarness is about 3.5 times GenEnv) and that GenEnv's runs are simulated, not run. That caveat appears only as small on-stage text at 1:16.",
+   "fix": "Say the whole-run totals aloud, and say that GenEnv's runs are simulated, so the viewer reads the comparison as an estimate.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:16",
+   "severity": "major",
+   "problem": "The whole-run bars put GenEnv's 64.2M, which was simulated, beside EnvHarness's measured 228.0M, and the narration says 'in both, the runs cost far more than the design'. The only disclosure is the small caption 'GenEnv's runs simulated', which is never explained.",
+   "fix": "Say in the narration that GenEnv's runs were simulated, or drop the whole-run comparison and keep the design-token bars, which compare like with like.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:16",
+   "severity": "major",
+   "problem": "The on-stage label 'GenEnv's runs simulated' has no quoted source. The cited Table 11 row gives only the numbers, so a viewer is told something the evidence does not support.",
+   "fix": "Cite the paper's sentence that says GenEnv's rollouts are simulated, or delete the label.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:31",
+   "severity": "major",
+   "problem": "Average steps (55.01, 49.61) share one axis with success percentages (62.4, 68.3, 49.88, 52.58) and have no unit label or separate panel. The 'fewer is better' tag is tiny, so the 55.01 bar can be read as a score that should be higher.",
+   "fix": "Put steps in their own panel or on a labelled axis, and mark the lower bar as the better result.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "The environment-scaling chart runs from 46 to 56 rather than from zero, so the climb from 47.67 to 54.79 fills most of the chart's height and looks much larger than it is.",
+   "fix": "Start the axis at zero, or show on stage that the axis is truncated.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:41",
+   "severity": "major",
+   "problem": "'All five move up' and the SWE-bench (+2.7) and OfficeQA (+1.8) gains are presented as firm. The paper prints a spread beside each figure (49.88 with 2.59, 52.58 with 2.72, 54.40 with 1.84, 56.20 with 2.34), and the gains are about that size. The stage never shows the spread.",
+   "fix": "Show the spread on the bars, or say that these gains sit within the reported spread. Keep 'rises' for gains that clear it.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:31",
+   "severity": "major",
+   "problem": "Average steps (55.01 to 49.61) are drawn on the same unlabelled axis as success percentages, so the 55.01 bar reads like a 55% success rate.",
+   "fix": "Give steps their own labelled axis or a separate panel, with 'steps' in the axis title.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The 'reshaped' label overprints the 'observe' label beside the membrane for about 4 s, so both are hard to read.",
+   "fix": "Move 'reshaped' above the membrane, or hide the observe label while it is on screen.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "A second 'put a clean mug' card slides in behind the world box while the first card is still visible, so the two cards overlap for about 1.5 s.",
+   "fix": "Finish the first card's exit before the second enters, or place the second card below the world box.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "'Actionable environment' appears in the narration at 0:41 and 0:48 without a definition.",
+   "fix": "Define it once at 0:41, for example 'a world the agent can reset, step and observe through one standard interface'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The 'reshaped' label overprints the 'observe' label on the membrane for about four seconds.",
+   "fix": "Move 'reshaped' clear of the membrane's labels.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "'So layers stack and the agent cannot tell' is the book's inference. The source says only that the interface is shared and components compose freely.",
+   "fix": "Soften to 'the agent keeps using the same interface', which is what the source says.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "'Five very different benchmarks' goes beyond the source, which says five benchmarks spanning four distinct domains.",
+   "fix": "Say 'five benchmarks across four domains', matching the paper.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The 'reshaped' label overlaps the 'observe' label on the left of the membrane, so both are hard to read for a moment.",
+   "fix": "Move 'reshaped' above or below the 'observe' label.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The gold 'shaped for this learner' state arrives 2-3 s after the word 'shaped' is highlighted.",
+   "fix": "Switch the card to its gold state on the word, not after the sentence ends.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The step badges '2' and '3' sit on top of the words 'transition' and 'observation', which crowds both labels.",
+   "fix": "Place the badges beside the labels, not over the words.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The narration says the paper 'assumes the world resets to the same state every time'. The quoted source limits this to deterministic resets during the validation phase.",
+   "fix": "Say 'during validation, the paper assumes the world resets to the same state'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration runs at about 163 wpm, near the top of the band. Three lines were slowed to 168 wpm to correct the pace, so they still sound hurried.",
+   "fix": "Re-record the chapter at about 145 wpm.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The narration says the paper 'assumes the world resets to the same state every time'. The source says only that it assumes deterministic resets 'during the validation phase'.",
+   "fix": "Say 'assumes deterministic resets during validation'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "A leftover 'not holding the mug' label fades across the Rules stage at 0:41 to 0:42, unnarrated.",
+   "fix": "Remove the label or narrate it.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "whole chapter",
+   "severity": "minor",
+   "problem": "Three lines were hurried, and the player slowed the audio to 168 words a minute to fit. Time-stretched speech can colour the voice.",
+   "fix": "Shorten those three lines so they fit at their natural pace.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "Live services are raised as the paper's limit, but no later chapter comes back to them.",
+   "fix": "Close the loop in chapter 5, for example by noting which benchmarks in the table use live services.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Three lines are hurried to the top of the 110-170 wpm band (168 wpm), so the pace is uneven against the rest of the chapter.",
+   "fix": "Shorten those lines or split them so they read at about 150 wpm.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The 'final: success' label appears 1.6 s after the spoken word.",
+   "fix": "Show the label on the word 'success'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The paper calls this composition 'Chain' (Table 5: 'Chain Only'). The book says only 'Link', and the chart reads 'Link alone' with no mapping, although chapter 2 maps the paper's names explicitly.",
+   "fix": "Add a line at 0:08 saying the paper calls it Chain, as chapter 2 does for Stage and Contract.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The 'final: success' label appears about 1.6 seconds after the words 'final success' are spoken.",
+   "fix": "Move the label's appearance to the word.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "whole chapter",
+   "severity": "minor",
+   "problem": "One line reads at 106 words a minute, under the 110 floor. The measure does not say which line.",
+   "fix": "Find the slow line in the recording and tighten its script or its pauses.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The book names the lever 'Link', but the paper's name 'Chain' is never shown, unlike Stage and Contract in chapter 2.",
+   "fix": "Add a 'the paper's name: Chain' tag as chapter 2 does for Stage and Contract.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The 'accept: keep it' label stays on screen while the narration says 'refine sends these traces back to writing', so two decisions show at once for about 2 s.",
+   "fix": "Remove the accept label before the refine label appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration names 'Environment Rigger', which never appears on stage. The stage labels a 'harness agent' from 0:23 without saying how the two relate.",
+   "fix": "Label the component 'Environment Rigger' on stage in the first frames, and name the harness agent as the Rigger's designer.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "'one process per attempt' runs into the 'harness agent' label and reads as one phrase.",
+   "fix": "Put the note on its own line or move it below the agent icon.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "'GenEnv' is spoken with no expansion, and the name is not explained anywhere in the book.",
+   "fix": "Expand it on first use, e.g. 'the GenEnv baseline', and say the name slowly.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The stage shows 'EnvHarness 48.31' as a mid-run point. It is neither spoken nor cited, and its label overprints 'from 47.67'.",
+   "fix": "Cite the 48.31 point or remove it, and move its label off the 47.67 marker.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "For the original policy, held-out success (89.6) is higher than in-distribution success (81.4). The stage calls the EnvHarness held-out result 'a slight dip' without saying what the held-out column covers, and the cited Table 4 row does not name its columns.",
+   "fix": "Name the held-out column, and explain why held-out is higher for the original policy.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The 'boundary' circle that the closing picture depends on is never defined. The viewer is not told it is the learner's current capability edge.",
+   "fix": "Add one clause to the 1:08 line that defines the boundary, or label the circle with what it marks.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The 'EnvHarness 48.31' label overprints 'from 47.67' while the dot climbs, for about a second. The intermediate number is also never spoken.",
+   "fix": "Hide the value label until the dot settles, or drop the intermediate value.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "Bar value labels crowd together: 49.88 and 52.58 run into each other, and so do 54.40 and 56.20 at 0:37.",
+   "fix": "Widen the bar spacing or move the value labels above each bar pair.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The 89.6 and 88.8 bars are labelled 'held-out: a slight dip' but the quoted Table 4 rows carry no column header, so the mapping of columns to in-distribution and held-out is unconfirmed.",
+   "fix": "Quote the Table 4 header, or label the columns exactly as the paper names them.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "Success rates (percent) and average steps share one unlabelled axis. A viewer sees 49.88 next to 55.01 as comparable heights, though the units differ.",
+   "fix": "Give steps their own axis or panel with its own scale label.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The 'average' label appears about 1 s after the narrator says 'ALFWorld', so the chart is slightly ahead of its caption.",
+   "fix": "Bring the 'average' label in on the word, or let the bars wait until it is spoken.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Held-out' is used from the first line without being defined for a newcomer.",
+   "fix": "Define it once in plain words: tasks the skill was never trained on.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2 at 0:56 to 1:03: a reward of 0.5 on the per-step signal is doubled to 1.0 by a transition rule while the trusted verifier keeps the final verdict. It is a concrete, checkable example with the code's own test behind it, and it makes the 'verifier keeps the last word' point stick.",
+ "confidence": "high for visual, sync and sound, from reading all 28 frame pages, the measurements and the transcript; I did not open the 20 per-second sheets, so 'nothing moves' claims were not checked against them. Medium for accuracy: the claims are checked against the quoted sources only, and I could not confirm the Table 4 column headers or the 'simulated' GenEnv claim from the paper. I could not judge the recording by ear, only from the measured figures.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most claims trace to a quote, and the stage numbers match the narration. It is held back by three things. Ch3 0:08 calls the paper's Chain 'Link' without saying so. Ch4 1:10 gives design costs against GenEnv but omits the whole-run totals (228.0M vs 64.2M) and that GenEnv's runs are simulated; that caveat appears only as small on-stage text at 1:16. Ch5 1:03 labels the 300-environment curve 'SWE-bench Verified', which the cited quotes never name. Ch2 1:00 says 'every time' where the paper limits the reset assumption to validation.",
+   "depth": "The mechanisms are real and specific: Setup replays a fixed action list, Rules runs the action, transition and observation hooks in order, Link carries at most 1,500 characters of A's last observation, and a compile error becomes a trace before the benchmark starts. Two edge cases land well: a transition rule can rewrite per-step reward while the verifier keeps the verdict (ch2 0:49-1:03), and the paper's reset assumption excludes live services (ch2 1:06). It is held back by three SWE-bench success figures for different setups (54.30 at ch3 1:00, 52.58 at ch5 0:29, 54.79 at ch5 1:04) that are never reconciled, and by almost no trade-off beyond cost.",
+   "clarity": "The narration is short and speakable, numbers are spelled out, and ch2 introduces each lever with 'the paper calls it / the code calls it'. A curious newcomer gets lost at four points. 'Actionable environment' (ch1 0:41) is never defined. 'Rollout' (ch4 0:00) and 'held-out' (ch5 0:07) are not explained. Ch3 switches to 'Link' with no tie to the paper's 'Chain'. Ch5 0:59 shows held-out success above in-distribution success for the original policy with no explanation.",
+   "story": "The arc is clear: a frozen benchmark (ch1), two levers (ch2), a longer horizon (ch3), a diagnostic loop (ch4), and results with a moving boundary (ch5). The lock and frozen-world motif recurs, and the closing line (ch5 1:17) answers the opening of ch1. The live-services limit raised in ch2 is never carried into the final chapter, which leaves that thread open.",
+   "visual": "Frames are clean and uncluttered, and the film-strip and chain diagrams carry their ideas. But the ch5 0:31 chart plots steps (55.01, 49.61) on the same axis as success percentages, and the ch5 1:03 scaling chart runs from 46 to 56, so the 7-point gain fills most of its height. Overprints show in the frames at ch1 0:54 and ch5 1:03, and a card is half-hidden at ch1 0:16. Several chapters lean on generic boxes, so the picture only partly carries some ideas.",
+   "sync": "Labels land on their words, with a median lag of 0.3 to 0.7 s. Motion matches the narration: the action gate at ch2 0:33, the fingerprint at ch4 0:10-0:23, and 'shaped for this learner' at ch1 1:16. The only late label is 'final: success' (ch3 0:54), which trails its word by 1.6 s. Names appear before they are spoken, which is allowed, and no number is early.",
+   "sound": "Pace is 113 to 168 wpm, with typical lines at about 145 in ch1, 151 in ch3, 138 in ch4 and 140 in ch5. Ch2 usually runs at 163, and three lines were slowed to 168 to correct the pace, so they still sound hurried. There are no slips, levels are consistent at -17.4 LUFS, the longest pause is 1.4 s, and with no music the voice is clear.",
+   "curiosity": "Several sharp ideas make a viewer want more: a transition rule can double a per-step reward while the original verifier keeps the final verdict (ch2 0:49-1:03), a wrapper can make success easier by changing the start (ch1 0:56), and Link cut steps without raising success (ch3 1:00). Each one makes you want to open the rules code, Link and its tests."
+  },
+  {
+   "accuracy": "Nearly every line traces to a quote, and the code claims match the quoted lines: Setup replays actions after reset (ch2 0:09), Rules hooks run in order (ch2 0:42), Link masks A's ending (ch3 0:30), and the reward can be rewritten while the verdict cannot (ch2 0:56). It is held back by what goes unsaid. At ch5 0:31 and 0:41 the book says the SWE-bench and OfficeQA gains (+2.7 and +1.8 points) are real and that 'all five move up', but the paper prints a spread beside every number (for example 49.88 with 2.59 beside it) and the stage never mentions it. At ch4 1:16 GenEnv's simulated 64.2M sits beside EnvHarness's measured 228.0M under 'in both', with only a small caption saying GenEnv's runs were simulated. At ch2 1:00 'every time' overstates the source, which says deterministic resets during validation.",
+   "depth": "The mechanisms are real and specific: the Setup replay, the three Rules gates, Link's six crossing calls and 1,500-character tail, the reward rewrite, and the design-versus-run costs (ch4 1:03 to 1:20). An expert would recognise the layering. It is held back by statistics: no result carries its spread, and the held-out claims in ch5 (0:07 to 0:15) are stated once and not tested. The live-services trade-off appears in ch2 1:00 but is not explored.",
+   "clarity": "The paper-name and code-name mapping for Stage/Setup and Contract/Rules is shown on screen (ch2 0:07 to 0:29), and most terms are defined before use. Names drift elsewhere: the paper's 'Chain' is 'Link' on stage with no mapping (ch3 0:08 to 1:13), and 'Environment Rigger' in the ch4 0:00 narration is never shown on stage, where a 'harness agent' appears from 0:23 with no link between the two. The 'boundary' circle that closes the book (ch5 1:08 to 1:17) is never defined. Sentences are short and speakable.",
+   "story": "The arc is strong. A static world (ch1 0:11 to 0:19) becomes a frozen world with a moving boundary (ch5 1:18 to 1:26). The verifier claim from ch1 0:56 is paid off in ch3 0:52, where A passes, B fails and the final verdict is failure. The mug task recurs from ch1 to ch3. The closing line (ch5 1:17) lands. The live-services limit raised in ch2 1:00 to 1:12 is never revisited.",
+   "visual": "The frames are clean and share one colour language: the red membrane, the gold learner, the lock on the verifier. The first two chapters carry their ideas in the picture. Problems: at ch1 0:54 'reshaped' overprints the 'observe' label for about four seconds. At ch5 0:31 to 0:41 average steps (55.01, 49.61) sit on the same unlabelled axis as success percentages, so 55.01 reads like a 55% bar. At ch5 1:03 'EnvHarness 48.31' overprints 'from 47.67' while the dot climbs. The most abstract icons are in ch4 (failure shape, timeouts dial, 0:53 to 0:57).",
+   "sync": "Labels land on the words within about 0.3 to 0.7 seconds almost everywhere: ch1 0:27 to 0:31, ch2 0:25 to 0:29, ch4 0:17 to 0:23, ch4 0:55 to 1:00. Exceptions: 'final: success' appears about 1.6 seconds after its words (ch3 0:54), and the ch3 baseline numbers (49.88 and 55.01) are on screen from 1:00 but are never spoken. The picture leads the voice on the charts, which is acceptable here.",
+   "sound": "There are no slips, the loudness is -17.4 LUFS with peaks at -1.8 dB, the longest pause is 1.41 s, and numbers are spelled out for the ear. It is held back by pace. One ch3 line reads at 106 words a minute, under the 110 floor. Three ch2 lines were hurried and the player slowed the audio to 168 to fit, which may colour the voice. The ch5 0:24 sentence packs four figures into one breath.",
+   "curiosity": "The line 'a wrapper can change the start, so success can come easier. It cannot swap in another verifier' (ch1 0:56) and the reward coin going from 0.5 to 1.0 while the verdict stays put (ch2 0:56 to 1:03) make you want to read the code. The ch4 ending, 'the runs cost far more than the design', leaves a sharp question about spend. It is held back by the unanswered live-services question and by the lack of any pointer to where the code is."
+  },
+  {
+   "accuracy": "Nearly every line is traceable to a quote, and the code claims (Setup replay at ch2 0:14, Rules hooks at ch2 0:42-0:56, Link lazy reset and masking at ch3 0:22-0:37) hold up. Held back by one unsourced on-stage claim, 'GenEnv's runs simulated' (ch4 1:16-1:20), which no quoted source supports. ch1 1:09 says 'five very different benchmarks' where the source says 'five benchmarks spanning four distinct domains'. The 89.6 and 88.8 'held-out' bars in ch5 0:57 rest on a Table 4 column mapping that no quoted header confirms.",
+   "depth": "Real mechanisms: the Stage/Setup and Contract/Rules hooks, the per-step reward being rewritable while the verdict is not (ch2 0:49-1:03), the 1,500-character carry in Link (ch3 0:41), the five-round loop and the token budgets (ch4 0:55-1:20), and the Link-alone result, which did not raise success (ch3 1:00). Trade-offs are present: the live-service limit (ch2 1:00-1:12) and the fact that a wrapper can make success easier (ch1 0:56). Held back by how little of the mechanism is explained beyond the paper's headline numbers, and by the unexplained 'held-out' and 'in-distribution' split in ch5.",
+   "clarity": "Each lever is introduced with its paper name and code name (ch2 0:07-0:29), and the stage labels reinforce the narration. Held back by terminology drift: 'learner', 'agent', 'policy', 'harness agent' and 'Environment Rigger' are used for the same things (ch1 0:00-1:19, ch4 0:00-0:23). 'Held-out' is never defined for a newcomer (ch5 0:00). The paper's name 'Chain' for Link is never shown (ch3 0:08).",
+   "story": "A clear arc: a frozen benchmark (ch1), two levers that change the start and the interaction (ch2), composition (ch3), diagnosis and writing (ch4), and a learner-moving boundary (ch5). The ch1 'shaped for this learner' promise pays off in ch5, and the closing loop (ch5 1:17-1:26) is memorable. Held back by the live-services limitation (ch2 1:00) and the ch3 'reflex: green light means stop' hook (ch3 0:05), neither of which returns later.",
+   "visual": "Most frames carry the idea: the membrane wrapping layers (ch1 0:23-0:48), the masked A-verdict (ch3 0:31-0:37), and the 0.5 to 1.0 reward doubling (ch2 0:56-1:00). Held back by collisions and one confusing layout: in ch2 at 0:49 the numbered badges 2 and 3 sit on the words 'transition' and 'observation' and point at the middle bar, not at the transition bar. Smaller collisions: 'reshaped' over 'observe' (ch1 0:56), 'one process per attempt' over 'harness agent' (ch4 0:35-0:38). The shared axis for success and steps (ch5 0:31-0:36) also mixes units.",
+   "sync": "Measured lag is small: labels appear about 0.3-0.7 s after the word, and nothing is shown early or left static for long (0% still in every chapter). Minor exceptions: 'average' appears about 1 s after the word 'ALFWorld' (ch5 0:08-0:10), and the gold 'shaped for this learner' state arrives 2-3 s after the word 'shaped' (ch1 1:16-1:19). The 54.30 and 43.12 bars land with their spoken numbers (ch3 1:07-1:09).",
+   "sound": "Voice at 113-168 wpm, pauses no longer than 1.41 s, levels even at about -17.4 LUFS, and every word heard as written. Held back slightly by three lines in ch2 hurried to the top of the band (168 wpm), and by 'GenEnv' and 'ALFWorld' spoken without any expansion or pronunciation help (ch4 1:03-1:10).",
+   "curiosity": "The hooks are sharp ('A short task can teach the wrong reflex', ch3 0:00; 'design takes 1.46M tokens... the runs cost far more', ch4 1:03). The source links invite reading the code, and the limitation about live services (ch2 1:00) is a real open question. Held back a little by the absence of a closing question to carry the viewer away."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7,
+    "depth": 8,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

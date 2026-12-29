@@ -5,6 +5,44 @@
   "subtitle": "The Good Parts · for Beginners",
   "animal": "animal.webp",
   "accent": "#41607f",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,15 +52,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        8.905,
-        19.227,
-        29.246,
-        38.546,
-        47.753,
-        58.33,
-        66.921
+        11.742,
+        23.099,
+        35.03,
+        48.041,
+        58.637,
+        70.659,
+        81.278
       ],
-      "duration": 76.952
+      "duration": 93.333
     },
     {
       "number": 2,
@@ -32,17 +70,17 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        11.029,
-        17.137,
-        24.428,
-        31.614,
-        43.561,
-        55.368,
-        66.119,
-        76.405,
-        82.976
+        12.796,
+        20.163,
+        29.364,
+        37.943,
+        51.187,
+        62.875,
+        75.258,
+        86.702,
+        94.568
       ],
-      "duration": 94.087
+      "duration": 106.729
     },
     {
       "number": 3,
@@ -52,16 +90,16 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        8.835,
-        21.305,
-        31.277,
-        40.113,
-        51.537,
-        64.25,
-        74.269,
-        86.32
+        10.109,
+        24.212,
+        35.57,
+        45.998,
+        59.646,
+        74.018,
+        85.499,
+        99.198
       ],
-      "duration": 95.852
+      "duration": 110.798
     },
     {
       "number": 4,
@@ -71,18 +109,18 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        7.755,
-        20.654,
-        32.287,
-        42.26,
-        54.113,
-        63.784,
-        71.888,
-        83.359,
-        90.626,
-        102.434
+        8.573,
+        22.624,
+        35.785,
+        47.818,
+        61.179,
+        71.068,
+        80.963,
+        93.697,
+        102.539,
+        115.697
       ],
-      "duration": 109.69
+      "duration": 123.227
     },
     {
       "number": 5,
@@ -92,17 +130,17 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        9.033,
-        18.437,
-        29.745,
-        38.546,
-        49.924,
-        61.58,
-        71.321,
-        79.239,
-        91.127
+        10.703,
+        23.121,
+        35.854,
+        45.935,
+        59.031,
+        72.28,
+        82.858,
+        93.236,
+        106.424
       ],
-      "duration": 101.936
+      "duration": 118.058
     }
   ]
 }
