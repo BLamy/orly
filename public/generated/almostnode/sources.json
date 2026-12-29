@@ -1,0 +1,1222 @@
+{
+ "version": 1,
+ "slug": "almostnode",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "One Tab, Whole Stack",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The project calls itself lightweight and its servers built-in Vite and Next.js ones; it reserves full development environments for WebContainers.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Comparison with WebContainers: use case",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "388",
+       "quote": "Lightweight playgrounds, demos"
+      },
+      {
+       "label": "Comparison with WebContainers: use case",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "388",
+       "quote": "Full development environments"
+      },
+      {
+       "label": "Features: Dev Servers",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "23",
+       "quote": "Built-in Vite and Next.js development servers"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The bridge gives each server a URL made of the base address, /__virtual__/ and the port number, so the address is a path.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "getServerUrl",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/server-bridge.ts",
+       "lines": "115",
+       "quote": "return `${this.baseUrl}/__virtual__/${port}`;"
+      },
+      {
+       "label": "Hot Module Replacement setup",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "232",
+       "quote": "/__virtual__/3000/"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Inside this one tab live three actors: the main thread, where the bridge runs, a service worker, and a preview iframe that thinks it's visiting a website.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Comparison with WebContainers: execution model",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "384",
+       "quote": "Main thread or Web Worker (configurable)"
+      },
+      {
+       "label": "header",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "3",
+       "quote": "Intercepts fetch requests and routes them to virtual servers"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The iframe asks for its scripts and data with a plain fetch.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "fetch listener, non-navigation branch",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "272",
+       "quote": "Non-navigation requests (images, scripts, etc.)"
+      },
+      {
+       "label": "fetch listener, navigation branch",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "265",
+       "quote": "if (event.request.mode === 'navigate') {"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The worker reads the port number from a /__virtual__/ path with one regular expression and answers the request itself, so no network request is made.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "fetch listener",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "248",
+       "quote": "const match = url.pathname.match(/^\\/__virtual__\\/(\\d+)(\\/.*)?$/);"
+      },
+      {
+       "label": "fetch listener",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "291",
+       "quote": "event.respondWith(handleVirtualRequest(event.request, port, path + url.search));"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The worker sends each virtual request to the main thread over the message port it was given, not over the network.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "message port",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "9",
+       "quote": "Communication port with main thread"
+      },
+      {
+       "label": "init message",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "42",
+       "quote": "mainPort = event.ports[0];"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The bridge keeps its servers in a Map keyed by port number and looks up each request's port there.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "servers map",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/server-bridge.ts",
+       "lines": "57",
+       "quote": "private servers: Map<number, VirtualServer> = new Map();"
+      },
+      {
+       "label": "handleRequest",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/server-bridge.ts",
+       "lines": "135",
+       "quote": "const virtualServer = this.servers.get(port);"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The dev server answers requests from the in-memory filesystem, which the project describes as a full in-memory filesystem with a Node-compatible API.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Features: Virtual File System",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "19",
+       "quote": "Full in-memory filesystem with Node.js-compatible API"
+      },
+      {
+       "label": "serveCssAsModule",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/frameworks/vite-dev-server.ts",
+       "lines": "589",
+       "quote": "const css = this.vfs.readFileSync(filePath, 'utf8');"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The bridge sends the response body as a base64 string, and the worker decodes it into a new Response.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "response to the worker",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/server-bridge.ts",
+       "lines": "275",
+       "quote": "Convert body to base64 string to avoid structured cloning issues"
+      },
+      {
+       "label": "handleVirtualRequest",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "329",
+       "quote": "// Decode base64 body and create response"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "It gives up completeness for size and speed: it is built for lightweight playgrounds and demos, and its networking uses virtual ports, not real TCP/IP.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Comparison with WebContainers: use case",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "388",
+       "quote": "Lightweight playgrounds, demos"
+      },
+      {
+       "label": "Comparison with WebContainers: bundle size",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "382",
+       "quote": "~250KB gzipped | ~2MB"
+      },
+      {
+       "label": "Comparison with WebContainers: startup time",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "383",
+       "quote": "Instant | 2-5 seconds"
+      },
+      {
+       "label": "Comparison with WebContainers: networking",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "387",
+       "quote": "Virtual ports | Real TCP/IP"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "A Filesystem in RAM",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "A filesystem node is either a file holding a Uint8Array of bytes, or a directory holding a Map of child nodes.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "FSNode",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/virtual-fs.ts",
+       "lines": "10",
+       "quote": "content?: Uint8Array;"
+      },
+      {
+       "label": "FSNode",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/virtual-fs.ts",
+       "lines": "11",
+       "quote": "children?: Map<string, FSNode>;"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Creating a directory adds a node with its own empty children Map to its parent's children Map.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "directory creation along a path",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/virtual-fs.ts",
+       "lines": "342",
+       "quote": "child = { type: 'directory', children: new Map(), mtime: Date.now() };"
+      },
+      {
+       "label": "directory creation along a path",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/virtual-fs.ts",
+       "lines": "343",
+       "quote": "current.children.set(segment, child);"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Writing a file stores its bytes as a Uint8Array on the file's node.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "writeFileSyncInternal",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/virtual-fs.ts",
+       "lines": "244",
+       "quote": "const content = typeof data === 'string' ? this.encoder.encode(data) : data;"
+      },
+      {
+       "label": "FSNode",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/virtual-fs.ts",
+       "lines": "10",
+       "quote": "content?: Uint8Array;"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Reading a path walks from the root, looking up each segment in the children Map, until it reaches the node.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "path walk",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/virtual-fs.ts",
+       "lines": "318",
+       "quote": "const child = current.children.get(segment);"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Reading returns the node's stored bytes: the read function returns node.content, with no disk involved.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "readFileSync",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/virtual-fs.ts",
+       "lines": "425",
+       "quote": "const content = node.content || new Uint8Array(0);"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The whole filesystem can be exported as one snapshot value with a single call.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "toSnapshot",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/virtual-fs.ts",
+       "lines": "167",
+       "quote": "toSnapshot(): VFSSnapshot {"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "A snapshot can be loaded into a web worker, where the same tree is rebuilt; the worker is an option that is off by default.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "init",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/worker/runtime-worker.ts",
+       "lines": "28",
+       "quote": "vfs = VirtualFS.fromSnapshot(vfsSnapshot);"
+      },
+      {
+       "label": "createRuntime options",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/create-runtime.ts",
+       "lines": "87",
+       "quote": "useWorker = false, ...runtimeOptions } = options;"
+      },
+      {
+       "label": "Comparison with WebContainers: execution model",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "384",
+       "quote": "Main thread or Web Worker (configurable)"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Every file write, new files included, emits 'change' and every deletion emits 'delete', and the worker listens to both. A rename only tells the watchers, and a new folder emits nothing.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "setupVFSListeners: writes",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/worker-runtime.ts",
+       "lines": "90",
+       "quote": "this.vfs.on('change', this.changeListener);"
+      },
+      {
+       "label": "setupVFSListeners: deletions",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/worker-runtime.ts",
+       "lines": "96",
+       "quote": "this.vfs.on('delete', this.deleteListener);"
+      },
+      {
+       "label": "every write, new files too",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/virtual-fs.ts",
+       "lines": "255",
+       "quote": "Emit change event for worker sync"
+      },
+      {
+       "label": "unlink",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/virtual-fs.ts",
+       "lines": "525",
+       "quote": "Emit delete event for worker sync"
+      },
+      {
+       "label": "rename",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/virtual-fs.ts",
+       "lines": "594",
+       "quote": "this.notifyWatchers(normalizedOld, 'rename');"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "One more thing rides along: watchers. Anyone can subscribe to a directory and everything under it, and every write there rings their bell. Remember that bell — hot reload is going to live on it.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "notifyWatchers",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/virtual-fs.ts",
+       "lines": "772",
+       "quote": "Non-recursive watchers only get notified for direct children"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Doing a Node Impression",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Node wraps each module in a function that receives exports, require, module, the file name and the directory name.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "The module wrapper",
+       "url": "https://nodejs.org/api/modules.html",
+       "quote": "function ( exports , require , module , __filename , __dirname ) {"
+      },
+      {
+       "label": "The module wrapper",
+       "url": "https://nodejs.org/api/modules.html",
+       "quote": "The convenience variables __filename and __dirname"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The runtime wraps each module's code in a function that receives the module world as its arguments.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "loadModule wrapper",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/runtime.ts",
+       "lines": "755",
+       "quote": "(function($exports, $require, $module, $filename, $dirname, $process, $console, $importMeta, $dynamicImport) {"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "require answers the built-in names from a table of more than forty shims, which the project counts as 40+ shimmed modules.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Features: Node.js API Shims",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "20",
+       "quote": "40+ shimmed modules"
+      },
+      {
+       "label": "builtinModules",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/runtime.ts",
+       "lines": "308",
+       "quote": "const builtinModules: Record<string, unknown> = {"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The fs shim is built on the virtual filesystem object, and its reads go through it.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "createFsShim",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/shims/fs.ts",
+       "lines": "235",
+       "quote": "export function createFsShim(vfs: VirtualFS, getCwd?: () => string): FsShim {"
+      },
+      {
+       "label": "readFile",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/shims/fs.ts",
+       "lines": "258",
+       "quote": "resolve(vfs.readFileSync(path, 'utf8'));"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "An acorn syntax-tree pass rewrites static imports and also turns dynamic import() into __dynamicImport calls.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "transformEsmToCjsAst",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/runtime.ts",
+       "lines": "113",
+       "quote": "Replaces dynamic import() with __dynamicImport()"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Listening on a port registers the server in the bridge's port Map instead of opening a socket.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "listen callback",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/shims/http.ts",
+       "lines": "373",
+       "quote": "_registerServer(addr.port, self);"
+      },
+      {
+       "label": "_registerServer",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/shims/http.ts",
+       "lines": "994",
+       "quote": "serverRegistry.set(port, server);"
+      },
+      {
+       "label": "registerServer",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/server-bridge.ts",
+       "lines": "89",
+       "quote": "this.servers.set(port, { server, port, hostname });"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "And a note goes out to the service worker that port three thousand exists now. The worker sends every virtual request on, and the bridge answers 503 for a port with no server.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "server-registered handler",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "51",
+       "quote": "registeredPorts.add(data.port);"
+      },
+      {
+       "label": "registered ports",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "17",
+       "quote": "const registeredPorts = new Set();"
+      },
+      {
+       "label": "handleRequest",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/server-bridge.ts",
+       "lines": "142",
+       "quote": "No server listening on port"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "One question left: where does code run? Only a cross-origin sandbox is for code you don't trust. A worker or the main thread shares the page's origin. Refuse to choose, and it throws.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "security comment",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/create-runtime.ts",
+       "lines": "6",
+       "quote": "Explicit opt-in via dangerouslyAllowSameOrigin for trusted code"
+      },
+      {
+       "label": "Security modes table: same-origin worker row",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "560",
+       "quote": "Demos with trusted code"
+      },
+      {
+       "label": "Security modes table: cross-origin sandbox row",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "559",
+       "quote": "Production, untrusted code"
+      },
+      {
+       "label": "createRuntime error",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/create-runtime.ts",
+       "lines": "101",
+       "quote": "almostnode: For security, you must either:"
+      },
+      {
+       "label": "createRuntime error",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/create-runtime.ts",
+       "lines": "105",
+       "quote": "Same-origin execution allows code to access cookies, localStorage, and IndexedDB."
+      },
+      {
+       "label": "What cross-origin sandbox protects",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "754",
+       "quote": "Network requests from the sandbox are still possible."
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "The runtime runs npm command-line tools such as vitest and tsc, and its dev server is a built-in Vite-style server with its own esbuild transform.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Features: Run Any CLI Tool",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "22",
+       "quote": "(vitest, eslint, tsc, etc.) work automatically"
+      },
+      {
+       "label": "transformCode",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/frameworks/vite-dev-server.ts",
+       "lines": "561",
+       "quote": "const result = await esbuild.transform(code, {"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "A Dev Server With No Port",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "JSX is transformed into plain JavaScript objects, so a component file with JSX cannot be served as it is for a browser to run.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Writing markup with JSX",
+       "url": "https://react.dev/learn/writing-markup-with-jsx",
+       "quote": "under the hood it is transformed into plain JavaScript objects"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "So before the file leaves the server, the dev server runs it through two stations: esbuild, then a wrapper for hot reload.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "transformCode",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/frameworks/vite-dev-server.ts",
+       "lines": "573",
+       "quote": "return this.addReactRefresh(result.code, filename);"
+      },
+      {
+       "label": "transformAndServe",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/frameworks/vite-dev-server.ts",
+       "lines": "505",
+       "quote": "const transformed = await this.transformCode(content, urlPath);"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "esbuild, run in the browser through esbuild-wasm, removes the types and turns JSX into calls of the automatic React runtime.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "transformCode",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/frameworks/vite-dev-server.ts",
+       "lines": "565",
+       "quote": "jsx: 'automatic', // Use React 17+ automatic runtime"
+      },
+      {
+       "label": "Features: TypeScript Support",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "25",
+       "quote": "via esbuild-wasm"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The React Refresh step puts a hot-reload hook at the top of the file and registers each top-level function whose name starts with a capital letter.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "addReactRefresh",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/frameworks/code-transforms.ts",
+       "lines": "518",
+       "quote": "import.meta.hot = window.__vite_hot_context__("
+      },
+      {
+       "label": "detectReactComponents",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/frameworks/code-transforms.ts",
+       "lines": "556",
+       "quote": "Components are top-level functions/arrows with uppercase names."
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Bare imports are left alone. If the page has no import map, the server adds one that sends React to esm.sh, a public CDN.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "serveHtmlWithHMR",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/frameworks/vite-dev-server.ts",
+       "lines": "630",
+       "quote": "Inject a React import map if the HTML doesn't already have one."
+      },
+      {
+       "label": "REACT_CDN",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/config/cdn.ts",
+       "lines": "13",
+       "quote": "https://esm.sh/react@"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "A stylesheet imported from code is served as a script that creates a style element with the CSS text and exports that text.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "serveCssAsModule",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/frameworks/vite-dev-server.ts",
+       "lines": "597",
+       "quote": "style.textContent = css;"
+      },
+      {
+       "label": "serveCssAsModule",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/frameworks/vite-dev-server.ts",
+       "lines": "599",
+       "quote": "export default css;"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The transformed file goes back to the page through the service worker, which decodes the base64 body into a response.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "response to the worker",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/server-bridge.ts",
+       "lines": "275",
+       "quote": "Convert body to base64 string to avoid structured cloning issues"
+      },
+      {
+       "label": "handleVirtualRequest",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "329",
+       "quote": "// Decode base64 body and create response"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Saving a file writes it to the virtual filesystem, which rings the watcher the Vite dev server set up on /src.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "writeFileSyncInternal",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/virtual-fs.ts",
+       "lines": "254",
+       "quote": "this.notifyWatchers(normalized, existed ? 'change' : 'rename');"
+      },
+      {
+       "label": "startWatching",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/frameworks/vite-dev-server.ts",
+       "lines": "396",
+       "quote": "this.vfs.watch(srcPath, { recursive: true }"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "After a save of a script or stylesheet, the dev server posts an update message with the changed path to the preview iframe.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "handleFileChange",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/frameworks/vite-dev-server.ts",
+       "lines": "437",
+       "quote": "const updateType = (isCSS || isJS) ? 'update' : 'full-reload';"
+      },
+      {
+       "label": "emitHMRUpdate",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/frameworks/vite-dev-server.ts",
+       "lines": "451",
+       "quote": "this.hmrTargetWindow.postMessage({ ...update, channel: 'vite-hmr' }, '*');"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "The page re-imports the changed module and runs React Refresh, which keeps component state for .jsx and .tsx files.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "handleJSUpdate",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/frameworks/vite-dev-server.ts",
+       "lines": "250",
+       "quote": "await import(moduleUrl);"
+      },
+      {
+       "label": "handleJSUpdate",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/frameworks/vite-dev-server.ts",
+       "lines": "254",
+       "quote": "window.$RefreshRuntime$.performReactRefresh();"
+      },
+      {
+       "label": "HMR: supported file types",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "937",
+       "quote": "React Refresh (preserves state)"
+      },
+      {
+       "label": "HMR: supported file types",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "938",
+       "quote": "Full module reload"
+      },
+      {
+       "label": "HMR: supported file types",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "939",
+       "quote": "Style injection (no reload)"
+      },
+      {
+       "label": "HMR: supported file types",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "868",
+       "quote": "Full page reload"
+      }
+     ]
+    },
+    {
+     "id": "c4-11",
+     "claim": "The project says its hot module replacement gives instant updates during development.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Hot Module Replacement",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "README.md",
+       "lines": "868",
+       "quote": "for instant updates during development"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Doorman",
+   "claims": [
+    {
+     "id": "c5-1",
+     "claim": "The worker has one fetch listener, and every request the controlled page makes passes through it.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "fetch listener",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "242",
+       "quote": "self.addEventListener('fetch', (event) => {"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "A regular expression finds the virtual port in the path, and the request is handed on to the bridge over the channel.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "fetch listener",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "248",
+       "quote": "const match = url.pathname.match(/^\\/__virtual__\\/(\\d+)(\\/.*)?$/);"
+      },
+      {
+       "label": "handleVirtualRequest",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "321",
+       "quote": "const response = await sendRequest(port, request.method, path, headers, body);"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "A request without the virtual prefix is matched to its server through the Referer, and a non-navigation request is then forwarded to that server.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "fetch listener, referrer check",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "254",
+       "quote": "const referer = event.request.referrer;"
+      },
+      {
+       "label": "fetch listener, non-navigation branch",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "272",
+       "quote": "Non-navigation requests (images, scripts, etc.)"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "A navigation from a virtual page is answered with a 302 redirect to the same path with the virtual prefix restored.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "fetch listener, navigation branch",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "269",
+       "quote": "Response.redirect(redirectUrl, 302)"
+      },
+      {
+       "label": "fetch listener, navigation branch",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "266",
+       "quote": "// Navigation requests: redirect to include the virtual prefix"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Ordinary addresses go to the real network as they are — unless a preview page asked for them. Virtual addresses are answered by the worker.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "fetch listener",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "282",
+       "quote": "// Not a virtual request, let it pass through"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "On the way back in, every virtual response is stamped with the cross-origin isolation headers a static host can't set — and the header that blocks iframes is struck out entirely.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "handleVirtualRequest",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "343",
+       "quote": "respHeaders.set('Cross-Origin-Embedder-Policy', 'credentialless');"
+      },
+      {
+       "label": "handleVirtualRequest",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "347",
+       "quote": "respHeaders.delete('X-Frame-Options');"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "The stamps let the preview load inside a page that sets its own embedding rule, called COEP. They touch only virtual responses; the page's own headers come from its host.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "handleVirtualRequest",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "341",
+       "quote": "The parent page has COEP: credentialless, so we need matching headers"
+      },
+      {
+       "label": "server headers",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "vite.config.js",
+       "lines": "46",
+       "quote": "'Cross-Origin-Embedder-Policy': 'credentialless',"
+      },
+      {
+       "label": "header comment",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "vite.sandbox.config.js",
+       "lines": "10",
+       "quote": "so we DON'T set COOP/COEP headers here (unlike the main app)."
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "Then, the catch. A browser may stop an idle worker at any time. Its message port dies with it, and the next request stalls at a dead gate.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Service Workers, termination",
+       "url": "https://www.w3.org/TR/2025/CRD-service-workers-20250306/",
+       "quote": "A user agent may terminate service workers at any time it:"
+      },
+      {
+       "label": "Service Workers, termination",
+       "url": "https://www.w3.org/TR/2025/CRD-service-workers-20250306/",
+       "quote": "Has no event to handle."
+      },
+      {
+       "label": "Extension service worker lifecycle",
+       "url": "https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle",
+       "quote": "After 30 seconds of inactivity"
+      },
+      {
+       "label": "initServiceWorker comment",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/server-bridge.ts",
+       "lines": "241",
+       "quote": "losing the MessageChannel port and all in-memory state"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "The stalled fetch is the alarm clock. The worker wakes, broadcasts that it needs a new channel, and the bridge hands over a fresh port.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "sendRequest",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "150",
+       "quote": "client.postMessage({ type: 'sw-needs-init' });"
+      },
+      {
+       "label": "reinit",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/server-bridge.ts",
+       "lines": "212",
+       "quote": "{ type: 'init', port: this.messageChannel.port2 },"
+      },
+      {
+       "label": "registerServer",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/server-bridge.ts",
+       "lines": "100",
+       "quote": "this.notifyServiceWorker('server-registered', { port, hostname });"
+      }
+     ]
+    },
+    {
+     "id": "c5-10",
+     "claim": "The bridge posts a keepalive message to the worker every twenty seconds, so an idle worker is rarely stopped.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "keepalive",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/server-bridge.ts",
+       "lines": "242",
+       "quote": "this.keepaliveInterval = setInterval(() => {"
+      },
+      {
+       "label": "keepalive interval",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/server-bridge.ts",
+       "lines": "242-244",
+       "quote": "setInterval(() => {…}, 20_000);"
+      },
+      {
+       "label": "keepalive",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "src/server-bridge.ts",
+       "lines": "240",
+       "quote": "Keep the SW alive with periodic pings."
+      }
+     ]
+    },
+    {
+     "id": "c5-11",
+     "claim": "The worker waits up to five seconds for a new channel, and a request still open after thirty seconds fails with a timeout.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "sendRequest",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "152",
+       "quote": "Wait up to 5s for a client to re-initialize the port"
+      },
+      {
+       "label": "sendRequest",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "168",
+       "quote": "Set timeout for request"
+      },
+      {
+       "label": "sendRequest",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "172",
+       "quote": "Request timeout"
+      },
+      {
+       "label": "sendRequest",
+       "repo": "macaly/almostnode@6ab61f3129093ea240a199c34bd69368628aaff9",
+       "path": "public/__sw__.js",
+       "lines": "156-174",
+       "quote": "setTimeout(() => {…}, 30000);"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

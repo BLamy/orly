@@ -5,6 +5,44 @@
   "subtitle": "How EnvHarness reshapes frozen benchmarks around the learner",
   "animal": "animal.webp",
   "accent": "#d6202b",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,16 +52,16 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        4.098,
-        10.832,
-        17.078,
-        22.929,
-        29.5,
-        35.119,
-        41.633,
-        47.798
+        11.683,
+        19.701,
+        26.855,
+        33.627,
+        41.239,
+        48.984,
+        56.388,
+        69.537
       ],
-      "duration": 55.17
+      "duration": 79.175
     },
     {
       "number": 2,
@@ -33,16 +71,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        4.528,
-        12.214,
-        18.414,
-        25.078,
-        29.71,
-        34.9,
-        41.785,
-        47.717
+        5.358,
+        14.01,
+        21.686,
+        29.408,
+        35.813,
+        42.163,
+        49.716,
+        60.705
       ],
-      "duration": 53.963
+      "duration": 72.599
     },
     {
       "number": 3,
@@ -52,16 +90,16 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        5.608,
-        9.729,
-        18.668,
-        24.346,
-        30.511,
-        38.139,
-        43.282,
-        49.365
+        7.113,
+        12.885,
+        22.899,
+        30.305,
+        37.297,
+        46.058,
+        52.427,
+        60.325
       ],
-      "duration": 56.749
+      "duration": 74.142
     },
     {
       "number": 4,
@@ -71,16 +109,16 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        5.863,
-        11.889,
-        19.725,
-        26.54,
-        32.693,
-        41.726,
-        47.798,
-        55.379
+        7.38,
+        13.995,
+        23.01,
+        30.88,
+        38.272,
+        48.493,
+        55.435,
+        63.92
       ],
-      "duration": 61.625
+      "duration": 80.236
     },
     {
       "number": 5,
@@ -90,16 +128,16 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        6.049,
-        13.584,
-        21.688,
-        31.962,
-        38.278,
-        50.225,
-        58.712,
-        65.109
+        7.069,
+        15.72,
+        24.869,
+        36.233,
+        44.364,
+        59.185,
+        68.885,
+        77.256
       ],
-      "duration": 71.843
+      "duration": 86.378
     }
   ]
 }

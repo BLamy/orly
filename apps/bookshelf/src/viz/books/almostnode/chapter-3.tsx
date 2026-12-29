@@ -1,537 +1,685 @@
-// Doing a Node Impression
-//
-// Grounding: packages/almostnode/src/runtime.ts — createWrappedModuleCode
-// wraps every module in `(function($exports, $require, $module, $filename,
-// $dirname, $process, …) { … })`; transformDynamicImportsRegex rewrites
-// `import(` → `__dynamicImport(`; transformEsmToCjsSimple (acorn AST) turns
-// imports into requires; the shim table (fs, path, http, net, crypto, stream,
-// zlib, vm, os, events, worker_threads, child_process, … — README: "40+
-// shimmed modules"). src/shims/http.ts — Server.listen() has no socket: its
-// callback calls _registerServer(port, server), which the ServerBridge picks
-// up via setServerListenCallback and announces to the service worker as
-// 'server-registered'. src/create-runtime.ts — sandbox | useWorker |
-// dangerouslyAllowSameOrigin, and the "almostnode: For security" error.
-//
-// Centerpiece: the WRAPPER PRESS — real source slides in and the real wrapper
-// prints around it; require() fires rays into a shim grid; then listen(3000)
-// draws a socket that DISSOLVES into a registry row. Coda: the three cages.
+// almostnode, chapter 3: the code capsule. A bare example module missing its world; a function shell with nine
+// parameters closes around it; require reaches a grid of forty shims, fs reaches the memory tree, imports are
+// rewritten, listen becomes a row in the bridge map, the doorman passes every request on, and three cages wait below.
+import { Timeline, ease, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
 import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-  stagger,
-} from '../../core';
-import type { CameraState, SceneState } from '../../core';
-import { Connection, NodeBadge } from '../../primitives';
+  BAD,
+  BridgeMap,
+  Branch,
+  CastDefs,
+  Check,
+  Chip,
+  Cross,
+  DIM,
+  Envelope,
+  Example,
+  GATE,
+  GATE_LIT,
+  Gate,
+  Hub,
+  INK,
+  Iframe,
+  REQ,
+  REQ_LIT,
+  SOFT,
+  Socket,
+  Strike,
+  Tile,
+  Txt,
+  blip,
+  clamp01,
+  lerp,
+  mix,
+  mono,
+  rgba,
+  span,
+  stag,
+  win,
+} from './cast';
+import recording from './chapter-3.voice.json';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
+const voice = voiceTrack(recording);
+const UID = 'almostnode-3';
+const D = voice.duration;
+const v = voice;
+const VIOLET = '#a78bfa';
 
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+// ── the example module ──────────────────────────────────────────────────────
+type Kind = 'require' | 'module' | 'filename' | 'process' | 'port' | null;
+const CODE: { text: string; kind: Kind }[][] = [
+  [{ text: 'const fs = ', kind: null }, { text: 'require', kind: 'require' }, { text: "('fs');", kind: null }],
+  [{ text: 'const me = fs.readFileSync(', kind: null }, { text: '__filename', kind: 'filename' }, { text: ');', kind: null }],
+  [{ text: 'console.log(', kind: null }, { text: 'process', kind: 'process' }, { text: '.cwd());', kind: null }],
+  [{ text: 'module', kind: 'module' }, { text: '.exports = server;', kind: null }],
+  [{ text: 'server.listen(', kind: null }, { text: '3000', kind: 'port' }, { text: ');', kind: null }],
+];
+const HEAD = ['(function($exports, $require, $module,', '  $filename, $dirname, $process, $console,', '  $importMeta, $dynamicImport) {'];
+const PARAMS = ['$exports', '$require', '$module', '$filename', '$dirname', '$process', '$console', '$importMeta', '$dynamicImport'];
+const CODE_SIZE = 26;
+const CW = CODE_SIZE * 0.6;
+const HEAD_SIZE = 22;
+const CAP_W = 680;
+const LINE_Y = (i: number) => 236 + i * 44;
+const HEAD_Y = (i: number) => 124 + i * 32;
+const PARAM_OF: Record<string, number> = { require: 1, module: 2, filename: 3, process: 5 };
 
-// ---------------------------------------------------------------------------
-// Layout
-// ---------------------------------------------------------------------------
+// the forty shims: 5 columns by 8 rows; four have their names written
+const GRID = { x: 790, y: 196, w: 78, h: 30, gap: 6, cols: 5 };
+const NAMES = ['fs', 'path', 'http', 'events'];
+const cellXY = (i: number) => [GRID.x + (i % GRID.cols) * (GRID.w + GRID.gap) + GRID.w / 2, GRID.y + Math.floor(i / GRID.cols) * (GRID.h + GRID.gap) + GRID.h / 2] as const;
 
-// the source card (left) — a minimal real server module
-const SRC = { x: 95, y: 150, w: 375, h: 168 } as const;
-const SRC_LINES = [
-  "const http = require('http');",
-  "const fs = require('fs');",
-  'const server = http.createServer(app);',
-  'server.listen(3000);',
-] as const;
-// wrapper lines printed around it (verbatim from createWrappedModuleCode)
-const WRAP_TOP = ['(function($exports, $require, $module,', '  $filename, $dirname, $process, …) {'] as const;
-const WRAP_BOT = '})' as const;
-const WRAP_PAD_TOP = 58;
-const WRAP_PAD_BOT = 34;
+// the mini memory tree
+const MT: Record<string, [number, number]> = { root: [1000, 302], src: [920, 380], index: [1080, 380], main: [860, 452], app: [920, 452], style: [980, 452] };
+const MT_PARENT: Record<string, string> = { src: 'root', index: 'root', main: 'src', app: 'src', style: 'src' };
 
-// the shim grid (right)
-const SHIMS = ['fs', 'path', 'http', 'net', 'crypto', 'stream', 'zlib', 'vm', 'os', 'events', 'worker_threads', 'child_process'] as const;
-const GRID = { x0: 610, y0: 140, cols: 4, cellW: 136, cellH: 44, gapX: 10, gapY: 12 } as const;
-const shimPos = (i: number): { x: number; y: number } => ({
-  x: GRID.x0 + (i % GRID.cols) * (GRID.cellW + GRID.gapX) + GRID.cellW / 2,
-  y: GRID.y0 + Math.floor(i / GRID.cols) * (GRID.cellH + GRID.gapY) + GRID.cellH / 2,
-});
-const SHIM_HTTP = SHIMS.indexOf('http');
-const SHIM_FS = SHIMS.indexOf('fs');
+// line 8: the doorman between the requests and the bridge
+const GX = 560;
+const GY = 170;
+const GH = 240;
+const MAP = { x: 820, y: 180, w: 340 };
+const ROW_Y = MAP.y + 46 + 4 + 26;
 
-// the ESM → CJS station (below the source card)
-const ESM = { x: 95, y: 405, w: 430, h: 96 } as const;
+// line 9: three cages
+const CAGES = [
+  { name: 'sandbox', x: 250, color: REQ_LIT },
+  { name: 'worker', x: 640, color: BAD },
+  { name: 'main thread', x: 1030, color: BAD },
+];
 
-// the socket-that-isn't (bottom center) and the bridge registry
-const SOCK = { cx: 700, y: 470, r: 46 } as const;
-const REG = { x: 850, y: 420, w: 300, h: 104 } as const;
-const SW_BADGE = { x: 1105, y: 300 } as const;
+const t = {
+  expects: v.on(0, 'expects'),
+  require: v.on(0, 'require'),
+  module: v.on(0, 'module'),
+  filename: v.on(0, 'filename'),
+  process: v.on(0, 'process'),
+  world: v.on(0, 'a whole world'),
+  L1: v.at(1),
+  builds: v.on(1, 'builds the world'),
+  wrapped: v.on(1, 'wrapped'),
+  hands: v.on(1, 'hands it'),
+  args: v.on(1, 'arguments'),
+  L2: v.at(2),
+  calls: v.on(2, 'calls require'),
+  L3: v.at(3),
+  packages: v.on(3, 'no folder of packages'),
+  stdlib: v.on(3, 'no standard library'),
+  table: v.on(3, 'table of shims'),
+  hand: v.on(3, 'hand-written'),
+  forty: v.on(3, 'more than forty'),
+  L4: v.at(4),
+  fsmod: v.on(4, 'filesystem module'),
+  shim: v.on(4, 'the shim you get'),
+  wired: v.on(4, 'wired straight'),
+  L5: v.at(5),
+  modules: v.on(5, 'as modules'),
+  pass: v.on(5, 'syntax-tree pass'),
+  rewrites: v.on(5, 'rewrites the imports'),
+  dynamic: v.on(5, 'even dynamic'),
+  serve: v.on(5, 'into calls'),
+  L6: v.at(6),
+  test: v.on(6, 'real test'),
+  listen: v.on(6, 'listen on port'),
+  p3000: v.on(6, 'port three thousand'),
+  L7: v.at(7),
+  socket: v.on(7, 'open a socket'),
+  cannot: v.on(7, 'This one cannot'),
+  becomes: v.on(7, 'listen quietly'),
+  registration: v.on(7, 'registration'),
+  portServer: v.on(7, 'The port and the server'),
+  bridge: v.on(7, 'bridge'),
+  L8: v.at(8),
+  note: v.on(8, 'a note goes out'),
+  worker: v.on(8, 'service worker'),
+  exists: v.on(8, 'port three thousand exists'),
+  sends: v.on(8, 'sends every'),
+  answers: v.on(8, 'bridge answers'),
+  e503: v.on(8, '503'),
+  L9: v.at(9),
+  question: v.on(9, 'One question left'),
+  sandbox: v.on(9, 'cross-origin sandbox'),
+  trust: v.on(9, 'for code you'),
+  aworker: v.on(9, 'A worker'),
+  main: v.on(9, 'main thread'),
+  shares: v.on(9, 'shares'),
+  refuse: v.on(9, 'Refuse'),
+  throws: v.on(9, 'throws'),
+  L10: v.at(10),
+  notEmu: v.on(10, 'not an emulation'),
+  good: v.on(10, 'good enough'),
+  tools: v.on(10, 'real tools'),
+  where: v.on(9, 'where does code run'),
+  next: v.on(10, 'next chapter'),
+};
 
-// the three cages (coda)
-const DOORS = [
-  { title: 'cross-origin sandbox', code: "sandbox: 'https://…'", note: 'untrusted code, fully isolated', color: colors.POSITIVE },
-  { title: 'web worker', code: 'useWorker: true', note: 'off the main thread', color: colors.ACCENT },
-  { title: 'main thread', code: 'dangerouslyAllowSameOrigin', note: 'trusted code only', color: colors.WARM },
-] as const;
-const DOOR_W = 300;
-const DOOR_GAP = 40;
-const DOORS_X0 = (STAGE_W - (DOOR_W * 3 + DOOR_GAP * 2)) / 2;
-const DOORS_Y = 210;
-
-// camera marks
-const CAM_WIDE: CameraState = CAMERA_HOME;
-// each mark frames its subject inside the 1280×720 stage and above the caption band (y < 630 on screen)
-const CAM_SRC: CameraState = { x: 282, y: 222, k: 1.45 }; // wrapper + source card
-const CAM_GRID: CameraState = { x: 652, y: 215, k: 1.08 }; // source card → shim grid
-const CAM_ESM: CameraState = { x: 282, y: 292, k: 1.25 }; // source card → rewrite station
-const CAM_SOCK: CameraState = { x: 665, y: 337, k: 1.05 }; // listen(3000) → socket → registry → SW badge
-
-// ---------------------------------------------------------------------------
-// Timeline (~88s, eleven beats).
-// ---------------------------------------------------------------------------
-
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_SRC, cameraInterp);
-
-  const srcU = tl.channel('srcU', 0); // source card
-  const noNodeU = tl.channel('noNodeU', 0); // "no Node here" strike
-  const pressU = tl.channel('pressU', 0); // the wrapper prints around it
-  const gridU = tl.channel('gridU', 0); // shim grid (windowed)
-  const countU = tl.channel('countU', 0); // "40+ modules" counter
-  const rayHttp = tl.channel('rayHttp', 0); // require('http') ray
-  const rayFs = tl.channel('rayFs', 0); // require('fs') ray
-  const line1Hot = tl.channel('line1Hot', 0); // source line highlights
-  const line2Hot = tl.channel('line2Hot', 0);
-  const line4Hot = tl.channel('line4Hot', 0);
-  const esmU = tl.channel('esmU', 0); // the acorn rewrite station
-  const sockU = tl.channel('sockU', 0); // dashed socket draws
-  const sockFade = tl.channel('sockFade', 0); // …then dissolves
-  const regRowU = tl.channel('regRowU', 0); // registry panel + row
-  const pingU = tl.channel('pingU', 0); // server-registered → SW badge
-  const swU = tl.channel('swU', 0);
-  const dimU = tl.channel('dimU', 0); // machine dims for the coda
-  const doorU = tl.channel('doorU', 0); // three cages (windowed)
-  const rejectU = tl.channel('rejectU', 0); // the bare call bounces
-  const closeU = tl.channel('closeU', 0);
-
-  // — beat 1 · code with expectations —
-  tl.caption({
-    at: 0.5,
-    dur: 6.6,
-    text: "You have Node code, and no Node. You can't just evaluate it — it expects require, module, filename, process: a whole world the browser never provides.",
-  });
-  tl.tween(srcU, 1, { at: 0.8, dur: 0.9, ease: ease.enter });
-  tl.tween(noNodeU, 1, { at: 3.6, dur: 0.8, ease: ease.draw });
-  tl.hold(7.1, 0.5);
-
-  // — beat 2 · the wrapper press —
-  tl.caption({
-    at: 7.6,
-    dur: 6.2,
-    text: 'So the runtime builds the world around the code. Every module gets wrapped in a function that hands it that entire world as arguments.',
-  });
-  tl.tween(noNodeU, 0, { at: 7.8, dur: 0.7, ease: ease.move });
-  tl.tween(pressU, 1, { at: 8.6, dur: 1.6, ease: ease.draw });
-  tl.hold(13.8, 0.5);
-
-  // — beat 3 · require fires —
-  tl.caption({
-    at: 14.3,
-    dur: 3.6,
-    text: 'Now watch what happens when the code calls require.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 14.4, dur: 1.3, ease: ease.move });
-  tl.tween(line1Hot, 1, { at: 15.6, dur: 0.5, ease: ease.pop });
-  tl.hold(17.9, 0.4);
-
-  // — beat 4 · the shim table —
-  tl.caption({
-    at: 18.3,
-    dur: 6.4,
-    text: 'There is no folder of packages on disk, and no standard library underneath. The name is looked up in a table of shims — hand-written stand-ins, more than forty of them.',
-  });
-  tl.tween(cam, CAM_GRID, { at: 18.5, dur: 1.3, ease: ease.move });
-  tl.tween(gridU, 1, { at: 18.9, dur: 2.6, ease: ease.linear });
-  tl.tween(countU, 1, { at: 21.9, dur: 0.6, ease: ease.pop });
-  tl.tween(rayHttp, 1, { at: 22.7, dur: 1.2, ease: ease.draw });
-  tl.hold(25.1, 0.4);
-
-  // — beat 5 · fs answers —
-  tl.caption({
-    at: 25.5,
-    dur: 5.6,
-    text: 'Ask for the filesystem module, and the shim you get is wired straight into the in-memory tree from last chapter.',
-  });
-  tl.tween(line1Hot, 0, { at: 25.6, dur: 0.5, ease: ease.move });
-  tl.tween(rayHttp, 0, { at: 25.6, dur: 0.6, ease: ease.move });
-  tl.tween(line2Hot, 1, { at: 26.2, dur: 0.5, ease: ease.pop });
-  tl.tween(rayFs, 1, { at: 26.9, dur: 1.2, ease: ease.draw });
-  tl.hold(31.5, 0.4);
-
-  // — beat 6 · modules become requires —
-  tl.caption({
-    at: 31.9,
-    dur: 6.0,
-    text: 'Modern code arrives as modules, not requires. A syntax-tree pass rewrites the imports — even dynamic ones — into calls the wrapper knows how to serve.',
-  });
-  tl.tween(line2Hot, 0, { at: 32.0, dur: 0.5, ease: ease.move });
-  tl.tween(rayFs, 0, { at: 32.0, dur: 0.6, ease: ease.move });
-  tl.tween(cam, CAM_ESM, { at: 32.1, dur: 1.3, ease: ease.move });
-  tl.tween(esmU, 1, { at: 32.8, dur: 1.0, ease: ease.enter });
-  tl.hold(38.3, 0.5);
-
-  // — beat 7 · the test —
-  tl.caption({
-    at: 38.8,
-    dur: 4.6,
-    text: 'Then the impression gets put to its real test. The code asks to listen on port three thousand.',
-  });
-  tl.tween(cam, CAM_SOCK, { at: 39.0, dur: 1.3, ease: ease.move });
-  tl.tween(esmU, 0.15, { at: 39.0, dur: 0.8, ease: ease.move });
-  tl.tween(line4Hot, 1, { at: 39.6, dur: 0.5, ease: ease.pop });
-  tl.tween(sockU, 1, { at: 40.4, dur: 1.4, ease: ease.draw });
-  tl.hold(43.8, 0.4);
-
-  // — beat 8 · listen is a Map.set —
-  tl.caption({
-    at: 44.2,
-    dur: 6.6,
-    text: 'A real runtime would open a socket here. This one cannot — so listen quietly becomes a registration. The port and the server go into the bridge as a map entry.',
-  });
-  tl.tween(sockFade, 1, { at: 45.2, dur: 1.6, ease: ease.move });
-  tl.tween(regRowU, 1, { at: 46.4, dur: 1.2, ease: ease.draw });
-  tl.hold(51.2, 0.4);
-
-  // — beat 9 · the announcement —
-  tl.caption({
-    at: 51.6,
-    dur: 5.2,
-    text: 'And a note goes out to the service worker: port three thousand exists now. Route accordingly.',
-  });
-  tl.tween(swU, 1, { at: 51.9, dur: 0.7, ease: ease.enter });
-  tl.tween(pingU, 1, { at: 52.7, dur: 1.6, ease: ease.linear });
-  tl.hold(57.2, 0.5);
-
-  // — beat 10 · the three cages —
-  tl.caption({
-    at: 57.7,
-    dur: 7.6,
-    text: 'One question left: where does untrusted code actually run? You choose the cage — a cross-origin sandbox, a web worker, or, if you insist, the main thread itself. Refuse to choose, and the factory throws.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 57.9, dur: 1.3, ease: ease.move });
-  tl.tween(dimU, 1, { at: 58.0, dur: 1.1, ease: ease.move });
-  tl.tween(doorU, 1, { at: 59.0, dur: 2.6, ease: ease.linear });
-  tl.tween(rejectU, 1, { at: 63.2, dur: 0.9, ease: ease.pop });
-  tl.hold(65.7, 0.4);
-
-  // — beat 11 · the closer —
-  tl.caption({
-    at: 66.1,
-    dur: 6.2,
-    text: "It's an impression, not an emulation. But it's good enough that real tools fall for it — and next chapter, a real dev server does.",
-  });
-  tl.tween(rejectU, 0, { at: 66.3, dur: 0.6, ease: ease.move });
-  tl.tween(doorU, 0.12, { at: 67.0, dur: 1.0, ease: ease.move });
-  tl.tween(closeU, 1, { at: 67.8, dur: 0.9, ease: ease.enter });
-  tl.hold(71.7, 1.4);
-
-  return {
-    tl,
-    cam,
-    srcU,
-    noNodeU,
-    pressU,
-    gridU,
-    countU,
-    rayHttp,
-    rayFs,
-    line1Hot,
-    line2Hot,
-    line4Hot,
-    esmU,
-    sockU,
-    sockFade,
-    regRowU,
-    pingU,
-    swU,
-    dimU,
-    doorU,
-    rejectU,
-    closeU,
-  };
+  voice.captions(tl);
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
+  return { tl, clock };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render — pure function of the sampled state.
-// ---------------------------------------------------------------------------
+/** the capsule's left edge: centred, or moved left to share the stage */
+function capX(T: number): number {
+  const left = win(T, t.L2 - 0.1, 1.0, ease.move);
+  const back = win(T, t.L6 - 0.1, 1.0, ease.move);
+  const left2 = win(T, t.cannot, 1.0, ease.move);
+  const centre = 640 - CAP_W / 2;
+  return lerp(lerp(lerp(centre, 50, left), centre, back), 50, left2);
+}
 
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const srcU = s.get(scene.srcU);
-  const noNodeU = s.get(scene.noNodeU);
-  const pressU = s.get(scene.pressU);
-  const gridU = s.get(scene.gridU);
-  const countU = s.get(scene.countU);
-  const rayHttp = s.get(scene.rayHttp);
-  const rayFs = s.get(scene.rayFs);
-  const lineHot = [s.get(scene.line1Hot), s.get(scene.line2Hot), 0, s.get(scene.line4Hot)];
-  const esmU = s.get(scene.esmU);
-  const sockU = s.get(scene.sockU);
-  const sockFade = s.get(scene.sockFade);
-  const regRowU = s.get(scene.regRowU);
-  const pingU = s.get(scene.pingU);
-  const swU = s.get(scene.swU);
-  const dimU = s.get(scene.dimU);
-  const doorU = s.get(scene.doorU);
-  const rejectU = s.get(scene.rejectU);
-  const closeU = s.get(scene.closeU);
-  // the machine dims for the cages, then clears completely behind the closer
-  const machineOp = (1 - dimU) * (1 - closeU);
-  // the shim grid leaves with the camera's pan to the rewrite station: it fades across the pan, then stays gone
-  const gridFade = s.get(scene.esmU) > 0 ? 0 : clamp01((cam.x - CAM_SRC.x) / (CAM_GRID.x - CAM_SRC.x));
+  const T = s.get(scene.clock);
+  const bob = Math.sin(T * 2.2) * 3;
 
-  const httpCell = shimPos(SHIM_HTTP);
-  const fsCell = shimPos(SHIM_FS);
-  const srcRight = { x: SRC.x + SRC.w, y: SRC.y + 34 };
-  const srcRight2 = { x: SRC.x + SRC.w, y: SRC.y + 62 };
-
-  // the server-registered ping: registry → SW badge
-  const pingP = {
-    x: lerp(REG.x + REG.w / 2, SW_BADGE.x, pingU),
-    y: lerp(REG.y, SW_BADGE.y + 30, pingU),
+  // ── the capsule ──
+  const X0 = capX(T);
+  const drift = Math.sin(T * 0.8) * 4;
+  const fullOut = 1 - win(T, t.L8, 0.6);
+  const shell = win(T, t.builds - 0.1, 1.2, ease.move);
+  const headOp = win(T, t.wrapped - 0.2, 0.7);
+  const codeIn = win(T, 0, 0.6);
+  const exTag = Math.min(win(T, 0.3, 0.5), fullOut);
+  const redOf: Record<string, number> = {
+    require: win(T, t.require - 0.05, 0.3),
+    module: win(T, t.module - 0.05, 0.3),
+    filename: win(T, t.filename - 0.05, 0.3),
+    process: win(T, t.process - 0.05, 0.3),
   };
+  const paramLit = (i: number) => win(T, t.hands - 0.1 + i * 0.24, 0.3);
+  const greenOf = (k: string) => paramLit(PARAM_OF[k] ?? 0);
+  const noneLbl = span(T, t.world - 0.1, t.L1 + 1.2);
+  const reqGlow = blip(T, t.calls - 0.1, 1.4) + blip(T, t.calls + 0.9, 1.2);
+  const listenLit = win(T, t.listen - 0.1, 0.4) * (1 - win(T, t.L8, 0.5));
+  const portPulse = blip(T, t.p3000 - 0.05, 0.9) + blip(T, t.p3000 + 0.8, 0.9);
+  const qMark = span(T, t.test - 0.1, t.L7 + 0.6);
+  const serveLit = blip(T, t.serve, 1.6);
+
+  // capsule frame: from a plain card around the code to the full shell
+  const top = lerp(204, 92, shell);
+  const bot = lerp(LINE_Y(4) + 34, LINE_Y(4) + 76, shell);
+
+  // compact capsule (lines 9-10)
+  const compact = win(T, t.question - 0.1, 1.0, ease.move);
+  const toMid = win(T, t.notEmu + 0.2, 1.0, ease.move);
+  const bigQ = Math.min(win(T, t.where - 0.1, 0.5, ease.pop), 1 - win(T, t.sandbox - 0.2, 0.4));
+  const cBox = {
+    x: lerp(380, 110, toMid),
+    y: lerp(lerp(560, 64, compact), 160, toMid),
+    w: lerp(520, 660, toMid),
+    h: lerp(116, 160, toMid),
+  };
+  const throwWob = T > t.refuse && T < t.throws + 0.8 ? Math.sin((T - t.refuse) * 28) * 6 * (1 - clamp01((T - t.throws) / 0.8)) : 0;
+
+  // ── line 2–4: require, the shims, fs ──
+  const tokFly = win(T, t.calls + 0.3, 1.0, ease.move);
+  const tokIn = win(T, t.table + 0.6, 0.9, ease.move);
+  const tokOp = Math.min(win(T, t.calls + 0.3, 0.3), 1 - win(T, t.table + 1.2, 0.3));
+  const strike1 = span(T, t.packages - 0.1, t.table - 0.4);
+  const strike2 = span(T, t.stdlib - 0.1, t.table - 0.4);
+  const gridP = win(T, t.table - 0.05, 1.4, ease.linear);
+  const gridOut = 1 - win(T, t.shim, 0.6);
+  const fsOut = 1 - win(T, t.L5, 0.5);
+  const counter = Math.min(win(T, t.forty - 0.1, 0.5, ease.pop), 1 - win(T, t.L4 + 1.4, 0.4));
+  const shimLbl = Math.min(win(T, t.table + 0.2, 0.5), 1 - win(T, t.L4 + 1.4, 0.4));
+  const handLbl = Math.min(win(T, t.hand - 0.1, 0.5), 1 - win(T, t.L4 + 1.4, 0.4));
+  const fsLit = win(T, t.fsmod - 0.1, 0.4);
+  const fsMove = win(T, t.shim - 0.1, 0.9, ease.move);
+  const wire = win(T, t.wired - 0.1, 0.8, ease.draw);
+  const treeIn = win(T, t.wired + 0.3, 1.0, ease.linear);
+
+  // ── line 5: the rewrite ──
+  const rwOut = 1 - win(T, t.L6, 0.5);
+  const inputs = Math.min(win(T, t.modules - 0.1, 0.5), rwOut);
+  const astIn = Math.min(win(T, t.pass - 0.1, 0.6, ease.pop), rwOut);
+  const r1 = win(T, t.rewrites - 0.1, 1.2, ease.move);
+  const r2 = win(T, t.dynamic - 0.1, 1.2, ease.move);
+
+  // ── line 7: no socket; listen becomes a row ──
+  const sock = span(T, t.socket - 0.1, t.cannot - 0.3);
+  const regTok = win(T, t.becomes - 0.05, 1.0, ease.move);
+  const regDrop = win(T, t.bridge - 0.05, 0.7, ease.move);
+  const regOp = Math.min(win(T, t.becomes - 0.05, 0.3), 1 - win(T, t.bridge + 0.4, 0.3));
+  const regLbl = span(T, t.registration - 0.1, t.L8 + 1.0);
+  const mapOp = Math.min(win(T, t.bridge - 0.1, 0.5), 1 - win(T, t.L9, 0.5));
+  const row3000 = win(T, t.bridge + 0.3, 0.4);
+
+  // ── line 8: the note, and two requests ──
+  const gateOp = Math.min(win(T, t.L8, 0.6), 1 - win(T, t.L9, 0.5));
+  const noteP = win(T, t.note, 1.2, ease.move);
+  const noteOp = span(T, t.note, t.note + 1.3, 0.2, 0.3);
+  const pad = Math.min(win(T, t.exists - 0.1, 0.4, ease.pop), gateOp);
+  const passLbl = span(T, t.sends + 0.2, t.L9 + 0.2);
+  const reqP = win(T, t.sends - 0.1, 2.3, ease.move);
+  const reqOp = Math.min(win(T, t.sends - 0.1, 0.3), 1 - win(T, t.L9, 0.5));
+  const ok3000 = win(T, t.answers - 0.05, 0.4);
+  const bad4000 = win(T, t.e503 - 0.1, 0.4);
+
+  // ── line 9: cages ──
+  const cageIn = [t.sandbox, t.aworker, t.main].map((a) => win(T, a - 0.1, 0.7, ease.move));
+  const cageOut = win(T, t.notEmu, 0.9, ease.move);
+  const trustLbl = win(T, t.trust - 0.1, 0.5) * (1 - cageOut);
+  const sameLbl = win(T, t.shares - 0.1, 0.5) * (1 - cageOut);
+  const thrown = Math.min(win(T, t.throws - 0.1, 0.4, ease.pop), 1 - win(T, t.L10, 0.4));
+
+  // ── line 10 ──
+  const tools = win(T, t.good - 0.1, 1.8, ease.linear);
+  const nextBox = win(T, t.next - 0.1, 0.6, ease.move);
+
+  const capOp = Math.min(codeIn, fullOut);
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        <g opacity={machineOp}>
-          {/* the wrapper — prints around the source card */}
-          <g opacity={pressU}>
-            <rect
-              x={SRC.x - 22}
-              y={SRC.y - WRAP_PAD_TOP}
-              width={SRC.w + 44}
-              height={SRC.h + WRAP_PAD_TOP + WRAP_PAD_BOT}
-              rx={14}
-              fill="none"
-              stroke={colors.SECONDARY}
-              strokeWidth={1.6}
-            />
-            {WRAP_TOP.map((line, i) => (
-              <text key={i} x={SRC.x - 6} y={SRC.y - WRAP_PAD_TOP + 22 + i * 20} fill={colors.SECONDARY} fontSize={14} fontFamily={MONO}>
-                {line}
-              </text>
-            ))}
-            <text x={SRC.x - 6} y={SRC.y + SRC.h + 24} fill={colors.SECONDARY} fontSize={14} fontFamily={MONO}>
-              {WRAP_BOT}
-            </text>
-            <text x={SRC.x + SRC.w + 30} y={SRC.y - WRAP_PAD_TOP + 22} fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-              runtime.ts
-            </text>
-          </g>
+    <g>
+      <CastDefs uid={UID} />
+      <defs>
+        <linearGradient id={`${UID}-cap`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#16221a" />
+          <stop offset="1" stopColor="#0f1612" />
+        </linearGradient>
+      </defs>
 
-          {/* the source card */}
-          <g opacity={srcU}>
-            <rect x={SRC.x} y={SRC.y} width={SRC.w} height={SRC.h} rx={10} fill={colors.PANEL} stroke={colors.GRID} />
-            <text x={SRC.x + 16} y={SRC.y - 10} fill={colors.MUTED} fontSize={13} fontFamily={MONO} opacity={1 - pressU}>
-              server.js
-            </text>
-            {SRC_LINES.map((line, i) => (
-              <g key={i}>
-                {lineHot[i] > 0.02 && (
-                  <rect x={SRC.x + 8} y={SRC.y + 16 + i * 34} width={SRC.w - 16} height={28} rx={6} fill={colors.WARM} opacity={0.14 * lineHot[i]} />
-                )}
-                <text
-                  x={SRC.x + 16}
-                  y={SRC.y + 36 + i * 34}
-                  fill={lineHot[i] > 0.3 ? colors.WARM : colors.TEXT}
-                  fontSize={14}
-                  fontFamily={MONO}
-                >
-                  {line}
+      {/* ── the capsule: card, shell, header, code ── */}
+      {capOp > 0.01 && (
+        <g opacity={capOp} transform={`translate(0 ${drift})`}>
+          <rect x={X0 - 6} y={top - 6} width={CAP_W + 12} height={bot - top + 12} rx={28} fill={rgba(REQ_LIT, 0.05 * shell)} />
+          <rect x={X0} y={top} width={CAP_W} height={bot - top} rx={24} fill={shell > 0.5 ? `url(#${UID}-cap)` : '#141a22'} stroke={mix('#4a515c', REQ_LIT, shell)} strokeWidth={2 + shell * 2} />
+          <path d={`M ${X0 + 28} ${top + 2} L ${X0 + CAP_W - 28} ${top + 2}`} stroke="rgba(255,255,255,0.16)" strokeWidth={2} />
+          {headOp > 0.01 &&
+            HEAD.map((h, l) => {
+              // the line, split around the parameters it holds, each parameter its own coloured span
+              const parts: { text: string; param: number }[] = [];
+              let rest = h;
+              while (rest.length) {
+                let best = -1;
+                let at = rest.length;
+                PARAMS.forEach((p, i) => {
+                  const k = rest.search(new RegExp(`\\${p}(?![A-Za-z])`));
+                  if (k >= 0 && k < at) {
+                    at = k;
+                    best = i;
+                  }
+                });
+                if (best < 0) {
+                  parts.push({ text: rest, param: -1 });
+                  break;
+                }
+                if (at > 0) parts.push({ text: rest.slice(0, at), param: -1 });
+                parts.push({ text: PARAMS[best], param: best });
+                rest = rest.slice(at + PARAMS[best].length);
+              }
+              return (
+                <text key={l} x={X0 + 24} y={HEAD_Y(l)} fontSize={HEAD_SIZE} fontFamily={mono} fontWeight={600} fill={DIM} opacity={headOp} dominantBaseline="middle" xmlSpace="preserve">
+                  {parts.map((pt, k) => {
+                    if (pt.param < 0) return <tspan key={k}>{pt.text}</tspan>;
+                    const u = clamp01(paramLit(pt.param) * (1 - 0.5 * win(T, t.L2 + 0.5, 1.0)) + (pt.param === 1 || pt.param === 8 ? serveLit : 0));
+                    return (
+                      <tspan key={k} fill={mix(DIM, '#b8ffb8', u)} fontWeight={u > 0.3 ? 800 : 600}>
+                        {pt.text}
+                      </tspan>
+                    );
+                  })}
                 </text>
-              </g>
-            ))}
-          </g>
-
-          {/* "no Node here" strike */}
-          <g opacity={noNodeU}>
-            <rect x={SRC.x + 17} y={SRC.y + SRC.h + 28} width={340} height={34} rx={8} fill={colors.BG} stroke={colors.NEGATIVE} />
-            <text x={SRC.x + 187} y={SRC.y + SRC.h + 50} textAnchor="middle" fill={colors.NEGATIVE} fontSize={14}>
-              no process · no require · no sockets
-            </text>
-          </g>
-
-          {/* the shim grid */}
-          {gridFade > 0.01 && (
-            <g opacity={gridFade}>
-              {SHIMS.map((name, i) => {
-                const u = clamp01(gridU * (SHIMS.length + 2) - i);
-                if (u <= 0) return null;
-                const p = shimPos(i);
-                const hot = (i === SHIM_HTTP && rayHttp > 0.6) || (i === SHIM_FS && rayFs > 0.6);
-                return (
-                  <g key={name} opacity={u}>
-                    <rect
-                      x={p.x - GRID.cellW / 2}
-                      y={p.y - GRID.cellH / 2}
-                      width={GRID.cellW}
-                      height={GRID.cellH}
-                      rx={9}
-                      fill={colors.PANEL}
-                      stroke={hot ? colors.WARM : colors.GRID}
-                      strokeWidth={hot ? 2.2 : 1.2}
-                    />
-                    <text x={p.x} y={p.y + 5} textAnchor="middle" fill={hot ? colors.WARM : colors.TEXT} fontSize={14} fontFamily={MONO}>
-                      {name}
-                    </text>
-                  </g>
-                );
-              })}
-              <g opacity={countU}>
-                {/* left-aligned under the grid so it clears the server-registered label near the SW badge */}
-                <text x={GRID.x0} y={GRID.y0 + 3 * (GRID.cellH + GRID.gapY) + 16} fill={colors.MUTED} fontSize={14}>
-                  … 40+ shimmed modules
-                </text>
-                <text x={GRID.x0 + 2 * (GRID.cellW + GRID.gapX)} y={GRID.y0 - 24} textAnchor="middle" fill={colors.MUTED} fontSize={14} fontFamily={MONO}>
-                  {"require(name) → shims[name]"}
-                </text>
-              </g>
-            </g>
-          )}
-
-          {/* require rays */}
-          <Connection from={srcRight} to={{ x: httpCell.x - GRID.cellW / 2, y: httpCell.y }} u={rayHttp} color={colors.WARM} />
-          <Connection from={srcRight2} to={{ x: fsCell.x - GRID.cellW / 2, y: fsCell.y }} u={rayFs} color={colors.POSITIVE} />
-          {/* the fs answer names its target above the cell, clear of the ray and the grid header */}
-          <text x={fsCell.x} y={GRID.y0 - 8} textAnchor="middle" fill={colors.POSITIVE} fontSize={14} fontFamily={MONO} opacity={clamp01(rayFs * 2)}>
-            → VirtualFS
-          </text>
-
-          {/* the acorn rewrite station */}
-          <g opacity={esmU}>
-            <rect x={ESM.x} y={ESM.y} width={ESM.w} height={ESM.h} rx={10} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.3} />
-            <text x={ESM.x + 16} y={ESM.y - 10} fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-              acorn AST · code-transforms.ts
-            </text>
-            <text x={ESM.x + 16} y={ESM.y + 32} fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-              {"import x from 'y'  →  const x = require('y')"}
-            </text>
-            <text x={ESM.x + 16} y={ESM.y + 64} fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-              {'import(  →  __dynamicImport('}
-            </text>
-          </g>
-
-          {/* the socket that isn't */}
-          <g opacity={sockU * (1 - sockFade)}>
-            <circle cx={SOCK.cx} cy={SOCK.y} r={SOCK.r} fill="none" stroke={colors.WARM} strokeWidth={2} strokeDasharray="6 6" />
-            <text x={SOCK.cx} y={SOCK.y - 4} textAnchor="middle" fill={colors.WARM} fontSize={14} fontFamily={MONO}>
-              socket
-            </text>
-            <text x={SOCK.cx} y={SOCK.y + 16} textAnchor="middle" fill={colors.WARM} fontSize={14} fontFamily={MONO}>
-              :3000
-            </text>
-          </g>
-          {sockU > 0.1 && sockFade > 0.05 && sockFade < 0.98 && (
-            <text x={SOCK.cx} y={SOCK.y + 5} textAnchor="middle" fill={colors.MUTED} fontSize={14} opacity={Math.sin(Math.PI * sockFade)}>
-              never opens
+              );
+            })}
+          {headOp > 0.01 && (
+            <text x={X0 + 24} y={LINE_Y(4) + 46} fontSize={HEAD_SIZE} fontFamily={mono} fontWeight={600} fill={DIM} opacity={headOp} dominantBaseline="middle">
+              {'})'}
             </text>
           )}
-
-          {/* the bridge registry */}
-          <g opacity={regRowU}>
-            <rect x={REG.x} y={REG.y} width={REG.w} height={REG.h} rx={12} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.4} />
-            <text x={REG.x + 18} y={REG.y + 28} fill={colors.TEXT} fontSize={14} fontWeight={600}>
-              ServerBridge registry
-            </text>
-            <text x={REG.x + 18} y={REG.y + 52} fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-              setServerListenCallback →
-            </text>
-            <rect x={REG.x + 14} y={REG.y + 62} width={REG.w - 28} height={30} rx={7} fill={colors.BG} stroke={colors.ACCENT} opacity={0.9} />
-            <text x={REG.x + 26} y={REG.y + 82} fill={colors.ACCENT} fontSize={14} fontFamily={MONO}>
-              {'servers.set(3000, server)'}
-            </text>
-          </g>
-          <Connection
-            from={{ x: SOCK.cx + SOCK.r + 6, y: SOCK.y }}
-            to={{ x: REG.x - 6, y: REG.y + REG.h / 2 }}
-            u={regRowU}
-            color={colors.ACCENT}
-            dashed
-          />
-
-          {/* the SW badge + the announcement ping */}
-          <NodeBadge x={SW_BADGE.x} y={SW_BADGE.y} w={130} h={54} label="__sw__.js" sublabel="doorman" color={colors.WARM} u={swU} glow={pingU > 0.9 ? 1 : 0} />
-          {pingU > 0 && pingU < 1 && (
-            <g>
-              <circle cx={pingP.x} cy={pingP.y} r={7} fill={colors.WARM} stroke={colors.BG} strokeWidth={1.5} />
-              {/* the label sits under the badge, clear of its text, and follows the ping in */}
-              <text x={SW_BADGE.x + 130} y={SW_BADGE.y + 54 + 24} textAnchor="end" fill={colors.WARM} fontSize={14} fontFamily={MONO} opacity={clamp01(pingU * 4)}>
-                {'server-registered {port: 3000}'}
-              </text>
-            </g>
+          {CODE.map((segs, l) => {
+            const y = LINE_Y(l);
+            const lineLit = l === 4 ? listenLit : 0;
+            return (
+              <g key={l}>
+                {lineLit > 0.01 && <rect x={X0 + 12} y={y - 20} width={CAP_W - 24} height={40} rx={8} fill={rgba(GATE, 0.16 * lineLit)} stroke={rgba(GATE_LIT, 0.6 * lineLit)} strokeWidth={1.5} />}
+                {l === 0 && reqGlow > 0.01 && <rect x={X0 + 12} y={y - 20} width={CAP_W - 24} height={40} rx={8} fill={rgba(REQ_LIT, 0.14 * clamp01(reqGlow))} />}
+                <text x={X0 + 36} y={y} fontSize={CODE_SIZE} fontFamily={mono} fontWeight={600} fill={INK} dominantBaseline="middle" xmlSpace="preserve">
+                  {segs.map((sg, k) => {
+                    let fill = INK;
+                    let under = false;
+                    let weight = 600;
+                    if (sg.kind && sg.kind !== 'port') {
+                      const red = redOf[sg.kind];
+                      const green = greenOf(sg.kind);
+                      fill = mix(mix(INK, BAD, red), REQ_LIT, green);
+                      under = Math.max(red, green) > 0.5;
+                      if (under) weight = 800;
+                      if (sg.kind === 'require' && reqGlow > 0.01) fill = mix(fill, '#eaffea', clamp01(reqGlow));
+                    }
+                    if (sg.kind === 'port') {
+                      const u = Math.max(listenLit, clamp01(portPulse));
+                      fill = mix(INK, GATE_LIT, u);
+                      if (u > 0.3) weight = 800;
+                    }
+                    return (
+                      <tspan key={k} fill={fill} fontWeight={weight} textDecoration={under ? 'underline' : undefined}>
+                        {sg.text}
+                      </tspan>
+                    );
+                  })}
+                </text>
+              </g>
+            );
+          })}
+          {qMark > 0.01 && (
+            <Txt x={X0 + CAP_W - 70} y={LINE_Y(4) - 2 - bob} size={56} color={GATE_LIT} weight={800} opacity={qMark}>
+              ?
+            </Txt>
           )}
         </g>
+      )}
+      <Example x={X0 + CAP_W} y={top - 26} anchor="end" opacity={exTag} />
+      <Txt x={640} y={530} size={30} color={BAD} weight={700} opacity={noneLbl}>
+        none of these exist in a browser
+      </Txt>
 
-        {/* the three cages — the question the caption asks, answered by a choice of cage */}
-        <text x={STAGE_W / 2} y={DOORS_Y - 22} textAnchor="middle" fill={colors.MUTED} fontSize={15} opacity={clamp01(doorU * 2) * (1 - closeU)}>
-          where can untrusted code run?
-        </text>
-        {DOORS.map((d, i) => {
-          const u = clamp01(doorU * 3 - i);
-          if (u <= 0) return null;
-          const x = DOORS_X0 + i * (DOOR_W + DOOR_GAP);
+      {/* ── line 2–3: the require token, what isn't there, and the table of shims ── */}
+      {tokOp > 0.01 && (() => {
+        const sx = X0 + 36 + 11 * CW + 3.5 * CW;
+        const sy = LINE_Y(0);
+        let x = lerp(sx, 1000, tokFly);
+        let y = lerp(sy, 360, tokFly);
+        const [fx, fy] = cellXY(0);
+        x = lerp(x, fx, tokIn);
+        y = lerp(y, fy, tokIn);
+        return <Envelope x={x} y={y + bob * (1 - tokIn)} label="require('fs')" size={24} uid={UID} opacity={tokOp} scale={lerp(lerp(0.85, 1, tokFly), 0.75, tokIn)} />;
+      })()}
+      <g opacity={strike1}>
+        <Txt x={1000} y={190} size={34} color={SOFT} weight={600}>packages on disk</Txt>
+        <Strike x1={860} x2={1140} y={192} u={win(T, t.packages + 0.5, 0.5, ease.draw)} />
+      </g>
+      <g opacity={strike2}>
+        <Txt x={1000} y={256} size={34} color={SOFT} weight={600}>standard library</Txt>
+        <Strike x1={866} x2={1134} y={258} u={win(T, t.stdlib + 0.6, 0.5, ease.draw)} />
+      </g>
+      {gridP > 0.01 &&
+        Array.from({ length: 40 }, (_, i) => {
+          const u = stag(gridP, i, 40, 6);
+          if (u <= 0.01) return null;
+          const isFs = i === 0;
+          const op = isFs ? Math.min(u, fsOut) : Math.min(u, gridOut);
+          if (op <= 0.01) return null;
+          let [x, y] = cellXY(i);
+          let sc = 1;
+          if (isFs) {
+            x = lerp(x, 860, fsMove);
+            y = lerp(y, 178, fsMove);
+            sc = lerp(1, 1.5, fsMove);
+          }
+          const w = GRID.w * sc;
+          const h = GRID.h * sc;
+          const lit = isFs ? fsLit : 0;
           return (
-            <g key={d.title} opacity={u * (1 - closeU)}>
-              <rect x={x} y={DOORS_Y - 12 * (1 - u)} width={DOOR_W} height={190} rx={14} fill={colors.PANEL} stroke={d.color} strokeWidth={1.5} />
-              <rect x={x + 22} y={DOORS_Y + 24} width={44} height={70} rx={6} fill="none" stroke={d.color} strokeWidth={1.6} />
-              <circle cx={x + 56} cy={DOORS_Y + 60} r={3} fill={d.color} />
-              <text x={x + 84} y={DOORS_Y + 44} fill={colors.TEXT} fontSize={16} fontWeight={650}>
-                {d.title}
-              </text>
-              <text x={x + 84} y={DOORS_Y + 68} fill={colors.MUTED} fontSize={13}>
-                {d.note}
-              </text>
-              <text x={x + 22} y={DOORS_Y + 136} fill={d.color} fontSize={14} fontFamily={MONO}>
-                {d.code}
-              </text>
-              <text x={x + 22} y={DOORS_Y + 162} fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-                create-runtime.ts
-              </text>
+            <g key={i} opacity={op} transform={`translate(0 ${(1 - u) * 10})`}>
+              <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={6} fill={mix('#1d1a2e', '#2a4a2a', lit)} stroke={mix(VIOLET, REQ_LIT, lit)} strokeWidth={1.5 + lit * 1.5} strokeOpacity={0.85} />
+              {i < NAMES.length ? (
+                <Txt x={x} y={y + 1} size={20 * sc} color="#ffffff" font={mono} weight={700}>
+                  {NAMES[i]}
+                </Txt>
+              ) : (
+                <rect x={x - w * 0.28} y={y - 2} width={w * (0.3 + ((i * 37) % 5) * 0.06)} height={4} rx={2} fill={rgba(VIOLET, 0.55)} />
+              )}
             </g>
           );
         })}
+      <Txt x={850} y={128} size={80} color="#ffffff" weight={800} opacity={counter}>
+        40+
+      </Txt>
+      <Txt x={930} y={112} size={28} color={VIOLET} weight={700} anchor="start" opacity={shimLbl}>
+        shimmed modules
+      </Txt>
+      <Txt x={930} y={146} size={24} color={SOFT} weight={500} anchor="start" opacity={handLbl}>
+        = hand-written stand-ins
+      </Txt>
 
-        {/* the bare call bounces */}
-        <g opacity={rejectU}>
-          <rect x={400} y={452} width={440} height={64} rx={10} fill={colors.BG} stroke={colors.NEGATIVE} strokeWidth={1.6} />
-          <text x={620} y={478} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-            createRuntime(vfs) — no cage chosen
-          </text>
-          <text x={620} y={502} textAnchor="middle" fill={colors.NEGATIVE} fontSize={14} fontFamily={MONO}>
-            {"✗ throws: 'almostnode: For security…'"}
-          </text>
+      {/* ── line 4: fs, wired into the memory tree ── */}
+      <Txt x={960} y={178} size={28} color={REQ_LIT} weight={700} anchor="start" opacity={Math.min(win(T, t.shim, 0.5), fsOut)}>
+        fs shim
+      </Txt>
+      {wire > 0.01 && fsOut > 0.01 && (
+        <g opacity={fsOut}>
+          <line x1={860} y1={200} x2={lerp(860, MT.root[0], wire)} y2={lerp(200, MT.root[1] - 26, wire)} stroke={REQ_LIT} strokeWidth={6} strokeLinecap="round" />
+          <Chip x={930} y={248} text="readFile → vfs.readFileSync" size={22} rim={REQ_LIT} opacity={win(T, t.wired + 0.4, 0.5)} />
         </g>
+      )}
+      {treeIn > 0.01 && fsOut > 0.01 && (
+        <g opacity={fsOut}>
+          {Object.entries(MT_PARENT).map(([id, p], i) => (
+            <Branch key={id} a={MT[p]} b={MT[id]} u={stag(treeIn, i + 1, 6, 1.5)} />
+          ))}
+          <Hub x={MT.root[0]} y={MT.root[1]} r={24 * ease.pop(stag(treeIn, 0, 6, 1.5))} uid={UID} lit={blip(T, t.wired + 0.9, 1)} />
+          <Hub x={MT.src[0]} y={MT.src[1]} r={21 * ease.pop(stag(treeIn, 1, 6, 1.5))} uid={UID} />
+          {(['index', 'main', 'app', 'style'] as const).map((id, i) => (
+            <Tile key={id} x={MT[id][0]} y={MT[id][1]} s={34 * ease.pop(stag(treeIn, i + 2, 6, 1.5))} uid={UID} />
+          ))}
+          <Txt x={1110} y={446} size={26} color={INK} weight={600} opacity={win(T, t.wired + 1.0, 0.5)}>
+            memory tree
+          </Txt>
+        </g>
+      )}
 
-        {/* the closer */}
-        <g opacity={closeU}>
-          <rect x={340} y={430} width={600} height={104} rx={14} fill={colors.PANEL} stroke={colors.SECONDARY} strokeWidth={1.5} />
-          <text x={640} y={476} textAnchor="middle" fill={colors.TEXT} fontSize={21} fontWeight={650}>
-            An impression good enough to fool real tools
-          </text>
-          <text x={640} y={508} textAnchor="middle" fill={colors.MUTED} fontSize={14} fontFamily={MONO}>
-            {'wrap → require(shims) → listen() = registry.set()'}
-          </text>
+      {/* ── line 5: import → require through a syntax tree ── */}
+      {inputs > 0.01 && (
+        <g>
+          {[
+            { from: "import x from 'y'", to: "require('y')", p: r1, y0: 150, y1: 410 },
+            { from: "import('z')", to: "__dynamicImport('z')", p: r2, y0: 196, y1: 456 },
+          ].map((row, i) => {
+            const pin = clamp01(row.p * 2);
+            const pout = clamp01(row.p * 2 - 1);
+            const y = row.p < 0.5 ? lerp(row.y0, 300, ease.move(pin)) : lerp(300, row.y1, ease.move(pout));
+            const text = row.p < 0.5 ? row.from : row.to;
+            const op = row.p < 0.5 ? 1 - pin * 0.7 : 0.3 + pout * 0.7;
+            return (
+              <Txt key={i} x={1040} y={y} size={26} color={row.p < 0.5 ? SOFT : REQ_LIT} font={mono} weight={700} opacity={inputs * op}>
+                {text}
+              </Txt>
+            );
+          })}
         </g>
-      </Camera>
-    </>
+      )}
+      {astIn > 0.01 && (
+        <g opacity={astIn}>
+          {(
+            [
+              [1040, 266, 990, 300],
+              [1040, 266, 1090, 300],
+              [990, 300, 960, 334],
+              [990, 300, 1020, 334],
+              [1090, 300, 1110, 334],
+            ] as const
+          ).map(([a, b, c, d], i) => (
+            <line key={i} x1={a} y1={b} x2={c} y2={d} stroke={VIOLET} strokeWidth={3} />
+          ))}
+          {(
+            [
+              [1040, 266],
+              [990, 300],
+              [1090, 300],
+              [960, 334],
+              [1020, 334],
+              [1110, 334],
+            ] as const
+          ).map(([x, y], i) => (
+            <circle key={i} cx={x} cy={y} r={i === 0 ? 11 : 8} fill={VIOLET} stroke="#e4dcff" strokeWidth={1.5} opacity={0.6 + 0.4 * Math.sin(T * 2 + i)} />
+          ))}
+          <Txt x={760} y={292} size={30} color={VIOLET} weight={700} anchor="start">
+            syntax tree
+          </Txt>
+          <Txt x={760} y={326} size={22} color={SOFT} weight={500} anchor="start">
+            code as nested parts
+          </Txt>
+        </g>
+      )}
+
+      {/* ── line 7: no socket; listen = register ── */}
+      <g opacity={sock}>
+        <Socket x={1080} y={LINE_Y(4) - 6} s={0.8} color={SOFT} />
+        <Cross x={1080} y={LINE_Y(4) - 6} s={1.6} u={win(T, t.socket + 0.4, 0.4)} />
+        <Txt x={1080} y={LINE_Y(4) + 48} size={26} color={INK}>
+          no socket
+        </Txt>
+      </g>
+      {regOp > 0.01 && (() => {
+        const sx = 50 + 36 + 16 * CW;
+        let x = lerp(sx, 990, regTok);
+        let y = lerp(LINE_Y(4), 340, regTok);
+        x = lerp(x, MAP.x + MAP.w / 2, regDrop);
+        y = lerp(y, ROW_Y, regDrop);
+        return <Envelope x={x} y={y + bob * (1 - regDrop)} label="3000 → server" size={24} uid={UID} opacity={regOp} scale={lerp(0.85, 1, regTok)} />;
+      })()}
+      <Txt x={990} y={410} size={30} color={INK} weight={700} opacity={regLbl}>
+        listen = register
+      </Txt>
+      <Txt x={MAP.x + MAP.w / 2} y={MAP.y - 26} size={26} color={REQ_LIT} weight={600} opacity={mapOp}>
+        server bridge
+      </Txt>
+      <BridgeMap
+        x={MAP.x}
+        y={MAP.y}
+        w={MAP.w}
+        opacity={mapOp}
+        rows={[{ port: '3000', server: 'server', op: row3000, lit: blip(T, t.bridge + 0.4, 1.2) + ok3000 * (1 - win(T, t.answers + 1.5, 0.6)) * 0.8 }]}
+      />
+
+      {/* ── line 8: the doorman is told, and passes every request on ── */}
+      <Gate x={GX} y={GY} h={GH} w={140} uid={UID} opacity={gateOp} lit={0.2 + 0.1 * Math.sin(T * 1.4) + blip(T, t.note + 1.2, 1) + blip(T, t.sends + 0.9, 1.2)} />
+      <Txt x={GX} y={GY + GH + 36} size={28} color={GATE_LIT} weight={700} opacity={gateOp}>
+        service worker
+      </Txt>
+      {noteOp > 0.01 && (() => {
+        const x = lerp(MAP.x, GX + 120, noteP);
+        const y = lerp(ROW_Y, GY + 20, noteP) - Math.sin(noteP * Math.PI) * 50;
+        return <Chip x={x} y={y} text="port 3000 exists" size={22} font={mono} rim={GATE_LIT} color={GATE_LIT} fill="#2a1f08" opacity={noteOp} />;
+      })()}
+      {pad > 0.01 && (
+        <g opacity={pad}>
+          <rect x={GX + 62} y={GY - 36} width={92} height={44} rx={8} fill="#2a1f08" stroke={GATE_LIT} strokeWidth={2} />
+          <Txt x={GX + 108} y={GY - 13} size={26} color={GATE_LIT} font={mono} weight={800}>
+            3000
+          </Txt>
+        </g>
+      )}
+      <Txt x={GX - 40} y={GY - 50} size={28} color={INK} weight={700} anchor="end" opacity={passLbl}>
+        every virtual request goes on
+      </Txt>
+      {reqOp > 0.01 &&
+        [
+          { label: 'GET …/3000/', y: ROW_Y, from: 250, to: MAP.x - 125, d: 0 },
+          { label: 'GET …/4000/', y: 356, from: 360, to: 1010, d: 0.25 },
+        ].map((r, i) => {
+          const p = clamp01((reqP - r.d * 0.3) / (1 - r.d * 0.3));
+          const x = p < 0.45 ? lerp(r.from, GX, ease.move(p / 0.45)) : lerp(GX, r.to, ease.move((p - 0.45) / 0.55));
+          const fade = i === 0 ? 1 - win(T, t.answers - 0.1, 0.35) : 1;
+          const bad = i === 1 ? bad4000 : 0;
+          return (
+            <g key={i}>
+              <Envelope x={x} y={r.y + bob} label={bad > 0.5 ? '503 · no server' : r.label} size={24} uid={UID} opacity={reqOp * fade} tint={bad > 0.01 ? mix(REQ, '#b8324a', bad) : undefined} glow={blip(T, t.e503, 0.8) * (i === 1 ? 1 : 0)} />
+              {i === 1 && <Example x={x} y={r.y + 46} opacity={reqOp}>port 4000: an example</Example>}
+            </g>
+          );
+        })}
+      <Check x={MAP.x + MAP.w - 30} y={ROW_Y} s={1.1} u={win(T, t.answers + 0.2, 0.4)} opacity={1 - win(T, t.L9, 0.5)} />
+
+      <Iframe x={70} y={150} w={210} h={170} opacity={gateOp} paint={0.4} />
+
+      {/* ── line 9: where code runs ── */}
+      {cageOut < 1 &&
+        CAGES.map((c, i) => {
+          const u = cageIn[i];
+          if (u <= 0.01) return null;
+          const y0 = 250 + (1 - u) * -60 + cageOut * 200;
+          const w = 300;
+          const h = 170;
+          return (
+            <g key={c.name} opacity={u * (1 - cageOut)}>
+              <rect x={c.x - w / 2} y={y0} width={w} height={h} rx={18} fill={rgba(c.color, 0.08)} stroke={c.color} strokeWidth={3} />
+              {Array.from({ length: 7 }, (_, k) => (
+                <line key={k} x1={c.x - w / 2 + (k + 1) * (w / 8)} y1={y0 + 4} x2={c.x - w / 2 + (k + 1) * (w / 8)} y2={y0 + h - 4} stroke={rgba(c.color, 0.55)} strokeWidth={4} />
+              ))}
+              <rect x={c.x - 110} y={y0 + h / 2 - 26} width={220} height={52} rx={14} fill="#10141a" stroke={rgba(c.color, 0.8)} strokeWidth={2} />
+              <Txt x={c.x} y={y0 + h / 2 + 1} size={30} color="#ffffff" weight={800}>
+                {c.name}
+              </Txt>
+            </g>
+          );
+        })}
+      <Txt x={250} y={460} size={28} color={REQ_LIT} weight={700} opacity={trustLbl}>
+        for untrusted code
+      </Txt>
+      <Txt x={250} y={496} size={22} color={SOFT} weight={500} opacity={trustLbl}>
+        network requests still get out
+      </Txt>
+      {sameLbl > 0.01 && (
+        <g opacity={sameLbl}>
+          <path d="M 500 446 L 500 456 L 1170 456 L 1170 446" fill="none" stroke={BAD} strokeWidth={3} />
+          <Txt x={835} y={488} size={28} color={BAD} weight={700}>
+            same origin as the page: trusted only
+          </Txt>
+        </g>
+      )}
+
+      {/* the compact capsule */}
+      {compact > 0.01 && (
+        <g opacity={compact} transform={`translate(${throwWob} 0)`}>
+          <rect x={cBox.x} y={cBox.y} width={cBox.w} height={cBox.h} rx={22} fill={`url(#${UID}-cap)`} stroke={mix(REQ_LIT, BAD, thrown)} strokeWidth={4} />
+          <Txt x={cBox.x + cBox.w / 2} y={cBox.y + cBox.h / 2 - lerp(16, 22, toMid)} size={lerp(26, 32, toMid)} color={DIM} font={mono} weight={600}>
+            {'(function(…) {'}
+          </Txt>
+          <Txt x={cBox.x + cBox.w / 2} y={cBox.y + cBox.h / 2 + lerp(20, 26, toMid)} size={lerp(26, 34, toMid)} color={INK} font={mono} weight={700}>
+            {'your code })'}
+          </Txt>
+        </g>
+      )}
+      <Txt x={640} y={360} size={150} color={GATE_LIT} weight={800} opacity={bigQ}>
+        ?
+      </Txt>
+      {thrown > 0.01 && (
+        <g opacity={thrown} transform={`translate(${cBox.x + cBox.w + 120} ${cBox.y + cBox.h / 2}) rotate(-6) scale(${lerp(1.3, 1, thrown)})`}>
+          <rect x={-130} y={-30} width={260} height={60} rx={12} fill="rgba(251,113,133,0.15)" stroke={BAD} strokeWidth={3} />
+          <Txt x={0} y={1} size={28} color={BAD} weight={800}>
+            no choice → throws
+          </Txt>
+        </g>
+      )}
+
+      {/* ── line 10: real tools fall for it ── */}
+      {tools > 0.01 &&
+        ['vitest', 'eslint', 'tsc'].map((name, i) => {
+          const u = stag(tools, i, 3, 1.2);
+          if (u <= 0.01) return null;
+          const x = 230 + i * 210;
+          const y = lerp(470, 410, ease.move(u));
+          return (
+            <g key={name} opacity={u}>
+              <rect x={x - 90} y={y - 30} width={180} height={60} rx={30} fill={rgba(REQ, 0.35)} stroke={REQ_LIT} strokeWidth={2.5} />
+              <Txt x={x - 12} y={y + 1} size={30} color="#ffffff" font={mono} weight={700}>
+                {name}
+              </Txt>
+              <Check x={x + 58} y={y} s={0.8} u={clamp01(u * 1.5 - 0.5)} color="#d7ffd7" />
+            </g>
+          );
+        })}
+      {nextBox > 0.01 && (
+        <g opacity={nextBox} transform={`translate(${lerp(80, 0, nextBox)} 0)`}>
+          <rect x={860} y={196} width={360} height={210} rx={20} fill="#141920" stroke={rgba(REQ_LIT, 0.7)} strokeWidth={2.5} strokeDasharray="12 8" />
+          <Txt x={1040} y={236} size={26} color={DIM} weight={600}>
+            next
+          </Txt>
+          <Txt x={1040} y={284} size={30} color="#ffffff" weight={700}>
+            the project's own
+          </Txt>
+          <Txt x={1040} y={324} size={30} color="#ffffff" weight={700}>
+            dev server
+          </Txt>
+          <Txt x={1040} y={370} size={22} color={SOFT} weight={500}>
+            esbuild-wasm, not Vite itself
+          </Txt>
+        </g>
+      )}
+    </g>
   );
 }
 

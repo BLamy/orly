@@ -1,0 +1,494 @@
+{
+ "slug": "almostnode",
+ "title": "almostnode",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "5fccd7e38e71a14e",
+ "watchedAt": "2026-12-29T11:17:06.673Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 8,
+  "clarity": 7.5,
+  "story": 8.5,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8.5
+ },
+ "mean": 8,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims match their quotes, and the core mechanisms are traceable: the /__virtual__/ regex, the port Map, the base64 body, the 20 s keepalive, and the 5 s and 30 s timeouts. Held back by claims with no quote behind them: 'new folders are not sent' (ch 2, 1:22), the 503 status (ch 3, 1:16), 'unless a preview page asked' (ch 5, 0:57), and COEP glossed as 'a rule about embedding other sites' (ch 5, 1:24).",
+  "depth": "Real mechanisms and numbers: the fs node tree, the path walk, the snapshot, the 40+ shims, the esbuild and React Refresh steps, the 302 redirect, the COEP stamp, and the worker-death alarm clock. Trade-offs are named (virtual ports against real TCP, sandbox against same origin). It stops short of the why an expert would ask for: why the body is base64 (ch 1, 1:21; the source comment says it avoids structured-clone problems) and why COEP is credentialless.",
+  "clarity": "A strong spine: one idea per beat, terms appear on stage as they are said, and the four-layer stack returns as a map. A newcomer gets lost in ch 5 at 1:07 to 1:24, where one sentence stacks stamps, headers, X-Frame-Options and COEP, and COEP is never expanded. In ch 4, 'hot module hook' and 'refresh runtime' are named but not explained.",
+  "story": "Promises are paid off. The four layers are promised in ch 1 at 1:42, taken one chapter each, and recapped at 2:12 of ch 5. The bell planted in ch 2 at 1:25 rings again in ch 4 at 1:17. The 'impression' of ch 3 gives way to 'a real dev server does' in ch 4. The closing 'One tab. Almost Node.' is memorable.",
+  "visual": "Most frames carry the idea without the caption: the three-actor diagram (ch1 0:25 to 0:33), the tree that regrows in the worker (ch2 1:04 to 1:10), the 302 redirect (ch5 0:53), and the grey doorman when the browser stops the worker (ch5 1:36). Nothing is clipped and the last frames are clean. It is held back by an unlabelled green bar in the ch5 timeline (2:09 to 2:12), a crossfade that overprints the JSX in ch4 (0:28), and several labels that sit on top of drawings (ch3 0:51, ch4 1:21, ch5 1:01).",
+  "sync": "Landing is tight: the chapter medians are 0 to 0.2 s in ch1, ch3, ch4 and ch5, and nothing numeric appears early. The key moments land on their words: the bell on 'watchers' (ch2 1:27), 'sw-needs-init' on 'broadcasts' (ch5 1:48), and the 20 s timeline on 'twenty seconds' (ch5 1:57). It is held back by about 2.5 s of near-empty stage (ch2 0:12 to 0:14) and by the preview turning green only at ch4 1:39, after the update it narrates.",
+  "sound": "Measured pace stays within 110 to 170 wpm across the book, loudness is consistent (-17.3 to -17.4 LUFS), and there are no slips. Held back by lines that were hurried and then time-stretched to 168 wpm (six in ch 2, five in ch 3), which a listener may hear as stretched, and by the unexpanded acronym COEP in ch 5, which the ear gets as letters.",
+  "curiosity": "Sharp hooks: 'the copy can drift', 'remember that bell', 'an impression, not an emulation', and the virtual-ports-against-TCP trade-off all make you want to open the code. Sources name exact files and lines, so a viewer can go and look."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:30",
+   "severity": "major",
+   "problem": "The WebContainers figures ('~2MB', '2-5 seconds', 'full dev environments', 'real TCP/IP') come only from the project's own README comparison table and appear as plain fact, so a viewer takes them as measured.",
+   "fix": "Put the attribution on screen ('per almostnode's README') or hedge it in the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:22",
+   "severity": "major",
+   "problem": "'Renames and new folders are not sent, so the copy can drift.' The quoted sources cover write, delete and rename only. Nothing quoted shows that creating a folder emits nothing.",
+   "fix": "Cite the mkdir code path that skips the change event, or drop 'new folders' from the claim.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "'Renames and new folders are not sent' is marked verified, but the quotes show writes and deletes being sent and renames notifying watchers. No quote shows a new folder being left out of the worker sync.",
+   "fix": "Cite the mkdir path that skips the worker event, or soften the line to say only that a rename is not sent.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00–1:44",
+   "severity": "major",
+   "problem": "Six lines in ch2 and five in ch3 were spoken faster than the band and then time-stretched to 168 wpm before measuring, so the listener hears altered speech. Ch5 also spans 96–176 wpm line to line.",
+   "fix": "Re-record the hurried lines at about 150–165 wpm so no clip is stretched, and check the slow ch5 line for a stall.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:26",
+   "severity": "major",
+   "problem": "'The bridge answers 503 for a port with no server' is not supported by the quoted line, which shows only the message 'No server listening on port'.",
+   "fix": "Cite the line that sets the 503 status, or say the bridge answers with an error.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:09",
+   "severity": "major",
+   "problem": "An unlabelled green bar grows under the red '5 s, still no channel: gives up' bar to about 18 s on the axis, which seems to contradict the 5 s give-up that is narrated.",
+   "fix": "Label the green bar or remove it. Keep only the red 5 s give-up until the 30 s timeout bar appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:01",
+   "severity": "major",
+   "problem": "'Unless a preview page asked for them' is not in the quoted source. The only quote is the comment '// Not a virtual request, let it pass through'.",
+   "fix": "Quote the condition that sends a request to the real network, or cut the clause.",
+   "grader": 2
+  },
+  {
+   "chapter": 0,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Six lines in ch2 and five in ch3 were hurried past 170 wpm (up to 188) and time-stretched to 168 before measuring. The voice a viewer hears is processed.",
+   "fix": "Re-record those lines at 150 to 170 wpm instead of stretching them.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The stage labels the body 'plain text (base64)' and the narration says it is 'encoded as plain text'. Base64 is an encoding of binary data, not plain text, and the real reason in the source comment (avoiding structured-clone problems) is never said.",
+   "fix": "Say 'base64 text' and give the reason.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The 'port = 3000' pill overlaps the GET request box and the regex label.",
+   "fix": "Offset the pill so it sits clear of both.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The response is base64 (the stage reads 'plain text (base64)'), so calling it 'encoded as plain text' misstates the encoding.",
+   "fix": "Say 'encoded as base64 text'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The 'port = 3000' callout is hidden behind the GET chip for about two seconds.",
+   "fix": "Offset the callout so both are readable.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The narration says the response is 'encoded as plain text' while the stage shows a base64 string (PCFkb2N0eXBl…). The source gives the reason as avoiding structured-cloning problems, not readability. The roughly one-third size cost of base64 is not mentioned.",
+   "fix": "Say 'encoded as base64 text so it survives the message channel', and add the size cost.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'It is about to run a full development server' conflicts with the slide at 1:30, which gives 'full development environments' to WebContainers and 'playgrounds, demos' to almostnode.",
+   "fix": "Say 'a development server'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "The stage is nearly empty from 12.0 to 14.5 s: 'the tab has none' fades before the sphere is labelled.",
+   "fix": "Label the sphere FSNode as it appears, or hold the 'the tab has none' line until the sphere is named.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The 'copy can drift' problem is raised and never answered, so the chapter ends on an open worry with no payoff.",
+   "fix": "Add one line on how drift is handled or what the limit is.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "The stage holds a lone sphere for about 2 s while 'Here is the whole trick' is being spoken; the FSNode label arrives at 0:14.",
+   "fix": "Bring the FSNode label in with the words, or trim the hold.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "'The bridge answers 503 for a port with no server.' The quoted line shows the message 'No server listening on port' but not a 503 status, and the stage shows the number.",
+   "fix": "Quote the line that sets the 503 status, or drop the number.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "The 'code as nested parts' label runs into the syntax-tree nodes for about six seconds.",
+   "fix": "Move the label clear of the tree.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "The 'code as nested parts' caption sits on top of the syntax-tree drawing.",
+   "fix": "Move the caption below the graphic.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:42",
+   "severity": "minor",
+   "problem": "The tilted 'no choice → throws' label overlaps the code box border, and 'for untrusted code' overprints 'same origin' during the fade at 1:45.",
+   "fix": "Give the label its own space and avoid crossfading two captions.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "'The bridge answers 503' is not in the cited quote, which shows only 'No server listening on port' (server-bridge.ts handleRequest).",
+   "fix": "Cite the line that sets status 503, or say 'an error response'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:50",
+   "severity": "minor",
+   "problem": "The vitest/eslint/tsc checkmarks and 'real tools fall for it' rest on a README line saying the tools 'work automatically'. The book never shows one running.",
+   "fix": "Attribute it ('the project says...') or show one tool's output.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'40+' appears over a grid of 35 cells (7 rows by 5 columns).",
+   "fix": "Draw more cells, or fade the grid with an ellipsis.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:45",
+   "severity": "minor",
+   "problem": "Mid-fade the sandbox, worker and main-thread labels overprint the 'same origin' caption and each other.",
+   "fix": "Hold a clean frame before the fade, or cross-fade the caption separately.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:42",
+   "severity": "minor",
+   "problem": "The stage maps '.json' to 'full page reload', but the quoted README line does not map .json to anything.",
+   "fix": "Cite the .json branch, or drop the row.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The crossfade from the JSX line to the jsx() call overprints both versions for about a second, so the code is unreadable.",
+   "fix": "Cut between the two states instead of fading them over each other.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:39",
+   "severity": "minor",
+   "problem": "The preview turns green only at 1:38 to 1:40, several seconds after the update card (1:25 to 1:33) and 'this one path changed', so the picture of the swap arrives after the narration has moved on.",
+   "fix": "Change the colour as the update card appears, or add a beat that shows the iframe receiving it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:45",
+   "severity": "minor",
+   "problem": "'A dev server with no port' conflicts with ch1 and ch3, where the bridge keys servers by port 3000 and the stage shows 3000 throughout.",
+   "fix": "Say 'no real port' or 'no port of its own', so the line matches the path-not-port idea.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The 'no browser can run this' stamp covers the closing lines of the code it comments on.",
+   "fix": "Place the stamp beside the code, not across it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "The recognizer hears 'esbuild' as 'ers build' in line 1, which may be a pronunciation risk.",
+   "fix": "Check how the name is spoken and say it clearly, or spell it once on screen before the voice uses it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "'esbuild' (0:21) and 'esm.sh' (0:40) are spoken as written with no pronunciation guidance.",
+   "fix": "Respell for the voice ('ee-smee-es-bild', 'esm dot sh') or add a short gloss the first time.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The edit is drawn as a blue button turning green, but the code changes `color` (text colour), so the picture does not show the line that changed.",
+   "fix": "Colour the text in the frame, or show the rendered text changing colour.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:43",
+   "severity": "minor",
+   "problem": "'Still instant' and 'the feedback loop is instant' are never measured; the only source is the project's README claim.",
+   "fix": "Give a measured reload time, or mark it as the project's claim.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "During the esbuild rewrite the old and new code lines print on top of each other, so the picture is unreadable for about a beat.",
+   "fix": "Swap the line on a clean frame, or hold the old line before replacing it.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'Stamped with the cross-origin isolation headers a static host can't set.' The only header quoted as set is COEP, so the plural 'headers' and the static-host reason are unsupported.",
+   "fix": "Say 'the embedder-policy header' and cite its line, or quote COOP if it is also set.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "'Ordinary addresses go to the real network … unless a preview page asked for them.' The quoted line only says 'Not a virtual request, let it pass through'; the preview-page condition is not shown.",
+   "fix": "Cite the branch that checks for a preview origin, or drop the clause.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "Stage: 'COEP = a rule about embedding other sites.' COEP governs which cross-origin resources a page may load. Placed beside 'the header that blocks iframes', it blurs two different headers.",
+   "fix": "Gloss COEP as a rule about which cross-origin resources a page may load, and keep X-Frame-Options as the iframe header.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "2:09",
+   "severity": "minor",
+   "problem": "An unlabelled green bar appears under the 'gives up' bar, and the 30 s timeout bar follows. A viewer cannot tell what the green bar measures.",
+   "fix": "Label the green bar or remove it.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The narration sentence stacks stamps, headers, X-Frame-Options and COEP into one breath, which is hard to follow for a newcomer.",
+   "fix": "Split it into two beats: the stamp on virtual responses, then the struck-out X-Frame-Options header.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'A static host can't set' the cross-origin headers is asserted without a source.",
+   "fix": "Cite the host limitation, or drop the reason and keep the headers.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'Cross-origin isolation headers' (plural) is claimed, but the code stamps only Cross-Origin-Embedder-Policy. 'A static host can't set' appears in no cited quote.",
+   "fix": "Name the single header and cite the reason for it, or drop 'a static host can't set'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "'COEP' is an acronym spoken as a word, and the narration does not expand it for the ear.",
+   "fix": "Spell it 'C-O-E-P' in the narration, or introduce it with the full name.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The example.com/b.js request envelope covers the 'the real network' cloud label.",
+   "fix": "Move the envelope below the cloud.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "2:04",
+   "severity": "minor",
+   "problem": "An unlabelled green bar runs to about 18 s and then vanishes, while the narration says timeout at 30 s. The viewer cannot tell what it means.",
+   "fix": "Label the bar or remove it.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch5 1:36 to 1:52. The browser stops the worker, the arch from ch1 goes grey and 'port dead' appears, and the request stalls at the dead gate. The stalled fetch then wakes the worker, 'sw-needs-init' lands on 'broadcasts', and a fresh port appears. Picture and line match exactly, and the doorman becomes a character with a clock.",
+ "confidence": "Medium-high. I read all 39 page images and the per-second sheets for all five chapters, and checked the stage text and timings in evidence.json. I could not hear the recording, so sound rests on the measured loudness, pace and transcript, and I could not judge how the time-stretch sounds. The repo is not in this folder, so source checks rest on the quoted lines: the 503 status and the 'unless a preview page asked' condition may be right in the code but are not supported by what was quoted.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 9,
+   "sound": 8,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7,
+   "curiosity": 8.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most claims match their quotes, and the core mechanisms are traceable: the /__virtual__/ regex, the port Map, the base64 body, the 20 s keepalive, and the 5 s and 30 s timeouts. Held back by claims with no quote behind them: 'new folders are not sent' (ch 2, 1:22), the 503 status (ch 3, 1:16), 'unless a preview page asked' (ch 5, 0:57), and COEP glossed as 'a rule about embedding other sites' (ch 5, 1:24).",
+   "depth": "Real mechanisms and numbers: the fs node tree, the path walk, the snapshot, the 40+ shims, the esbuild and React Refresh steps, the 302 redirect, the COEP stamp, and the worker-death alarm clock. Trade-offs are named (virtual ports against real TCP, sandbox against same origin). It stops short of the why an expert would ask for: why the body is base64 (ch 1, 1:21; the source comment says it avoids structured-clone problems) and why COEP is credentialless.",
+   "clarity": "A strong spine: one idea per beat, terms appear on stage as they are said, and the four-layer stack returns as a map. A newcomer gets lost in ch 5 at 1:07 to 1:24, where one sentence stacks stamps, headers, X-Frame-Options and COEP, and COEP is never expanded. In ch 4, 'hot module hook' and 'refresh runtime' are named but not explained.",
+   "story": "Promises are paid off. The four layers are promised in ch 1 at 1:42, taken one chapter each, and recapped at 2:12 of ch 5. The bell planted in ch 2 at 1:25 rings again in ch 4 at 1:17. The 'impression' of ch 3 gives way to 'a real dev server does' in ch 4. The closing 'One tab. Almost Node.' is memorable.",
+   "visual": "Frames are clean and legible, and the picture carries the idea: the underline on the path in ch 1 at 0:21, the tree growing in ch 2, the doorman stamping responses in ch 5. Held back by small collisions: the 'code as nested parts' label over the syntax tree in ch 3 at 0:51 to 0:57, the port pill over the request in ch 1 at 0:45, and an unlabelled green bar in ch 5 at 2:09.",
+   "sync": "Labels arrive with their words (median 0 s in every chapter). The regex highlight lands on its words, 'no network' appears as the narrator says 'network', the bell rings on 'watchers', and the redirect appears on 'redirect'. Early labels such as 'no network' (7.8 s ahead, ch 1) and 'dev server' (2.8 s ahead) are names standing by their objects, which is allowed. Nothing is cut off at a chapter's end.",
+   "sound": "Measured pace stays within 110 to 170 wpm across the book, loudness is consistent (-17.3 to -17.4 LUFS), and there are no slips. Held back by lines that were hurried and then time-stretched to 168 wpm (six in ch 2, five in ch 3), which a listener may hear as stretched, and by the unexpanded acronym COEP in ch 5, which the ear gets as letters.",
+   "curiosity": "Sharp hooks: 'the copy can drift', 'remember that bell', 'an impression, not an emulation', and the virtual-ports-against-TCP trade-off all make you want to open the code. Sources name exact files and lines, so a viewer can go and look."
+  },
+  {
+   "accuracy": "Most claims trace to quoted code that supports them: the path regex (ch1 0:41, ch5 0:23), the port Map (ch1 0:58), the Uint8Array tree (ch2 0:11), the 302 redirect (ch5 0:53), and the 20 s keepalive and 5 s and 30 s timers (ch5 1:57 to 2:12). Four specifics are not backed by the quoted lines: the 503 status for a missing server (ch3 1:26), 'unless a preview page asked' (ch5 1:01), new folders not being sent (ch2 1:17), and a static host that can't set the headers (ch5 1:07). 'Encoded as plain text' (ch1 1:21) misdescribes base64.",
+   "depth": "Chapters 2 and 5 give real mechanisms and numbers: a Uint8Array per file and a Map per directory (ch2 0:11 to 0:22), non-recursive watchers (ch2 1:32), referrer recovery (ch5 0:43), and the 5 s and 30 s timers (ch5 2:03 to 2:12). The trade-offs in ch1 (1:27) and the sandbox choice in ch3 (1:35 to 1:45) are real. It stops short of what an expert would ask: what a dropped worker costs the user beyond the stall, and how the snapshot drift in ch2 (1:17 to 1:27) would be repaired.",
+   "clarity": "Each beat has one idea and the stage names what is said, so a newcomer can follow. Several terms are introduced by example rather than defined: 'typed array' (ch2 0:27), 'referrer' (ch5 0:43), 'import map' (ch4 0:44), and COEP (ch5 1:19). The densest line is ch5 1:07, which stacks the stamp, the host limit and the struck-out header into one sentence.",
+   "story": "The five chapters climb the stack (filesystem, runtime, dev server, doorman) and say so at both ends. The bell planted in ch2 ('remember that bell', 1:34) rings again in ch4 at 1:23 when the save lands, and the closing line 'One request, four layers, zero servers' (ch5 2:12) pays off the layer diagram from ch1.",
+   "visual": "Most frames carry the idea without the caption: the three-actor diagram (ch1 0:25 to 0:33), the tree that regrows in the worker (ch2 1:04 to 1:10), the 302 redirect (ch5 0:53), and the grey doorman when the browser stops the worker (ch5 1:36). Nothing is clipped and the last frames are clean. It is held back by an unlabelled green bar in the ch5 timeline (2:09 to 2:12), a crossfade that overprints the JSX in ch4 (0:28), and several labels that sit on top of drawings (ch3 0:51, ch4 1:21, ch5 1:01).",
+   "sync": "Landing is tight: the chapter medians are 0 to 0.2 s in ch1, ch3, ch4 and ch5, and nothing numeric appears early. The key moments land on their words: the bell on 'watchers' (ch2 1:27), 'sw-needs-init' on 'broadcasts' (ch5 1:48), and the 20 s timeline on 'twenty seconds' (ch5 1:57). It is held back by about 2.5 s of near-empty stage (ch2 0:12 to 0:14) and by the preview turning green only at ch4 1:39, after the update it narrates.",
+   "sound": "Loudness is steady at -17.3 to -17.4 LUFS in every chapter, with no slips and every word heard. Pace is 139 to 152 wpm over each chapter, inside the band. It is held back by hurried lines in ch2 and ch3 that were stretched to 168 wpm before measuring, so the voice a viewer hears is processed, and by 'esbuild' heard as 'ers build' at ch4 0:12, a pronunciation to check.",
+   "curiosity": "The opening question (ch5 0:00) and the lines that reframe the idea ('That is not a port. That is a path.', ch1 0:19; 'a filesystem, it turns out, is just a data structure with good manners', ch2 1:38) make a viewer want to open the code: the regex, the 40+ shims, the keepalive. The book ends on a summary, though, with no open question left for the next viewer."
+  },
+  {
+   "accuracy": "Most claims trace to a quoted line, and the code-level facts hold up (regex, Map, base64 body, 20 s keepalive, 5 s and 30 s timeouts, esbuild-wasm, React Refresh). Three things weaken it. Ch1 1:30–1:41 states WebContainers' ~2 MB size and 2–5 s start as plain fact, but those figures come only from the project's own README comparison table. Ch1 1:18 says the payload is 'encoded as plain text' while the stage shows base64. Ch3 1:16 says the bridge 'answers 503', but the cited line carries only the message 'No server listening on port'. Ch5 1:07 says 'cross-origin isolation headers' (plural) and 'a static host can't set', yet the code stamps only COEP and the reason appears in no quote.",
+   "depth": "Real mechanisms with real names and numbers: the regex on the path, the Map lookup, the 5 s channel wait, the 30 s timeout, the React Refresh hook, the COEP stamp. Trade-offs are present in places (virtual ports, not real TCP; same-origin trust in ch3 1:35–1:45). It is held back by missing costs: base64 inflates the body by about a third and that goes unmentioned (ch1 1:18). The snapshot drift raised in ch2 1:14–1:25 is never explained. 'Instant' is never measured (ch4 1:43).",
+   "clarity": "Most beats carry one idea and the sentences are speakable. Terms are defined on screen as they arrive: 'message channel — a private pipe', 'listen = register', 'import map: name → address'. Some terms are used before any definition: 'esbuild' (ch4 0:21), 'referrer' (ch5 0:34), 'typed array' is only partly explained (ch2 0:27). Ch5 1:07–1:23 stacks three ideas (headers, host, COEP) into one sentence.",
+   "story": "The structure works. Ch1 0:00 promises four layers and ch5 2:12 pays them off with a recap. The bell planted in ch2 1:25 rings in ch4 1:17. Ch3 1:43 ('next chapter, a real dev server does') leads straight into ch4. Ch5 opens by asking the question the whole book has hung on, and it closes on 'One tab. Almost Node.' The open 'copy can drift' thread from ch2 keeps it from a 9.",
+   "visual": "The frames are clean and legible at stage size, and the code frames in ch3 and ch4 carry the idea. The ch5 layer stack, with doorman, dev server, runtime and filesystem labelled 'stamps / no port / shims / maps', is a clear recap. Held back by overprinted transitions: ch4 0:28 (esbuild old and new lines on top of each other), ch3 1:45 (labels over the caption) and ch5 0:59 (request envelope covering the 'the real network' label). Ch4 1:12–1:18 draws the edit as a blue button going green while the code changes text colour. Ch3 0:36 shows a '40+' over 35 cells.",
+   "sync": "Labels land at the spoken word: the measured median is 0–0.2 s, and no number appears early. Names appear a few seconds before they are said ('no network' 7.8 s early, 'dev server' 2.8 s early), which the rubric allows. The sw-needs-init → fresh-port sequence in ch5 1:48–1:55 is tight. Small misses: the lone sphere holds about 2 s at ch2 0:12–0:14 while the narration waits; in ch5 2:04–2:08 an unlabelled green bar runs to about 18 s, where the narration says timeout at 30 s.",
+   "sound": "Whole-chapter pace is 139–152 wpm, loudness is steady at about -17 LUFS, and there are no slips. Held back by the time-stretch: six lines in ch2 and five in ch3 were spoken fast and then slowed to 168 wpm, so a listener hears altered speech. Ch5 ranges from 96 to 176 wpm line by line, which is uneven. Acronyms and tool names are not handled for the ear: 'COEP' (ch5 1:19), 'esbuild' (ch4 0:21), 'esm.sh' (ch4 0:40).",
+   "curiosity": "Real code on screen (the regex, the Map, the 20 s ping, the COEP stamp) makes a viewer want to open the repo. The mental model is sharp: a virtual port is a path, a filesystem is a data structure, the stalled fetch is an alarm clock. The unanswered drift question and the unexplained '20 s' rationale leave real threads to pull."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.88,
+   "scores": {
+    "accuracy": 7,
+    "depth": 8,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 8,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 8,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

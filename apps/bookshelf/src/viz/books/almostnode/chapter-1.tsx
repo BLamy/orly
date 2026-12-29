@@ -1,631 +1,608 @@
-// One Tab, Whole Stack
-//
-// Grounding: packages/almostnode — container.ts (createContainer wires
-// VirtualFS + Runtime + ServerBridge), server-bridge.ts (getServerUrl →
-// `${basePath}/__virtual__/${port}`, handleRequest dispatches by port,
-// initServiceWorker + MessageChannel), public/__sw__.js (fetch listener,
-// /^\/__virtual__\/(\d+)(\/.*)?$/ regex, base64 relay), and
-// frameworks/vite-dev-server.ts (handleRequest answers from the VFS).
-//
-// Centerpiece: ONE request's round trip — iframe → service worker →
-// ServerBridge → ViteDevServer → VirtualFS and back — with the camera
-// following the packet hop by hop. The chapter opens on the illusion
-// (`npm run dev` prints a URL, not a port) and closes on the book's map.
-import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-  stagger,
-} from '../../core';
+// almostnode, chapter 1: one big browser tab; a green request leaves the preview iframe, is read by the doorman,
+// slides down the message pipe to the bridge map and the dev server, comes back, and the tab folds into four layers.
+import { CAMERA_HOME, Camera, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
 import type { CameraState, SceneState } from '../../core';
-import { Connection, RequestFlow, ServiceNode, Zone } from '../../primitives';
+import {
+  BAD,
+  BridgeMap,
+  CastDefs,
+  Cross,
+  DIM,
+  Disk,
+  Envelope,
+  Example,
+  GATE,
+  GATE_LIT,
+  Gate,
+  INK,
+  Iframe,
+  LayerStack,
+  Pipe,
+  REQ,
+  REQ_LIT,
+  SOFT,
+  Socket,
+  Strike,
+  TAB_RIM,
+  TREE,
+  Tab,
+  Tile,
+  Txt,
+  blip,
+  clamp01,
+  lerp,
+  mix,
+  mono,
+  rgba,
+  span,
+  win,
+} from './cast';
+import recording from './chapter-1.voice.json';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const voice = voiceTrack(recording);
+const UID = 'almostnode-1';
+const D = voice.duration;
+const v = voice;
 
-// ---------------------------------------------------------------------------
-// Layout — 1280×720; the tab frame is the one boundary that never moves.
-// ---------------------------------------------------------------------------
+// ── geometry ────────────────────────────────────────────────────────────────
+const TB = { x: 60, y: 50, w: 1160, h: 540 };
+const IF = { x: 90, y: 185, w: 260, h: 230 };
+const LANE = 300;
+const GX = 520;
+const GY = 165;
+const GH = 270;
+const GW = 150;
+const SOCK_X = GX + GW / 2 + 26;
+const ZONE = { x: 760, y: 118, w: 430, h: 452 };
+const MAP = { x: 840, y: 230, w: 320 };
+const SPLIT = MAP.x + MAP.w * 0.36;
+const ROW_Y = MAP.y + 46 + 4 + 26;
+const DEV = { x: 880, y: 380, w: 260, h: 66 };
+const MEM = { x: 870, y: 474, w: 280, h: 88 };
+const STACK = { cx: 600, cy: 318, w: 640, bandH: 84, gap: 18 };
+const STACK_TOTAL = 4 * STACK.bandH + 3 * STACK.gap;
+const BAND1 = { x: STACK.cx - STACK.w / 2, y: STACK.cy + STACK_TOTAL / 2 - STACK.bandH, w: STACK.w, h: STACK.bandH };
+const REQ_LABEL = 'GET /__virtual__/3000/';
+const PIPE_TOK_X = 672;
+const PIPE_S = 0.88;
 
-const TAB = { x: 70, y: 34, w: 1140, h: 578 } as const;
+// ── the moments, from the recording ─────────────────────────────────────────
+const t = {
+  noOS: v.on(0, 'No'),
+  noDisk: v.on(0, 'no disk'),
+  noSock: v.on(0, 'no network'),
+  run: v.on(0, 'run'),
+  L1: v.at(1),
+  type: v.on(1, 'Type'),
+  comes: v.on(1, 'comes up'),
+  look: v.on(1, 'look'),
+  notPort: v.on(1, 'not a port'),
+  path: v.on(1, 'That is a path'),
+  L2: v.at(2),
+  main: v.on(2, 'main thread'),
+  bridge: v.on(2, 'bridge'),
+  sw: v.on(2, 'service worker'),
+  iframe: v.on(2, 'preview iframe'),
+  thinks: v.on(2, 'thinks'),
+  L3: v.at(3),
+  asks: v.on(3, 'asks'),
+  fetch: v.on(3, 'plain fetch'),
+  L4: v.at(4),
+  intercepts: v.on(4, 'intercepts'),
+  noNet: v.on(4, 'before any network'),
+  regex: v.on(4, 'One regular expression'),
+  port: v.on(4, 'port number'),
+  L5: v.at(5),
+  noNet2: v.on(5, 'no network'),
+  relays: v.on(5, 'relays'),
+  request: v.on(5, 'request'),
+  channel: v.on(5, 'message channel'),
+  pipe: v.on(5, 'private pipe'),
+  L6: v.at(6),
+  looks: v.on(6, 'looks up'),
+  p3000: v.on(6, 'port three thousand'),
+  map: v.on(6, 'plain map'),
+  whoever: v.on(6, 'whoever registered'),
+  L7: v.at(7),
+  dev: v.on(7, 'dev server'),
+  builds: v.on(7, 'builds'),
+  fs: v.on(7, 'filesystem'),
+  memory: v.on(7, 'lives entirely'),
+  spins: v.on(7, 'Nothing spins'),
+  listens: v.on(7, 'Nothing listens'),
+  L8: v.at(8),
+  retraces: v.on(8, 'retraces'),
+  encoded: v.on(8, 'encoded'),
+  worker: v.on(8, 'worker'),
+  dresses: v.on(8, 'dresses'),
+  L9: v.at(9),
+  paints: v.on(9, 'paints'),
+  price: v.on(9, 'price'),
+  almost: v.on(9, 'almostnode'),
+  play: v.on(9, 'playgrounds'),
+  virt: v.on(9, 'virtual ports'),
+  tiny: v.on(9, 'tiny'),
+  instant: v.on(9, 'instant'),
+  L10: v.at(10),
+  four: v.on(10, 'four layers'),
+  l1: v.on(10, 'filesystem'),
+  l2: v.on(10, 'runtime'),
+  l3: v.on(10, 'dev server'),
+  l4: v.on(10, 'doorman'),
+  one: v.on(10, 'This book'),
+};
 
-// phase A — the terminal, centered in the empty tab
-const TERM = { x: 420, y: 200, w: 440, h: 150 } as const;
-const CMD = '$ npm run dev';
-const LOCAL_URL = '/__virtual__/3000/';
-
-// phase B — the three actors
-const Z_MAIN = { x: 100, y: 170, w: 440, h: 410 } as const;
-const Z_SW = { x: 575, y: 255, w: 230, h: 215 } as const;
-const Z_IFR = { x: 840, y: 170, w: 345, h: 410 } as const;
-
-const VITE = { x: 205, y: 330 } as const;
-const BRIDGE = { x: 440, y: 330 } as const;
-const VFS = { x: 205, y: 480 } as const;
-const SW = { x: 690, y: 330 } as const;
-const IFR = { x: 1012, y: 290 } as const;
-
-const REGEX_CHIP = { x: 690, y: 422, w: 196, h: 30 } as const;
-const REG_CHIP = { x: 440, y: 422, w: 196, h: 30 } as const;
-
-// the round trip: iframe → SW → bridge → vite (and back, via roundTrip).
-// With RequestFlow defaults (dwell 0.12, turnDwell 0.08, 3 hops each way)
-// the packet dwells at: SW fwd u∈[0.117,0.172] · bridge fwd u∈[0.288,0.343]
-// · vite turn u∈[0.46,0.54] · SW return u∈[0.828,0.883].
-// The waypoints sit on each node's bottom edge, not its centre, so the packet
-// never covers a node title (the node box is 56 tall, so +28 is its bottom edge).
-const under = (n: { x: number; y: number }) => ({ x: n.x, y: n.y + 28 });
-const REQ_PATH = [under(IFR), under(SW), under(BRIDGE), under(VITE)];
-const U_AT_SW = 0.144;
-const U_AT_BRIDGE = 0.315;
-const U_AT_VITE = 0.5;
-
-// The request label rides beneath whichever node the packet is at (or above
-// ViteDevServer, whose connector to the filesystem leaves from its bottom edge).
-const REQ_LABELS = [
-  { to: 0.23, node: SW, above: false, text: 'GET /', color: colors.ACCENT },
-  { to: 0.4, node: BRIDGE, above: false, text: 'GET /', color: colors.ACCENT },
-  { to: 0.6, node: VITE, above: true, text: 'GET /', color: colors.ACCENT },
-  { to: 0.75, node: BRIDGE, above: false, text: '200 · base64', color: colors.POSITIVE },
-  { to: 0.95, node: SW, above: false, text: '200 · base64', color: colors.POSITIVE },
-  { to: 1, node: IFR, above: false, text: '200 · base64', color: colors.POSITIVE },
-] as const;
-const requestLabel = (u: number) => (u <= 0 || u >= 1 ? null : REQ_LABELS.find((l) => u < l.to) ?? null);
-const LABEL_CHAR_W = 8.4; // 14px monospace
-const NODE_LABEL = 16; // node title; its sublabel draws at 12px
-
-// phase A — the three "no" chips that name what this tab does not have
-const NO_CHIPS = [
-  { text: 'no operating system', x: 402, w: 184 },
-  { text: 'no disk', x: 602, w: 86 },
-  { text: 'no network sockets', x: 704, w: 176 },
-] as const;
-
-// the service worker, defined on screen as it appears (sits above its zone)
-const SW_DEF = ['service worker: a script that', 'sits between the page and the network'] as const;
-
-// mini page that paints inside the preview iframe when the response lands
-const PAINT = { x: 898, y: 372, w: 230, h: 168 } as const;
-
-// the closing map: the book's four layers
-const LAYERS = [
-  { label: 'a filesystem', sub: 'VirtualFS', color: colors.POSITIVE },
-  { label: 'a runtime', sub: 'Runtime + shims', color: colors.SECONDARY },
-  { label: 'a dev server', sub: 'ViteDevServer', color: colors.ACCENT },
-  { label: 'a doorman', sub: '__sw__.js', color: colors.WARM },
-] as const;
-const LAYER_W = 236;
-const LAYER_GAP = 26;
-const LAYERS_X0 = (STAGE_W - (LAYER_W * 4 + LAYER_GAP * 3)) / 2;
-const LAYERS_Y = 300;
-
-// camera marks
-const CAM_WIDE: CameraState = CAMERA_HOME;
-const CAM_TERM: CameraState = { x: 640, y: 260, k: 1.35 };
-// The hop camera only pushes as far as the whole layout (x 100–1185) still fits
-// the 1280 stage, so every node and zone label stays in frame on every hop.
-const CAM_RIGHT: CameraState = { x: 672, y: 330, k: 1.08 };
-const CAM_LEFT: CameraState = { x: 612, y: 330, k: 1.08 };
-
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
-
-// ---------------------------------------------------------------------------
-// Timeline (~76s, eleven beats).
-// ---------------------------------------------------------------------------
-
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_WIDE, cameraInterp);
-
-  const tabU = tl.channel('tabU', 0); // the browser-tab frame
-  const termU = tl.channel('termU', 0); // terminal card
-  const typeU = tl.channel('typeU', 0); // `npm run dev` types on
-  const localU = tl.channel('localU', 0); // the Local: /__virtual__/3000/ line
-  const urlGlow = tl.channel('urlGlow', 0); // spotlight on the odd URL
-  const termOp = tl.channel('termOp', 1); // terminal fades at re-layout
-
-  const uZoneMain = tl.channel('uZoneMain', 0);
-  const uZoneSw = tl.channel('uZoneSw', 0);
-  const uZoneIfr = tl.channel('uZoneIfr', 0);
-  const uVite = tl.channel('uVite', 0);
-  const uBridge = tl.channel('uBridge', 0);
-  const uVfs = tl.channel('uVfs', 0);
-  const uSw = tl.channel('uSw', 0);
-  const uIfr = tl.channel('uIfr', 0);
-  const uConnVfs = tl.channel('uConnVfs', 0); // vite ↔ vfs edge
-
-  const reqU = tl.channel('reqU', 0); // THE round trip (piecewise)
-  const regexU = tl.channel('regexU', 0); // regex chip enters
-  const regexGlow = tl.channel('regexGlow', 0);
-  const regU = tl.channel('regU', 0); // registry chip enters
-  const bridgeGlow = tl.channel('bridgeGlow', 0);
-  const viteGlow = tl.channel('viteGlow', 0);
-  const vfsFlow = tl.channel('vfsFlow', 0); // dash flow on the vfs edge
-  const paintU = tl.channel('paintU', 0); // page paints in the iframe
-  const ifrGlow = tl.channel('ifrGlow', 0);
-
-  const dimU = tl.channel('dimU', 0); // machine dims under the closer
-  const layerU = tl.channel('layerU', 0); // four layer cards (windowed)
-  const tabGlow = tl.channel('tabGlow', 0);
-
-  // — beat 1 · the claim —
-  tl.caption({
-    at: 0.5,
-    dur: 6.0,
-    text: 'One browser tab. No operating system underneath, no disk, no network sockets — and it is about to run a full development server.',
-  });
-  tl.tween(tabU, 1, { at: 0.6, dur: 1.4, ease: ease.draw });
-  tl.tween(cam, CAM_TERM, { at: 1.8, dur: 1.4, ease: ease.move });
-  tl.tween(termU, 1, { at: 2.4, dur: 0.7, ease: ease.enter });
-  tl.tween(typeU, 1, { at: 3.4, dur: 1.4, ease: ease.linear });
-  tl.hold(6.5, 0.4);
-
-  // — beat 2 · the address that is a path —
-  tl.caption({
-    at: 6.9,
-    dur: 6.2,
-    text: 'Type the dev command, and the server comes up like it always does. But look at the address it prints. That is not a port. That is a path.',
-  });
-  tl.tween(localU, 1, { at: 7.4, dur: 1.0, ease: ease.enter });
-  tl.tween(urlGlow, 1, { at: 9.8, dur: 0.6, ease: ease.pop });
-  tl.tween(urlGlow, 0, { at: 12.2, dur: 0.7, ease: ease.move });
-  tl.hold(13.1, 0.4);
-
-  // — beat 3 · the three actors —
-  tl.caption({
-    at: 13.5,
-    dur: 6.8,
-    text: "Because inside this one tab live three actors: the main thread, where all the real code runs, a service worker, and a preview iframe that thinks it's a browser visiting a website.",
-  });
-  tl.tween(cam, CAM_WIDE, { at: 13.7, dur: 1.4, ease: ease.move });
-  tl.tween(termOp, 0, { at: 13.7, dur: 1.0, ease: ease.move });
-  stagger(3, { at: 14.6, each: 0.4, dur: 1.2, ease: ease.draw }).forEach((o, i) =>
-    tl.tween([uZoneMain, uZoneSw, uZoneIfr][i], 1, o),
-  );
-  stagger(5, { at: 15.4, each: 0.3, dur: 0.6, ease: ease.enter }).forEach((o, i) =>
-    tl.tween([uVite, uBridge, uVfs, uSw, uIfr][i], 1, o),
-  );
-  tl.tween(uConnVfs, 1, { at: 17.2, dur: 0.9, ease: ease.draw });
-  tl.hold(20.3, 0.5);
-
-  // — beat 4 · the fetch —
-  tl.caption({
-    at: 20.8,
-    dur: 4.8,
-    text: 'The iframe asks for the page the only way a browser can ask for anything — a plain fetch.',
-  });
-  tl.tween(cam, CAM_RIGHT, { at: 20.9, dur: 1.2, ease: ease.move });
-  tl.tween(ifrGlow, 1, { at: 21.2, dur: 0.4, ease: ease.enter });
-  tl.tween(ifrGlow, 0, { at: 22.4, dur: 0.7, ease: ease.move });
-  tl.tween(reqU, U_AT_SW, { at: 22.4, dur: 2.2, ease: ease.linear }); // → stalls on the SW
-  tl.hold(25.2, 0.4);
-
-  // — beat 5 · the interception —
-  tl.caption({
-    at: 25.6,
-    dur: 5.4,
-    text: 'The service worker intercepts it before any network is involved. One regular expression reads the port number right out of the path.',
-  });
-  tl.tween(regexU, 1, { at: 26.2, dur: 0.5, ease: ease.pop });
-  tl.tween(regexGlow, 1, { at: 27.0, dur: 0.4, ease: ease.enter });
-  tl.tween(regexGlow, 0, { at: 29.6, dur: 0.7, ease: ease.move });
-  tl.hold(31.0, 0.4);
-
-  // — beat 6 · the relay —
-  tl.caption({
-    at: 31.4,
-    dur: 5.4,
-    text: 'There is no network to forward it on. So the worker relays the request over a message channel — a private pipe back to the main thread.',
-  });
-  tl.tween(reqU, U_AT_BRIDGE, { at: 32.2, dur: 2.4, ease: ease.linear }); // → stalls on the bridge
-  tl.tween(cam, CAM_LEFT, { at: 33.0, dur: 1.4, ease: ease.move });
-  tl.hold(36.8, 0.4);
-
-  // — beat 7 · the dispatch —
-  tl.caption({
-    at: 37.2,
-    dur: 5.6,
-    text: 'On the main thread, the server bridge looks up port three thousand in a plain map, and hands the request to whoever registered it.',
-  });
-  tl.tween(bridgeGlow, 1, { at: 37.6, dur: 0.4, ease: ease.enter });
-  tl.tween(regU, 1, { at: 38.2, dur: 0.5, ease: ease.pop });
-  tl.tween(bridgeGlow, 0, { at: 41.4, dur: 0.7, ease: ease.move });
-  tl.hold(42.8, 0.4);
-
-  // — beat 8 · the answer —
-  tl.caption({
-    at: 43.2,
-    dur: 5.6,
-    text: 'That someone is the dev server. It builds the response straight out of a filesystem that lives entirely in memory. Nothing spins. Nothing listens.',
-  });
-  tl.tween(reqU, U_AT_VITE, { at: 43.6, dur: 1.6, ease: ease.linear }); // the turn
-  tl.tween(viteGlow, 1, { at: 44.6, dur: 0.4, ease: ease.enter });
-  tl.tween(vfsFlow, 3, { at: 45.0, dur: 2.4, ease: ease.linear });
-  tl.tween(viteGlow, 0, { at: 47.6, dur: 0.7, ease: ease.move });
-  tl.hold(48.8, 0.3);
-
-  // — beat 9 · the retrace —
-  tl.caption({
-    at: 49.1,
-    dur: 5.4,
-    text: 'The answer retraces every hop, encoded as plain text, and the worker dresses it up as a genuine network response.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 49.3, dur: 1.4, ease: ease.move });
-  tl.tween(reqU, 1, { at: 49.7, dur: 4.2, ease: ease.linear }); // all the way home
-  tl.hold(54.4, 0.3);
-
-  // — beat 10 · the paint —
-  tl.caption({
-    at: 54.7,
-    dur: 6.2,
-    text: 'The iframe paints. It believed it was talking to a server, and it was right — the server just happens to be the same tab it lives in.',
-  });
-  tl.tween(paintU, 1, { at: 55.1, dur: 1.2, ease: ease.linear });
-  tl.tween(ifrGlow, 1, { at: 56.4, dur: 0.4, ease: ease.pop });
-  tl.tween(ifrGlow, 0, { at: 57.8, dur: 0.8, ease: ease.move });
-  tl.hold(61.2, 0.5);
-
-  // — beat 11 · the map of the book —
-  tl.caption({
-    at: 61.7,
-    dur: 7.0,
-    text: 'That illusion has four layers: a filesystem, a runtime, a dev server, and a doorman. This book takes them one at a time.',
-  });
-  tl.tween(dimU, 1, { at: 61.9, dur: 1.2, ease: ease.move });
-  tl.tween(layerU, 1, { at: 63.0, dur: 3.2, ease: ease.linear });
-  tl.tween(tabGlow, 1, { at: 66.6, dur: 0.9, ease: ease.pulse });
-  tl.tween(tabGlow, 0, { at: 68.6, dur: 1.4, ease: ease.pulse });
-  tl.hold(69.6, 1.6);
-
-  return {
-    tl,
-    cam,
-    tabU,
-    termU,
-    typeU,
-    localU,
-    urlGlow,
-    termOp,
-    uZoneMain,
-    uZoneSw,
-    uZoneIfr,
-    uVite,
-    uBridge,
-    uVfs,
-    uSw,
-    uIfr,
-    uConnVfs,
-    reqU,
-    regexU,
-    regexGlow,
-    regU,
-    bridgeGlow,
-    viteGlow,
-    vfsFlow,
-    paintU,
-    ifrGlow,
-    dimU,
-    layerU,
-    tabGlow,
-  };
+  voice.captions(tl);
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
+  // a slow push in while the request travels, and back out for the price
+  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
+  tl.tween(cam, { x: 650, y: 318, k: 1.12 }, { at: t.L3, dur: 4, ease: ease.move });
+  tl.tween(cam, CAMERA_HOME, { at: t.price, dur: 1.4, ease: ease.move });
+  return { tl, clock, cam };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render — pure function of the sampled state.
-// ---------------------------------------------------------------------------
+// ── the request's journey ───────────────────────────────────────────────────
+interface Tok {
+  x: number;
+  y: number;
+  s: number;
+  op: number;
+}
+function request(T: number): Tok {
+  let x = lerp(IF.x + IF.w - 60, 432, win(T, t.asks, 1.0, ease.move));
+  let s = lerp(0.7, 1, win(T, t.asks, 0.6));
+  x = lerp(x, GX, win(T, t.intercepts - 0.1, 0.8, ease.move));
+  const inPipe = win(T, t.request, 1.5, ease.move);
+  x = lerp(x, PIPE_TOK_X, inPipe);
+  s = lerp(s, PIPE_S, inPipe);
+  // into the map's row
+  const drop = win(T, t.looks, 0.7, ease.move);
+  x = lerp(x, (MAP.x + SPLIT) / 2 + 40, drop);
+  const y = lerp(LANE, ROW_Y, drop);
+  const op = Math.min(win(T, t.asks, 0.4), 1 - win(T, t.looks + 0.2, 0.4));
+  return { x, y, s, op };
+}
+
+const rRow = t.retraces + 0.8;
+const rPipe = rRow + 0.5;
+const rGate = t.worker - 0.2;
+const rLeave = t.dresses + 1.0;
+const rIn = t.L9 - 0.1;
+const DEV_C: [number, number] = [DEV.x + DEV.w / 2, DEV.y + DEV.h / 2];
+function response(T: number): Tok & { label: string; badge: number } {
+  let x = DEV_C[0];
+  let y = DEV_C[1];
+  let s = lerp(0.3, 0.9, win(T, t.retraces - 0.1, 0.45, ease.pop));
+  const a = win(T, t.retraces + 0.2, rRow - t.retraces - 0.2, ease.move);
+  x = lerp(x, MAP.x + MAP.w / 2, a);
+  y = lerp(y, ROW_Y, a);
+  const b = win(T, rRow, rPipe - rRow, ease.move);
+  x = lerp(x, PIPE_TOK_X + 20, b);
+  y = lerp(y, LANE, b);
+  const c = win(T, rPipe, rGate - rPipe, ease.move);
+  x = lerp(x, GX, c);
+  s = lerp(s, 1, win(T, rGate - 0.4, 0.5));
+  const d = win(T, rLeave, rIn - rLeave, ease.move);
+  x = lerp(x, IF.x + IF.w / 2, d);
+  s = lerp(s, 0.85, d);
+  const op = Math.min(win(T, t.retraces - 0.1, 0.3), 1 - win(T, rIn - 0.1, 0.5));
+  const encoded = T >= t.encoded && T < t.dresses;
+  return { x, y, s, op, label: encoded ? 'PCFkb2N0eXBl…' : 'response', badge: win(T, t.dresses, 0.45, ease.pop) };
+}
 
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const tabU = s.get(scene.tabU);
-  const termU = s.get(scene.termU) * s.get(scene.termOp);
-  const typeU = s.get(scene.typeU);
-  const localU = s.get(scene.localU);
-  const urlGlow = s.get(scene.urlGlow);
-  const dimU = s.get(scene.dimU);
-  // the machine fades out fully under the closer, so no faint nodes sit behind the layer cards
-  const machineOp = 1 - dimU;
-  const reqU = s.get(scene.reqU);
-  const regexGlow = s.get(scene.regexGlow);
-  const bridgeGlow = s.get(scene.bridgeGlow);
-  const viteGlow = s.get(scene.viteGlow);
-  const ifrGlow = s.get(scene.ifrGlow);
-  const paintU = s.get(scene.paintU);
-  const layerU = s.get(scene.layerU);
-  const tabGlow = s.get(scene.tabGlow);
+  const T = s.get(scene.clock);
+  const camState = s.get(scene.cam);
+  const bob = Math.sin(T * 2.2) * 3;
 
-  const cmdShown = CMD.slice(0, Math.round(typeU * CMD.length));
-  const reqLabel = requestLabel(reqU);
+  // ── the tab, and at the end its fold into band 1 ──
+  const tabDraw = win(T, 0, 1.1, ease.draw);
+  const morph = win(T, t.L10 + 0.4, t.l1 - t.L10 - 0.4, ease.move);
+  const tabOp = 1 - win(T, t.l1 - 0.15, 0.35);
+  const tb = {
+    x: lerp(TB.x, BAND1.x, morph),
+    y: lerp(TB.y, BAND1.y, morph),
+    w: lerp(TB.w, BAND1.w, morph),
+    h: lerp(TB.h, BAND1.h, morph),
+  };
+
+  // ── line 0 ──
+  const noWords = [
+    { word: 'OS', at: t.noOS, x: 330 },
+    { word: 'disk', at: t.noDisk, x: 640 },
+    { word: 'sockets', at: t.noSock, x: 950 },
+  ];
+  const nwOut = 1 - win(T, t.L1, 0.5);
+  const nwLift = win(T, t.run - 0.1, 0.8, ease.move);
+  const badge = Math.min(win(T, t.run - 0.1, 0.6, ease.pop), nwOut);
+
+  // ── line 1 ──
+  const l1Out = 1 - win(T, t.L2, 0.5);
+  const cmdChars = Math.round(13 * clamp01((T - t.type) / 0.9));
+  const cmdOp = Math.min(win(T, t.type, 0.3), l1Out);
+  const addrIn = win(T, t.comes, 0.5);
+  const addrBig = win(T, t.look - 0.1, 0.9, ease.move);
+  const toBar = win(T, t.main - 1.1, 0.9, ease.move);
+  const notPort = Math.min(win(T, t.notPort, 0.4), l1Out);
+  const isPath = Math.min(win(T, t.path - 0.1, 0.5), l1Out);
+  const urlOp = win(T, t.main - 0.35, 0.3);
+
+  // ── line 2: the three actors, then everything until the price ──
+  const allOut = 1 - win(T, t.price, 0.7);
+  const zoneOp = Math.min(win(T, t.main - 0.1, 0.6), allOut);
+  const mapOp = Math.min(win(T, t.bridge - 0.1, 0.6), allOut);
+  const gateOp = Math.min(win(T, t.sw - 0.1, 0.6), allOut);
+  const gateRise = win(T, t.sw - 0.1, 0.9, ease.move);
+  const ifOp = Math.min(win(T, t.iframe - 0.1, 0.6), 1 - win(T, t.L10 + 0.1, 0.5));
+  const bubble = span(T, t.thinks - 0.1, t.L3 + 1.2);
+
+  // ── line 3–5: the request and its labels ──
+  const rq = request(T);
+  const fetchTag = span(T, t.fetch - 0.1, t.L4 + 1.6);
+  const regex = span(T, t.regex - 0.1, t.L5 + 1.2);
+  const portLift = win(T, t.port - 0.05, 0.8, ease.move);
+  const portOp = Math.min(win(T, t.port - 0.05, 0.3), 1 - win(T, t.looks + 0.5, 0.4));
+  const noNet = Math.min(win(T, t.noNet - 0.1, 0.5), 1 - win(T, t.L6, 0.5));
+  const noNetPulse = blip(T, t.noNet2, 0.9);
+  const pipeGrow = win(T, t.relays - 0.1, 1.0, ease.draw);
+  const pipeLbl = span(T, t.channel - 0.1, t.L6 + 1.0);
+  const pipeLbl2 = span(T, t.pipe - 0.1, t.L6 + 1.0);
+
+  // ── line 6–7 ──
+  const rowLit = win(T, t.p3000 - 0.1, 0.4) * (1 - 0.6 * win(T, t.L7 + 1, 1)) + blip(T, rRow - 0.3, 0.8) * 0.6;
+  const mapLit = blip(T, t.map - 0.1, 1.4);
+  const serverName = win(T, t.whoever - 0.05, 0.5);
+  const devLink = win(T, t.whoever, 0.7, ease.draw);
+  const devOp = Math.min(win(T, t.whoever + 0.3, 0.5), allOut);
+  const devLit = Math.max(blip(T, t.dev - 0.1, 1.6), 0.25 * win(T, t.dev, 0.5)) + blip(T, t.retraces - 0.2, 0.7) * 0.5;
+  const memIn = win(T, t.builds - 0.1, 0.8, ease.move);
+  const memOp = Math.min(memIn, allOut);
+  const memLbl = win(T, t.memory - 0.1, 0.5);
+  const doc = win(T, t.fs - 0.05, 1.0, ease.move);
+  const docOp = Math.min(win(T, t.fs - 0.05, 0.3), 1 - win(T, t.retraces - 0.1, 0.3));
+  const stampsOut = 1 - win(T, t.L8 + 0.9, 0.5);
+  const spin = Math.min(win(T, t.spins - 0.1, 0.4, ease.pop), stampsOut);
+  const listen = Math.min(win(T, t.listens - 0.1, 0.4, ease.pop), stampsOut);
+
+  // ── line 8 ──
+  const rs = response(T);
+  const encLbl = span(T, t.encoded - 0.05, t.dresses + 1.4);
+  const realLbl = span(T, t.dresses, t.L9 + 1.0);
+
+  // ── line 9: paint and the price ──
+  const paint = win(T, t.paints - 0.1, 1.1, ease.linear);
+  const card = Math.min(win(T, t.price, 0.8, ease.move), 1 - win(T, t.L10 + 0.3, 0.6, ease.move));
+  const cardX = lerp(260, 0, win(T, t.price, 0.8, ease.move)) + lerp(0, 260, win(T, t.L10 + 0.3, 0.6, ease.move));
+  const rowA = (at: number) => win(T, at - 0.1, 0.5);
+  const heads = win(T, t.almost - 0.1, 0.5);
+
+  // ── line 10: four layers, growing out of the folded tab ──
+  const words = [t.l1, t.l2, t.l3, t.l4];
+  const bandOps = words.map((a, i) => (i === 0 ? win(T, a - 0.2, 0.3) : win(T, a - 0.1, 0.4)));
+  const rise = words.map((a, i) => (i === 0 ? 1 : win(T, a - 0.1, 0.7, ease.move)));
+  const lits = words.map((a, i) => {
+    const next = i < 3 ? words[i + 1] : t.one;
+    return win(T, a - 0.1, 0.35) * (1 - 0.5 * win(T, next, 0.6));
+  });
+  const stackTok = win(T, t.l4 + 0.5, 0.6);
+
+  // a light that runs along the tab's top edge, all chapter long
+  const sheenX = TB.x + 40 + ((T * 55) % (TB.w - 80));
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        {/* the browser tab — the one boundary that never moves */}
-        <g opacity={tabU}>
-          <rect
-            x={TAB.x}
-            y={TAB.y}
-            width={TAB.w}
-            height={TAB.h}
-            rx={16}
-            fill="none"
-            stroke={tabGlow > 0.02 ? colors.WARM : colors.MUTED}
-            strokeOpacity={tabGlow > 0.02 ? 1 : 0.55}
-            strokeWidth={1.6 + 1.6 * tabGlow}
-          />
-          <circle cx={TAB.x + 24} cy={TAB.y + 20} r={5} fill={colors.NEGATIVE} opacity={0.7} />
-          <circle cx={TAB.x + 44} cy={TAB.y + 20} r={5} fill={colors.WARM} opacity={0.7} />
-          <circle cx={TAB.x + 64} cy={TAB.y + 20} r={5} fill={colors.POSITIVE} opacity={0.7} />
-          <text x={STAGE_W / 2} y={TAB.y + 25} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
-            one browser tab
-          </text>
-        </g>
+    <Camera {...camState}>
+      <CastDefs uid={UID} />
+      {/* the tab, the one big object */}
+      <Tab
+        x={tb.x}
+        y={tb.y}
+        w={tb.w}
+        h={tb.h}
+        uid={UID}
+        draw={tabDraw}
+        opacity={tabOp}
+        chrome={1 - morph}
+        urlOpacity={urlOp}
+        url={
+          <>
+            <tspan fill={DIM}>…</tspan>
+            <tspan fill={INK}>/__virtual__/</tspan>
+            <tspan fill={REQ_LIT}>3000</tspan>
+          </>
+        }
+      >
+        {morph < 0.02 && <rect x={sheenX - 40} y={TB.y - 1} width={80} height={3} rx={1.5} fill="rgba(255,255,255,0.35)" opacity={tabDraw} />}
+      </Tab>
 
-        {/* phase A — what this tab does not have, struck through under the terminal */}
-        <g opacity={tabU * s.get(scene.termOp)}>
-          {NO_CHIPS.map((c) => (
-            <g key={c.text}>
-              <rect x={c.x} y={392} width={c.w} height={36} rx={8} fill={colors.PANEL} stroke={colors.GRID} />
-              <text
-                x={c.x + c.w / 2}
-                y={415}
-                textAnchor="middle"
-                fill={colors.MUTED}
-                fontSize={14}
-                fontFamily={MONO}
-                style={{ textDecoration: 'line-through' }}
-              >
-                {c.text}
-              </text>
-            </g>
-          ))}
-        </g>
-
-        {/* phase A — the terminal */}
-        <g opacity={termU}>
-          <rect x={TERM.x} y={TERM.y} width={TERM.w} height={TERM.h} rx={12} fill={colors.PANEL} stroke={colors.GRID} />
-          <text x={TERM.x + 24} y={TERM.y + 44} fill={colors.TEXT} fontSize={19} fontFamily={MONO}>
-            {cmdShown}
-            {typeU > 0 && typeU < 1 ? '▌' : ''}
-          </text>
-          <g opacity={localU}>
-            <text x={TERM.x + 24} y={TERM.y + 84} fill={colors.MUTED} fontSize={15} fontFamily={MONO}>
-              ➜ Local:
-            </text>
-            <rect
-              x={TERM.x + 104}
-              y={TERM.y + 66}
-              width={196}
-              height={28}
-              rx={7}
-              fill="none"
-              stroke={colors.WARM}
-              strokeWidth={1.4 + 1.6 * urlGlow}
-              opacity={0.25 + 0.75 * urlGlow}
-            />
-            <text x={TERM.x + 114} y={TERM.y + 84} fill={urlGlow > 0.3 ? colors.WARM : colors.ACCENT} fontSize={15} fontFamily={MONO}>
-              {LOCAL_URL}
-            </text>
-            <text x={TERM.x + 24} y={TERM.y + 118} fill={colors.MUTED} fontSize={14} fontFamily={MONO} opacity={0.9}>
-              ready in 213 ms
-            </text>
+      {/* line 0: what the tab hasn't got */}
+      {noWords.map((n) => {
+        const a = win(T, n.at - 0.05, 0.4);
+        const strike = win(T, n.at + 0.35, 0.45, ease.draw);
+        const op = Math.min(a, nwOut);
+        if (op <= 0.01) return null;
+        const y = lerp(300, 200, nwLift);
+        const size = lerp(66, 48, nwLift);
+        const half = n.word.length * size * 0.29 + 14;
+        return (
+          <g key={n.word} opacity={op}>
+            <Txt x={n.x} y={y} size={size} color={mix('#d5dde8', '#808a9a', strike)} weight={700}>
+              {n.word}
+            </Txt>
+            <Strike x1={n.x - half} x2={n.x + half} y={y + 2} u={strike} width={6} />
           </g>
+        );
+      })}
+      {badge > 0.01 && (
+        <g opacity={badge} transform={`translate(640 ${lerp(400, 370, badge)})`}>
+          <rect x={-200} y={-52} width={400} height={84} rx={42} fill={rgba(REQ, 0.32)} stroke={REQ_LIT} strokeWidth={3} />
+          <circle cx={-158} cy={-10} r={11} fill={REQ_LIT} />
+          <Txt x={14} y={-9} size={44} color="#ffffff" weight={800}>
+            dev server
+          </Txt>
+          <Txt x={0} y={78} size={28} color={SOFT} weight={500}>
+            its own Vite-style server
+          </Txt>
         </g>
+      )}
 
-        {/* phase B — the three actors */}
-        <g opacity={machineOp}>
-          <Zone
-            x={Z_MAIN.x}
-            y={Z_MAIN.y}
-            w={Z_MAIN.w}
-            h={Z_MAIN.h}
-            label="main thread"
-            kind="group"
-            u={s.get(scene.uZoneMain)}
-            labelSize={14}
-          />
-          <Zone
-            x={Z_SW.x}
-            y={Z_SW.y}
-            w={Z_SW.w}
-            h={Z_SW.h}
-            label="service worker"
-            kind="group"
-            u={s.get(scene.uZoneSw)}
-            color={colors.WARM}
-            labelSize={14}
-          />
-          <Zone
-            x={Z_IFR.x}
-            y={Z_IFR.y}
-            w={Z_IFR.w}
-            h={Z_IFR.h}
-            label="preview iframe"
-            kind="group"
-            u={s.get(scene.uZoneIfr)}
-            color={colors.SECONDARY}
-            labelSize={14}
-          />
-          {/* the definition sits above the service-worker zone, revealed with it */}
-          <g opacity={s.get(scene.uZoneSw) * machineOp}>
-            {SW_DEF.map((line, i) => (
-              <text
-                key={line}
-                x={Z_SW.x + Z_SW.w / 2}
-                y={Z_SW.y - 36 + i * 20}
-                textAnchor="middle"
-                fill={colors.TEXT}
-                fontSize={14}
-                opacity={i === 0 ? 1 : 0.8}
-              >
-                {line}
-              </text>
+      {/* line 1: the command, and the address it prints */}
+      {cmdOp > 0.01 && (
+        <g opacity={cmdOp}>
+          <Txt x={420} y={lerp(240, 200, addrBig)} size={36} color={SOFT} font={mono} anchor="start" weight={600}>
+            {'❯ npm run dev'.slice(0, Math.max(1, cmdChars))}
+          </Txt>
+          <Example x={800} y={lerp(240, 200, addrBig)} anchor="start" opacity={win(T, t.type + 0.9, 0.4)} />
+        </g>
+      )}
+      {addrIn > 0.01 && toBar < 0.99 && (
+        <g opacity={addrIn * (1 - win(T, t.main - 0.4, 0.2))}>
+          <text
+            x={lerp(640, TB.x + 132 + 125, toBar)}
+            y={lerp(lerp(300, 310, addrBig), TB.y + 26, toBar)}
+            fontSize={lerp(lerp(34, 56, addrBig), 22, toBar)}
+            fontFamily={mono}
+            fontWeight={700}
+            textAnchor="middle"
+            dominantBaseline="middle"
+          >
+            <tspan fill={DIM}>…</tspan>
+            <tspan fill={INK}>/__virtual__/</tspan>
+            <tspan fill={mix(INK, REQ_LIT, addrBig)}>3000</tspan>
+          </text>
+        </g>
+      )}
+      {isPath > 0.01 && (
+        <line x1={640 - 8 * 33.6} y1={350} x2={lerp(640 - 8 * 33.6, 640 + 9 * 33.6, isPath)} y2={350} stroke={REQ_LIT} strokeWidth={6} strokeLinecap="round" opacity={isPath} />
+      )}
+      {notPort > 0.01 && (
+        <g opacity={notPort}>
+          <Txt x={450} y={432} size={40} color={BAD} weight={700}>
+            port
+          </Txt>
+          <Strike x1={398} x2={502} y={434} u={win(T, t.notPort + 0.3, 0.4, ease.draw)} width={5} />
+        </g>
+      )}
+      <Txt x={830} y={432} size={40} color={REQ_LIT} weight={800} opacity={isPath}>
+        a path
+      </Txt>
+
+      {/* line 2: the main thread, the doorman, the preview */}
+      {zoneOp > 0.01 && (
+        <g opacity={zoneOp}>
+          <rect x={ZONE.x} y={ZONE.y} width={ZONE.w} height={ZONE.h} rx={18} fill="rgba(58,139,58,0.06)" stroke={rgba(REQ_LIT, 0.45)} strokeWidth={2} strokeDasharray="10 8" />
+          <Txt x={ZONE.x + ZONE.w / 2} y={ZONE.y + 34} size={30} color={INK} weight={700}>
+            main thread
+          </Txt>
+        </g>
+      )}
+      <Txt x={MAP.x + MAP.w / 2} y={MAP.y - 26} size={26} color={REQ_LIT} weight={600} opacity={mapOp}>
+        server bridge
+      </Txt>
+      <BridgeMap
+        x={MAP.x}
+        y={MAP.y}
+        w={MAP.w}
+        opacity={mapOp}
+        lit={mapLit}
+        rows={[{ port: '3000', server: serverName > 0.01 ? 'dev server' : '', lit: rowLit }]}
+      />
+      {devLink > 0.01 && allOut > 0.01 && (
+        <line x1={MAP.x + MAP.w * 0.68} y1={ROW_Y + 26} x2={MAP.x + MAP.w * 0.68} y2={lerp(ROW_Y + 26, DEV.y, devLink)} stroke={REQ_LIT} strokeWidth={4} opacity={allOut} />
+      )}
+      {devOp > 0.01 && (
+        <g opacity={devOp}>
+          <rect x={DEV.x} y={DEV.y} width={DEV.w} height={DEV.h} rx={14} fill={mix('#17201a', '#24502a', clamp01(devLit))} stroke={mix(REQ, REQ_LIT, clamp01(devLit))} strokeWidth={2.5 + clamp01(devLit) * 2} />
+          {[0, 1, 2].map((i) => (
+            <rect key={i} x={DEV.x + 18} y={DEV.y + 14 + i * 14} width={34} height={9} rx={3} fill={rgba(REQ_LIT, 0.5 + clamp01(devLit) * 0.5)} />
+          ))}
+          <Txt x={DEV.x + DEV.w / 2 + 6} y={DEV.y + DEV.h / 2 + 1} size={30} color="#ffffff" weight={700}>
+            dev server
+          </Txt>
+        </g>
+      )}
+      {memOp > 0.01 && (
+        <g opacity={memOp} transform={`translate(0 ${lerp(40, 0, memIn)})`}>
+          <rect x={MEM.x} y={MEM.y} width={MEM.w} height={MEM.h} rx={16} fill="rgba(74,144,217,0.10)" stroke={rgba(TREE, 0.8)} strokeWidth={2} />
+          {[0, 1, 2].map((i) => (
+            <Tile key={i} x={MEM.x + 40 + i * 50} y={MEM.y + MEM.h / 2} s={38} uid={UID} lit={i === 1 ? blip(T, t.fs - 0.1, 1.2) : 0} />
+          ))}
+          <Txt x={MEM.x + 218} y={MEM.y + MEM.h / 2 - 14} size={24} color={INK} weight={600} opacity={memLbl}>
+            files in
+          </Txt>
+          <Txt x={MEM.x + 218} y={MEM.y + MEM.h / 2 + 16} size={24} color={INK} weight={600} opacity={memLbl}>
+            memory
+          </Txt>
+        </g>
+      )}
+      {/* the response being built: a page lifted out of a file */}
+      {docOp > 0.01 && allOut > 0.01 && (() => {
+        const x = MEM.x + 90;
+        const y = lerp(MEM.y + MEM.h / 2, DEV.y + DEV.h / 2, doc);
+        const x2 = lerp(x, DEV.x + DEV.w - 24, doc);
+        return (
+          <g opacity={docOp} transform={`translate(${x2} ${y})`}>
+            <rect x={-16} y={-22} width={32} height={44} rx={4} fill="#eef4fb" stroke={REQ_LIT} strokeWidth={2} />
+            {[0, 1, 2].map((i) => (
+              <rect key={i} x={-10} y={-12 + i * 9} width={i === 2 ? 12 : 20} height={4} rx={1} fill="#7d8aa0" />
             ))}
           </g>
+        );
+      })()}
+      <g opacity={listen}>
+        <Socket x={668} y={194} s={0.6} />
+        <Cross x={668} y={194} s={1.4} u={win(T, t.listens + 0.15, 0.4)} />
+        <Txt x={668} y={250} size={26} color={INK}>
+          no socket
+        </Txt>
+      </g>
+      <g opacity={spin}>
+        <Disk x={786} y={180} s={0.5} />
+        <Cross x={786} y={196} s={1.4} u={win(T, t.spins + 0.15, 0.4)} />
+        <Txt x={786} y={250} size={26} color={INK}>
+          no disk
+        </Txt>
+      </g>
 
-          <Connection
-            from={{ x: VITE.x, y: VITE.y + 28 }}
-            to={{ x: VFS.x, y: VFS.y - 28 }}
-            u={s.get(scene.uConnVfs)}
-            flow={s.get(scene.vfsFlow)}
-            label="readFileSync"
-            color={colors.POSITIVE}
-          />
+      {/* the doorman, and the network it never uses */}
+      {noNet > 0.01 && allOut > 0.01 && (
+        <g opacity={noNet * allOut}>
+          <line x1={GX} y1={GY - 4} x2={GX} y2={TB.y + 58} stroke={DIM} strokeWidth={3} strokeDasharray="8 8" />
+          <Cross x={GX} y={GY - 34} s={1 + noNetPulse * 0.4} u={win(T, t.noNet + 0.2, 0.4)} />
+          <Txt x={GX + 32} y={GY - 34} size={28} color={BAD} weight={700} anchor="start">
+            no network
+          </Txt>
+        </g>
+      )}
+      <Gate
+        x={GX}
+        y={lerp(GY + 60, GY, gateRise)}
+        h={GH}
+        w={GW}
+        uid={UID}
+        opacity={gateOp}
+        lit={0.15 + 0.1 * Math.sin(T * 1.4) + blip(T, t.intercepts + 0.4, 1.2) + blip(T, t.dresses, 1.2)}
+      />
+      <Txt x={GX} y={GY + GH + 36} size={28} color={GATE_LIT} weight={700} opacity={gateOp}>
+        service worker
+      </Txt>
+      <Pipe x1={SOCK_X + 12} x2={MAP.x} y={LANE} uid={UID} grow={pipeGrow} opacity={allOut} flow={(T * 0.5) % 1} />
+      <Txt x={(SOCK_X + MAP.x) / 2 + 6} y={LANE + 58} size={28} color={INK} weight={700} opacity={pipeLbl}>
+        message channel
+      </Txt>
+      <Txt x={(SOCK_X + MAP.x) / 2 + 6} y={LANE + 92} size={24} color={SOFT} weight={500} opacity={pipeLbl2}>
+        a private pipe
+      </Txt>
 
-          <ServiceNode
-            x={VITE.x}
-            y={VITE.y}
-            kind="server"
-            label="ViteDevServer"
-            sublabel="vite-dev-server.ts"
-            u={s.get(scene.uVite)}
-            glow={viteGlow}
-            labelSize={NODE_LABEL}
-          />
-          <ServiceNode
-            x={BRIDGE.x}
-            y={BRIDGE.y}
-            kind="gateway"
-            label="ServerBridge"
-            sublabel="server-bridge.ts"
-            u={s.get(scene.uBridge)}
-            glow={bridgeGlow}
-            labelSize={NODE_LABEL}
-          />
-          <ServiceNode
-            x={VFS.x}
-            y={VFS.y}
-            kind="db"
-            label="VirtualFS"
-            sublabel="in-memory tree"
-            u={s.get(scene.uVfs)}
-            labelSize={NODE_LABEL}
-          />
-          <ServiceNode
-            x={SW.x}
-            y={SW.y}
-            kind="fn"
-            label="__sw__.js"
-            sublabel="fetch listener"
-            u={s.get(scene.uSw)}
-            glow={regexGlow}
-            labelSize={NODE_LABEL}
-          />
-          <ServiceNode
-            x={IFR.x}
-            y={IFR.y}
-            kind="browser"
-            label="preview"
-            sublabel="iframe"
-            u={s.get(scene.uIfr)}
-            glow={ifrGlow}
-            labelSize={NODE_LABEL}
-          />
+      {/* the preview iframe */}
+      <Iframe x={IF.x} y={IF.y} w={IF.w} h={IF.h} paint={paint} opacity={ifOp} />
+      {bubble > 0.01 && (
+        <g opacity={bubble}>
+          <ellipse cx={IF.x + 150} cy={IF.y - 52} rx={108} ry={36} fill="#1d232c" stroke="#8b96a6" strokeWidth={2} />
+          <circle cx={IF.x + 92} cy={IF.y - 10} r={8} fill="#1d232c" stroke="#8b96a6" strokeWidth={2} />
+          <Txt x={IF.x + 150} y={IF.y - 51} size={28} color={INK} italic weight={500}>
+            a website?
+          </Txt>
+        </g>
+      )}
 
-          {/* the regex chip under the SW */}
-          <g opacity={s.get(scene.regexU)}>
-            <rect
-              x={REGEX_CHIP.x - REGEX_CHIP.w / 2}
-              y={REGEX_CHIP.y - REGEX_CHIP.h / 2}
-              width={REGEX_CHIP.w}
-              height={REGEX_CHIP.h}
-              rx={8}
-              fill={colors.BG}
-              stroke={regexGlow > 0.1 ? colors.WARM : colors.GRID}
-              strokeWidth={1.2 + regexGlow}
-            />
-            <text x={REGEX_CHIP.x} y={REGEX_CHIP.y + 5} textAnchor="middle" fill={regexGlow > 0.1 ? colors.WARM : colors.MUTED} fontSize={14} fontFamily={MONO}>
-              {'/__virtual__/(\\d+)/'}
-            </text>
+      {/* the request */}
+      <Envelope x={rq.x} y={rq.y + bob} label={REQ_LABEL} size={24} uid={UID} scale={rq.s} opacity={rq.op} glow={blip(T, t.port, 1)} />
+      <Txt x={432} y={LANE - 62} size={26} color={INK} weight={600} opacity={fetchTag}>
+        scripts and data: fetch
+      </Txt>
+      {regex > 0.01 && (
+        <g opacity={regex}>
+          <path d={`M ${GX - 150} ${LANE + 32} L ${GX - 150} ${LANE + 40} L ${GX + 150} ${LANE + 40} L ${GX + 150} ${LANE + 32}`} fill="none" stroke={GATE_LIT} strokeWidth={3} />
+          <rect x={GX - 186} y={LANE + 52} width={372} height={50} rx={14} fill="#1b1508" stroke={GATE} strokeWidth={2} />
+          <Txt x={GX} y={LANE + 78} size={28} color={GATE_LIT} font={mono} weight={700}>
+            {'/__virtual__/(\\d+)/…'}
+          </Txt>
+        </g>
+      )}
+      {portOp > 0.01 && (() => {
+        // the digits lift out of the path into a chip, which then rides on top of the request
+        const ride = win(T, t.request, 1.5, ease.move);
+        const drop = win(T, t.looks, 0.7, ease.move);
+        let lx = lerp(GX + 110, GX + 150, portLift);
+        let ly = lerp(LANE + 4, LANE - 92, portLift);
+        lx = lerp(lx, PIPE_TOK_X, ride);
+        ly = lerp(ly, LANE - 76, ride);
+        lx = lerp(lx, (MAP.x + SPLIT) / 2, drop);
+        ly = lerp(ly, ROW_Y, drop);
+        const ks = lerp(1, 0.85, ride);
+        return (
+          <g opacity={portOp} transform={`translate(${lx} ${ly}) scale(${ks})`}>
+            <rect x={-104} y={-30} width={208} height={60} rx={30} fill={rgba(REQ, 0.55)} stroke={REQ_LIT} strokeWidth={3} opacity={portLift} />
+            <Txt x={0} y={2} size={lerp(24, 32, portLift)} color="#ffffff" font={mono} weight={800}>
+              {portLift > 0.4 ? 'port = 3000' : '3000'}
+            </Txt>
           </g>
+        );
+      })()}
 
-          {/* the bridge's registry row */}
-          <g opacity={s.get(scene.regU)}>
-            <rect
-              x={REG_CHIP.x - REG_CHIP.w / 2}
-              y={REG_CHIP.y - REG_CHIP.h / 2}
-              width={REG_CHIP.w}
-              height={REG_CHIP.h}
-              rx={8}
-              fill={colors.BG}
-              stroke={bridgeGlow > 0.1 ? colors.ACCENT : colors.GRID}
-              strokeWidth={1.2 + bridgeGlow}
-            />
-            <text x={REG_CHIP.x} y={REG_CHIP.y + 5} textAnchor="middle" fill={bridgeGlow > 0.1 ? colors.ACCENT : colors.MUTED} fontSize={14} fontFamily={MONO}>
-              {'servers: 3000 → vite'}
-            </text>
+      {/* the answer */}
+      <Envelope x={rs.x} y={rs.y + bob} label={rs.label} size={24} uid={UID} scale={rs.s} opacity={rs.op} glow={rs.badge * 0.5} />
+      {rs.badge > 0.01 && rs.op > 0.01 && (
+        <g opacity={rs.op} transform={`translate(${rs.x + 70 * rs.s} ${rs.y - 40 * rs.s + bob}) scale(${rs.badge * rs.s})`}>
+          <rect x={-70} y={-22} width={140} height={44} rx={22} fill={GATE} stroke={GATE_LIT} strokeWidth={2} />
+          <Txt x={0} y={1} size={26} color="#1a1204" weight={800}>
+            Response
+          </Txt>
+        </g>
+      )}
+      <Txt x={715} y={LANE - 56} size={26} color={INK} weight={600} opacity={encLbl}>
+        plain text (base64)
+      </Txt>
+      <Txt x={GX} y={GY - 40} size={28} color={GATE_LIT} weight={700} opacity={realLbl}>
+        looks like a real response
+      </Txt>
+
+      {/* line 9: the scorecard */}
+      {card > 0.01 && (
+        <g opacity={card} transform={`translate(${cardX} 0)`}>
+          <rect x={430} y={128} width={760} height={420} rx={22} fill="#141920" stroke={TAB_RIM} strokeWidth={2} />
+          <line x1={810} y1={150} x2={810} y2={528} stroke="#3a414c" strokeWidth={2} />
+          <Txt x={620} y={176} size={32} color={REQ_LIT} weight={800} opacity={heads}>
+            almostnode
+          </Txt>
+          <Txt x={1000} y={176} size={32} color={SOFT} weight={700} opacity={heads}>
+            WebContainers
+          </Txt>
+          <g opacity={rowA(t.play)}>
+            <Txt x={620} y={256} size={28} color={INK}>playgrounds, demos</Txt>
+            <Txt x={1000} y={256} size={28} color={SOFT} weight={500}>full dev environments</Txt>
           </g>
-
-          {/* THE round trip */}
-          <RequestFlow
-            path={REQ_PATH}
-            u={reqU}
-            roundTrip
-            color={colors.ACCENT}
-            responseColor={colors.POSITIVE}
-          />
-          {reqLabel && (() => {
-            const w = reqLabel.text.length * LABEL_CHAR_W + 16;
-            const top = reqLabel.above ? reqLabel.node.y - 56 : reqLabel.node.y + 42;
-            return (
-              <g>
-                <rect x={reqLabel.node.x - w / 2} y={top} width={w} height={22} rx={6} fill={colors.BG} stroke={reqLabel.color} strokeWidth={1} />
-                <text x={reqLabel.node.x} y={top + 15} textAnchor="middle" fill={reqLabel.color} fontSize={14} fontFamily={MONO}>
-                  {reqLabel.text}
-                </text>
-              </g>
-            );
-          })()}
-
-          {/* the page paints */}
-          <g opacity={paintU}>
-            <rect x={PAINT.x} y={PAINT.y} width={PAINT.w} height={PAINT.h} rx={10} fill={colors.PANEL} stroke={colors.GRID} />
-            <rect x={PAINT.x + 14} y={PAINT.y + 14} width={PAINT.w - 28} height={22} rx={5} fill={colors.ACCENT} opacity={0.75 * clamp01(paintU * 2)} />
-            <rect x={PAINT.x + 14} y={PAINT.y + 48} width={(PAINT.w - 28) * 0.85} height={10} rx={4} fill={colors.MUTED} opacity={0.5 * clamp01(paintU * 2 - 0.4)} />
-            <rect x={PAINT.x + 14} y={PAINT.y + 66} width={(PAINT.w - 28) * 0.6} height={10} rx={4} fill={colors.MUTED} opacity={0.5 * clamp01(paintU * 2 - 0.7)} />
-            <rect x={PAINT.x + 14} y={PAINT.y + 92} width={96} height={30} rx={8} fill="none" stroke={colors.POSITIVE} opacity={clamp01(paintU * 2 - 1)} />
-            <text
-              x={PAINT.x + 62}
-              y={PAINT.y + 112}
-              textAnchor="middle"
-              fill={colors.POSITIVE}
-              fontSize={14}
-              fontFamily={MONO}
-              opacity={clamp01(paintU * 2 - 1)}
-            >
-              count: 0
-            </text>
+          <g opacity={rowA(t.virt)}>
+            <Txt x={620} y={330} size={28} color={INK}>virtual ports</Txt>
+            <Txt x={1000} y={330} size={28} color={SOFT} weight={500}>real TCP/IP</Txt>
+          </g>
+          <g opacity={rowA(t.tiny)}>
+            <Txt x={620} y={396} size={28} color={INK} font={mono}>~250KB gzipped</Txt>
+            <Txt x={1000} y={396} size={28} color={SOFT} font={mono} weight={500}>~2MB</Txt>
+            {/* to scale: 250 KB against 2 MB (2,000 KB) */}
+            <rect x={470} y={424} width={Math.max(1, 300 * (250 / 2000) * win(T, t.tiny, 0.7, ease.move))} height={12} rx={6} fill={REQ_LIT} />
+            <rect x={850} y={424} width={Math.max(1, 300 * win(T, t.tiny, 0.9, ease.move))} height={12} rx={6} fill="#7d8796" />
+          </g>
+          <g opacity={rowA(t.instant)}>
+            <Txt x={620} y={488} size={32} color={REQ_LIT} weight={800}>instant</Txt>
+            <Txt x={1000} y={488} size={28} color={SOFT} weight={500}>2-5 seconds</Txt>
           </g>
         </g>
+      )}
 
-        {/* the closing map — four layers, windowed entrances */}
-        {LAYERS.map((l, i) => {
-          const u = clamp01(layerU * 4 - i);
-          if (u <= 0) return null;
-          const x = LAYERS_X0 + i * (LAYER_W + LAYER_GAP);
-          return (
-            <g key={l.label} opacity={u}>
-              <rect x={x} y={LAYERS_Y - 14 * (1 - u)} width={LAYER_W} height={110} rx={12} fill={colors.PANEL} stroke={l.color} strokeWidth={1.5} />
-              <text x={x + 20} y={LAYERS_Y + 34} fill={colors.MUTED} fontSize={14}>
-                chapter {i + 2}
-              </text>
-              <text x={x + 20} y={LAYERS_Y + 62} fill={colors.TEXT} fontSize={19} fontWeight={650}>
-                {l.label}
-              </text>
-              <text x={x + 20} y={LAYERS_Y + 86} fill={l.color} fontSize={14} fontFamily={MONO}>
-                {l.sub}
-              </text>
-            </g>
-          );
-        })}
-      </Camera>
-    </>
+      {/* line 10: four layers */}
+      <LayerStack cx={STACK.cx} cy={STACK.cy} w={STACK.w} bandH={STACK.bandH} gap={STACK.gap} lit={lits} op={bandOps} rise={rise} nameSize={34} />
+      {stackTok > 0.01 && (
+        <g>
+          <line x1={STACK.cx + STACK.w / 2 + 16} y1={STACK.cy} x2={968} y2={STACK.cy} stroke={rgba(REQ_LIT, 0.6)} strokeWidth={4} strokeDasharray="2 10" strokeLinecap="round" opacity={stackTok} />
+          <Envelope x={1066} y={STACK.cy + bob} label="request" size={24} uid={UID} opacity={stackTok} scale={lerp(0.8, 1, stackTok)} />
+        </g>
+      )}
+    </Camera>
   );
 }
 

@@ -1,0 +1,1075 @@
+{
+ "version": 1,
+ "slug": "electric-streams",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Stream That Survives",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "A refresh closes the connection, and the tokens still in flight on it are lost.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Streaming needs to be durable",
+       "url": "https://electric.ax/streams.md",
+       "quote": "SSE drops on a refresh."
+      },
+      {
+       "label": "Why not just use SSE or WebSockets?",
+       "url": "https://electric-sql.com/blog/2025/12/09/announcing-durable-streams",
+       "quote": "Both SSE and WebSockets are ephemeral—when a connection drops, in-flight data is lost."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Without a durable stream, the only way to resume is to run the request again, and the model is billed again.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Streaming needs to be durable",
+       "url": "https://electric.ax/streams.md",
+       "quote": "Resuming means re-running the request and re-billing the LLM."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A plain connection keeps nothing: when it drops, what was in flight is gone, and that is the problem a durable stream solves.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Streaming needs to be durable",
+       "url": "https://electric.ax/streams.md",
+       "quote": "Tokens get lost on flaky networks."
+      },
+      {
+       "label": "Why not just use SSE or WebSockets?",
+       "url": "https://electric-sql.com/blog/2025/12/09/announcing-durable-streams",
+       "quote": "Both SSE and WebSockets are ephemeral—when a connection drops, in-flight data is lost."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "An Electric stream is an append-only record that lives at its own URL on the server.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "URL-addressable",
+       "url": "https://electric.ax/streams.md",
+       "quote": "Every stream lives at its own URL."
+      },
+      {
+       "label": "Append-only",
+       "url": "https://electric.ax/streams.md",
+       "quote": "Once data is at an offset, it never changes."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Now the model appends every token to the tape first. Once a token lands at a position, it is acknowledged, numbered, and kept until the stream is deleted or expires.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§4 Stream Model, Durability",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "119",
+       "quote": "Once written and acknowledged, bytes persist until the stream is deleted or expired"
+      },
+      {
+       "label": "§5.1 Create Stream, Stream-TTL",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "252",
+       "quote": "The stream expires after being idle (no reads or writes) for this duration."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The browser reads from the tape instead, and keeps one bookmark: the next offset to read from, just past the last token it has seen.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§5.6 Read Stream - Catch-up, Stream-Next-Offset",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "607",
+       "quote": "The next offset to read from (for subsequent requests)"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "A reader leaving changes nothing on the server, because the server keeps no per-client session, so the writer's appends go on unchanged.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "How It Works",
+       "url": "https://electric-sql.com/blog/2025/12/09/announcing-durable-streams",
+       "quote": "The server doesn't need per-client session state"
+      },
+      {
+       "label": "Every stream is multiplayer",
+       "url": "https://electric.ax/streams.md",
+       "quote": "Streams aren't single-consumer."
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The tokens are written to the tape once, and a reader that comes back reads only the missed ones from its bookmark, so the model is not called again.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Resumable",
+       "url": "https://electric.ax/streams.md",
+       "quote": "pick up exactly where you left off."
+      },
+      {
+       "label": "Streaming needs to be durable",
+       "url": "https://electric.ax/streams.md",
+       "quote": "Resuming means re-running the request and re-billing the LLM."
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "Electric Streams is the base layer, and the other layers of the platform are built on top of it.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "One protocol, four layers",
+       "url": "https://electric.ax/streams.md",
+       "quote": "The HTTP base protocol every other layer is built on."
+      },
+      {
+       "label": "Building a composable ecosystem",
+       "url": "https://electric-sql.com/blog/2025/12/09/announcing-durable-streams",
+       "quote": "separating the foundational transport layer from the protocols built on top of it"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "An Address for Every Byte",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A stream is a URL, reached with ordinary HTTP requests and no separate transport.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§3 Protocol Overview",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "76",
+       "quote": "A stream is simply a URL"
+      },
+      {
+       "label": "It's just HTTP — works everywhere",
+       "url": "https://electric.ax/streams.md",
+       "quote": "No WebSocket infrastructure."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A PUT creates a stream at a URL, and the server answers 201 Created; the body is optional, so the stream can start empty.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§5.1 Create Stream, Request Body (Optional)",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "272",
+       "quote": "If provided, these bytes form the first content of the stream"
+      },
+      {
+       "label": "§5.1 Create Stream, Response Codes",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "276",
+       "quote": "`201 Created`: Stream created successfully"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A POST adds its body at the end of the stream, and the first bytes start at the zero offset.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§5.2 Append to Stream",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "300",
+       "quote": "Appends bytes to the end of an existing stream"
+      },
+      {
+       "label": "ZeroOffset",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/caddy-plugin/store/offset.go",
+       "lines": "17",
+       "quote": "ZeroOffset is the starting offset for a new stream"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Each append returns Stream-Next-Offset, the tail after the append, and offsets assigned to appended data only increase.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§5.2 Append to Stream, Response Headers",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "342",
+       "quote": "The new tail offset after the append"
+      },
+      {
+       "label": "§8 Offsets, Strictly Increasing",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "1192",
+       "quote": "Offsets assigned to appended data"
+      },
+      {
+       "label": "docs: concepts, example response",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/concepts.md",
+       "lines": "51",
+       "quote": "< Stream-Next-Offset: 01JQXK5V00"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Offsets are opaque tokens. You never parse one or do math on one. You just save it and hand it back.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§8 Offsets, Format",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "1194",
+       "quote": "Offset tokens are opaque, case-sensitive strings"
+      },
+      {
+       "label": "Offset format",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/caddy-plugin/store/offset.go",
+       "lines": "10",
+       "quote": "Format: \"0000000000000000_0000000000000000\" (16 digits each, zero-padded)"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A GET returns bytes from the requested offset, along with the next offset to ask from.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§5.6 Read Stream - Catch-up",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "582",
+       "quote": "Returns bytes starting from the specified offset"
+      },
+      {
+       "label": "§5.6 Read Stream - Catch-up, Stream-Next-Offset",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "607",
+       "quote": "The next offset to read from (for subsequent requests)"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A client asks, receives, and saves the next offset, and asks again, and clients should persist offsets so they can resume.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§8 Offsets",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "1240",
+       "quote": "use the `Stream-Next-Offset` value returned in responses for subsequent read requests"
+      },
+      {
+       "label": "§8 Offsets",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "1240",
+       "quote": "persist offsets locally"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Servers may drop old data, and a read from before the oldest kept byte gets 410 Gone. A stream with a TTL also expires once nobody reads or writes it for that long.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§4 Stream Model, Retention",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "124",
+       "quote": "drop data older than a certain age"
+      },
+      {
+       "label": "§5.1 Create Stream, Stream-TTL",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "252",
+       "quote": "The stream expires after being idle (no reads or writes) for this duration."
+      },
+      {
+       "label": "§5.6 Read Stream - Catch-up, Response Codes",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "594",
+       "quote": "`410 Gone`: Offset is before the earliest retained position (retention/compaction), or stream is soft-deleted"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Reading from offset now gives a new reader no history, only data appended after it joins.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§8 Offsets, now (SSE mode)",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "1223",
+       "quote": "No historical data is sent; only future data events are streamed"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Bytes at a given offset never change, and new data is only ever appended.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§4 Stream Model, Immutability by Position",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "120",
+       "quote": "Bytes at a given offset never change; new data is only appended"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Live at the Tail",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A reader that is up to date has reached the tail, but more data may still arrive, so up to date is not the end.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§5.6 Read Stream - Catch-up, Stream-Up-To-Date",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "609",
+       "quote": "when the response includes all data available in the stream at the time the response was generated"
+      },
+      {
+       "label": "§5.6 Read Stream - Catch-up, Stream-Up-To-Date",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "612",
+       "quote": "More data may be appended in the future."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "In long-poll mode the server holds a request that has no new data until a timeout, instead of answering empty.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§5.7 Read Stream - Live (Long-poll)",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "634",
+       "quote": "If no data is available at the specified offset, the server waits up to a timeout for new data to arrive."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "When data arrives, the waiting request is answered with the new data.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§5.7 Read Stream - Live (Long-poll), Response Codes",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "650",
+       "quote": "Data became available within the timeout"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "If the timeout passes with no new data, the server answers 204 No Content and the reader asks again.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§5.7 Read Stream - Live (Long-poll), Response Codes",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "651",
+       "quote": "Timeout expired with no new data"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "SSE mode holds one connection open and sends data down it as it arrives.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§5.8 Read Stream - Live (SSE)",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "710",
+       "quote": "Returns data as a Server-Sent Events (SSE) stream."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Each SSE data event is followed by a control event with the next offset, and a reader that reconnects resumes from that offset.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§5.8 Read Stream - Live (SSE), Events",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "748",
+       "quote": "Emitted after every data event"
+      },
+      {
+       "label": "§5.8 Read Stream - Live (SSE), Connection Lifecycle",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "811",
+       "quote": "using the last received `streamNextOffset` value from the control event"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "A content delivery network can hold these requests too. Many readers waiting on the same data can collapse into one request to the origin.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§10.1 Catch-up and Long-poll Reads, Collapsing",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "1359",
+       "quote": "collapse multiple clients waiting for the same data into a single upstream request"
+      },
+      {
+       "label": "§10.1 Catch-up and Long-poll Reads",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "1328",
+       "quote": "This enables CDN/proxy caching"
+      },
+      {
+       "label": "How It Works",
+       "url": "https://electric-sql.com/blog/2025/12/09/announcing-durable-streams",
+       "quote": "serve large numbers of clients from a single source stream without turning your origin into a bottleneck"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The server divides time into twenty-second intervals, and identical waits share cache keys within an interval.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§10.1 Catch-up and Long-poll Reads, Interval-based Calculation",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "1370",
+       "quote": "Servers divide time into fixed intervals (default: 20 seconds)"
+      },
+      {
+       "label": "§10.1 Catch-up and Long-poll Reads, Monotonic Progression",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "1374",
+       "quote": "by adding random jitter of 1-3600 seconds"
+      },
+      {
+       "label": "§10.1 Catch-up and Long-poll Reads, Server-Generated Cursors",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "1363",
+       "quote": "To prevent infinite CDN cache loops"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "When the stream is closed, a waiting reader gets a closed signal at once instead of silence.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§5.7 Read Stream - Live (Long-poll), EOF Signaling",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "666",
+       "quote": "A `204 No Content` with `Stream-Closed: true` indicates EOF."
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "A durable stream can be read by catch-up, long-poll, or SSE, so a reader can catch up, tail live, and see the end.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§3 Protocol Overview",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "100",
+       "quote": "Reads have three modes: catch-up, long-poll, and Server-Sent Events (SSE)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Exactly Once",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Retried appends can write the same message twice, and idempotent producers remove those duplicates, while reads of the same offset return the same bytes.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§5.2.1 Idempotent Producers, Design",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "363",
+       "quote": "eliminating duplicates from client retries"
+      },
+      {
+       "label": "§4 Stream Model, Immutability by Position",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "120",
+       "quote": "Bytes at a given offset never change; new data is only appended"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "A producer sends three headers: a stable Producer-Id, a Producer-Epoch that starts at 0 and rises on restart, and a Producer-Seq that counts batches.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§5.2.1 Idempotent Producers, Request Headers",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "379",
+       "quote": "Client-supplied stable identifier"
+      },
+      {
+       "label": "§5.2.1 Idempotent Producers, Request Headers",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "384",
+       "quote": "Client-declared epoch, starting at 0"
+      },
+      {
+       "label": "§5.2.1 Idempotent Producers, Request Headers",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "392",
+       "quote": "Applies per-batch (per HTTP request), not per-message"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The server keeps the highest accepted epoch and sequence per producer, and checks each batch against it before accepting it.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§5.2.1 Idempotent Producers, Validation Logic",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "405",
+       "quote": "Epoch validation (client-declared, server-validated)"
+      },
+      {
+       "label": "§5.2.1 Idempotent Producers, Validation Logic",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "421",
+       "quote": "Accept, update state.lastSeq = seq"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A new epoch starts at sequence zero, and each next batch is accepted when it is exactly one above the last accepted sequence.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§5.2.1 Idempotent Producers, Request Headers",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "391",
+       "quote": "Starts at 0 for each new epoch"
+      },
+      {
+       "label": "§5.2.1 Idempotent Producers, Validation Logic",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "420",
+       "quote": "if seq == state.lastSeq + 1:"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "A batch already accepted is not appended again; the server answers 204 No Content as an idempotent success.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§5.2.1 Idempotent Producers, Validation Logic",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "418",
+       "quote": "204 No Content (duplicate, idempotent success)"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "It depends on the store. If it saves each batch and the producer's record together, a retry can't land twice. If not, a retry after a crash can duplicate data, and the fix is a new epoch.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§5.2.1 Idempotent Producers, Atomicity Requirements",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "468",
+       "quote": "commit producer state updates and log appends atomically"
+      },
+      {
+       "label": "§5.2.1 Idempotent Producers, Atomicity Requirements",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "472",
+       "quote": "a retry may be re-accepted, causing duplicate data"
+      },
+      {
+       "label": "§5.2.1 Idempotent Producers, Atomicity Requirements",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "474",
+       "quote": "Clients can bump their epoch after a crash to establish a clean session"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "A batch that arrives ahead of the expected sequence is refused with the sequence the server expects, and the client waits for the earlier batches and then sends again.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§5.2.1 Idempotent Producers, Validation Logic",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "426",
+       "quote": "Producer-Expected-Seq: <lastSeq + 1>, Producer-Received-Seq: <seq>"
+      },
+      {
+       "label": "sendBatch, 409 handling",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/client-go/idempotent_producer.go",
+       "lines": "707",
+       "quote": "If our seq is ahead of expectedSeq, wait for earlier sequences then retry"
+      },
+      {
+       "label": "§5.2.1 Idempotent Producers, Response Codes",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "435",
+       "quote": "`409 Conflict`: Sequence gap detected. Response includes `Producer-Expected-Seq` and `Producer-Received-Seq` headers."
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "A crashed producer restarts with a higher epoch, and its old twin is refused with 403 and told the current epoch.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§5.2.1 Idempotent Producers, Bootstrap and Restart Flow",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "408",
+       "quote": "Producer-Epoch: <current epoch>"
+      },
+      {
+       "label": "§5.2.1 Idempotent Producers, Producer State Cleanup",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "480",
+       "quote": "7 days TTL recommended"
+      },
+      {
+       "label": "§5.2.1 Idempotent Producers, Producer State Cleanup",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "483",
+       "quote": "After state expiry, the producer is treated as new."
+      },
+      {
+       "label": "§5.2.1 Idempotent Producers, Response Codes",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "434",
+       "quote": "`403 Forbidden`: Stale producer epoch (zombie fencing). Response includes `Producer-Epoch` header with current server epoch."
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "One register and three headers keep the tape true under retries and zombies. Last stop: replay.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§5.2.1 Idempotent Producers, Atomicity Requirements",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "468",
+       "quote": "commit producer state updates and log appends atomically"
+      },
+      {
+       "label": "§5.2.1 Idempotent Producers, Atomicity Requirements",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "472",
+       "quote": "a retry may be re-accepted, causing duplicate data"
+      },
+      {
+       "label": "§5.2.1 Idempotent Producers, Atomicity Requirements",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "474",
+       "quote": "Clients can bump their epoch after a crash to establish a clean session"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Replay Is the Platform",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "A stream is shared by any number of readers and writers, and the shared stream is the coordination layer.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Every stream is multiplayer",
+       "url": "https://electric.ax/streams.md",
+       "quote": "Streams aren't single-consumer."
+      },
+      {
+       "label": "Every stream is multiplayer",
+       "url": "https://electric.ax/streams.md",
+       "quote": "The shared stream is the coordination layer."
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "Any number of readers can attach to the same stream. Each carries its own offset and reads at its own pace. The authors tested millions at once and saw no slowdown.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Every stream is multiplayer",
+       "url": "https://electric.ax/streams.md",
+       "quote": "can attach to the same stream"
+      },
+      {
+       "label": "What about performance?",
+       "url": "https://electric-sql.com/blog/2025/12/09/announcing-durable-streams",
+       "quote": "we've tested millions of concurrent clients subscribed to a single stream without degradation"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Replaying from -1 returns the same bytes in the same order to any reader, so a reader that applies them the same way ends in the same state.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "§8 Offsets, Sentinel Values",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "1198",
+       "quote": "returns data from the beginning of the stream"
+      },
+      {
+       "label": "§4 Stream Model, Ordering",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "121",
+       "quote": "Bytes are strictly ordered by offset"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Because every reader reads the same append-only record in the same order, they agree on order, and the stream is the one place the state lives.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Every stream is multiplayer",
+       "url": "https://electric.ax/streams.md",
+       "quote": "The shared stream is the coordination layer."
+      },
+      {
+       "label": "§4 Stream Model, Ordering",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "121",
+       "quote": "Bytes are strictly ordered by offset"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Now the move that makes agents brave: forking. One put request with two extra headers branches the session at any offset: a new stream with the same past. The reference server does it without copying a byte.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "What fork does",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/fork.md",
+       "lines": "17",
+       "quote": "resolve against the source without copying"
+      },
+      {
+       "label": "§4.2 Stream forking",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "153",
+       "quote": "The fork is a variant of stream creation"
+      },
+      {
+       "label": "§4.2 Stream forking",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "153",
+       "quote": "it may use copy-on-fork, pointer-based stitching, or any other mechanism"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "A read on a fork returns the inherited data followed by the fork's own appends, and both use the same offsets, with no translation.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§4.2 Stream forking",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "153",
+       "quote": "Reads on a fork return the inherited data followed by any data appended to the fork itself."
+      },
+      {
+       "label": "§8 Offsets, Offsets and forked streams",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "1244",
+       "quote": "there is no offset translation"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "A fork is an independent stream: it can take appends, and closing or deleting it does not affect the source.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§4.2 Stream forking",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "153",
+       "quote": "can be closed or deleted without affecting the source"
+      },
+      {
+       "label": "§SSE on forked streams",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "816",
+       "quote": "Source appends after the fork point are never delivered."
+      },
+      {
+       "label": "§4.2 Stream forking, Soft-delete and lifecycle",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "211",
+       "quote": "Direct client access to the stream's URL returns `410 Gone` for all operations"
+      },
+      {
+       "label": "§4.2 Stream forking, Soft-delete and lifecycle",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "213",
+       "quote": "The server retains the stream's data internally so that fork reads can stitch inherited data"
+      },
+      {
+       "label": "§4.2 Stream forking, Soft-delete and lifecycle",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "214",
+       "quote": "When the last fork referencing the stream is deleted, the server cleans up the stream's data."
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Durable State events are ordinary JSON messages in the same stream, so they keep that stream's order and durability.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Durable State",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/durable-state.md",
+       "lines": "16",
+       "quote": "Durable State uses JSON streams"
+      },
+      {
+       "label": "3. Durable State",
+       "url": "https://electric.ax/streams.md",
+       "quote": "Typed insert / update / delete events on the wire"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "StreamDB is a typed, reactive database kept in a durable stream, with insert, update and delete events materialized into live state.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "StreamDB",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/stream-db.md",
+       "lines": "10",
+       "quote": "StreamDB is a type-safe reactive database in a durable stream."
+      },
+      {
+       "label": "3. Durable State",
+       "url": "https://electric.ax/streams.md",
+       "quote": "Typed insert / update / delete events on the wire"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "The bet is one durable transport at the bottom, with the protocols built on top of it.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Building a composable ecosystem",
+       "url": "https://electric-sql.com/blog/2025/12/09/announcing-durable-streams",
+       "quote": "separating the foundational transport layer from the protocols built on top of it"
+      }
+     ]
+    },
+    {
+     "id": "c5-10",
+     "claim": "A stream that survives a refresh. An address for every byte. A live tail. Writes that land once per epoch, if the store saves batch and register together. And replay, the property that turns a log into a platform.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§5.2.1 Idempotent Producers, Atomicity Requirements",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "474",
+       "quote": "\"exactly once within epoch\" for \"at least once across crashes\""
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,574 @@
+{
+ "slug": "wal-on-s3",
+ "title": "WAL on S3",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "2ac9a79c8aa16b28",
+ "watchedAt": "2026-12-29T11:22:33.040Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 8,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 7,
+  "curiosity": 8
+ },
+ "mean": 7.69,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most lines carry a verbatim quote that supports them, and the README figures check out: 2,000 ops/s, 5/7 of S3, 329 kB at 5k pointers, a 2 kB root, and the 100 ms batch. Three numbers are not held to the same standard. Chapter 3 at 1:45 gives the orphan grace period as 'an hour by default', and no quoted source gives that default. Chapter 4 at 1:10 introduces a 'threshold: 16' and '6 × (1 + … + 16) = 816' that are unlabelled, and the snapshot card at 1:36 (start 0, limit 40) contradicts the #2–#9 snapshot shown at 0:41.",
+  "depth": "The mechanisms are concrete: a conditional PUT on the manifest's tag, create-only fragment names, cursor pins with a cutoff rule, three-phase collection with an orphan grace period, snapshots written off the hot path, and setsum arithmetic. The trade-offs are named: latency for throughput at ch2 0:11, best-effort election at ch2 1:40, and checksums that detect a split log rather than prevent it at ch3 2:08. Chapter 5 slides toward gloss, with made-up integers and a generic 'you will meet that shape again' at 2:09.",
+  "clarity": "Each chapter makes one main point, and most terms are introduced before use: cursor at ch3 0:22, fragment at ch1 1:17, and setsum as 'a checksum you can add up' at ch5 0:14. 'Linearizable' is first spoken at ch5 2:23 and only defined on the stage at 2:32. The stage says 'the tiles are still there' at ch3 1:31 where the narration says files, and ch3 1:38–2:08 and ch4 1:36–1:49 pack several ideas into one sentence.",
+  "story": "The arc holds. The overwrite problem at ch1 0:20 is answered by the tag check at ch2 1:28. The storage rent at ch3 0:00 is paid off by garbage collection. The quadratic manifest at ch4 0:00 is answered by snapshots. Ch5 2:01 returns to ch1's 'remember the shape' as 'one idea, five ways', and the closing line 'A bucket, some files that never change, one header, and a sum that has to balance' is worth remembering. It loses a point because ch5 is mostly recap of earlier beats.",
+  "visual": "Most frames are legible and the diagrams carry the idea: the rejected stale tag at ch2 1:28–1:41, the cursor pins and cutoff at ch3 0:45–0:57, and the sawtooth at ch4 1:02. Held back by the tall manifest at ch4 0:08–0:13, which runs off the top of the stage, and by a cluster of small collisions: an empty 'one tiny record' box at ch1 0:49, an unexplained red X at ch1 0:58, a label running into the draft panel at ch2 1:00–1:15, a grey scrollbar-like bar clipping 'stored tag' at ch2 1:30–1:40, and a label on the bucket rim at ch3 1:57.",
+  "sync": "Labels land on their words. The measured median lag is 0.3–0.5 s after the word, and some labels come early: 'now durable' at ch2 1:16, the cutoff at ch3 0:47, '2,000' at ch2 2:00, and 'not durable' at ch4 1:58. The one clear lapse is at ch5 2:19–2:23, where 'the pointer moves, the data stays' sits over a diagram that never moves while the narration describes a single conditional write moving the pointer.",
+  "sound": "The recording is clean: -17.3 to -17.5 LUFS in every chapter, peaks under -1.5 dB, no slips, and pauses of 1.4–1.6 s. The script is written for the ear, with 'five-sevenths of what S3 allows' and 'three hundred twenty-nine kilobytes' spelled out. It is held back because 28 of 58 lines had to be sped up and then slowed back to 168 wpm before measurement, so most lines sit at the top of the band (usually 164–168 wpm) and sound rushed.",
+  "curiosity": "The model 'pile up immutable data and let one conditional write move the pointer that names it' (ch5 2:09–2:23) is reusable, and ch3 2:08's 'a stalled writer can split the log; checksums detect that, not prevent it' leaves a real question. The sources name files and functions to open next. It holds back because the question ch3 raises about what stops the collector deleting too early gets only 'one deleter' at 1:57."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Across all five chapters, 28 of 58 lines had to be sped up and then slowed back to 168 wpm, and most lines sit at 164–168 wpm. The voice sounds rushed at the top of the 110–170 band.",
+   "fix": "Cut the narration in the hurried lines so they fit their slots at 140–155 wpm, then re-record.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:58",
+   "severity": "major",
+   "problem": "A red X sits on fragment #4 while the narration says fragments are written once and never touched again, so it reads as a failed write.",
+   "fix": "Remove the X, or let #4 land with a green tick and a caption saying it was written.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Across the book the narration runs at 167 to 168 wpm, the top of the band, and about 28 lines were time-stretched after the voice ran fast. A listener hears a rush.",
+   "fix": "Regenerate the lines at about 150 wpm instead of stretching them.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Narration runs at 164-168 wpm on most lines in every chapter (ch1 usually 168, ch2 167, ch3 164, ch4 167, ch5 167). Four to seven lines per chapter were time-stretched to reach that ceiling, so the delivery is fast with no margin inside the 110-170 band.",
+   "fix": "Shorten the densest lines (for example ch1 line 7 at 1:17, ch2 line 10 at 1:54) so they land at 145-155 wpm without stretching the audio, and re-record the hurried lines.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:19",
+   "severity": "major",
+   "problem": "The batch dial labelled 'waits up to 100 ms' takes about eight seconds to go round (0:19 to 0:27), and the label returns at 2:06. A viewer learns that batching waits seconds, not a tenth of a second.",
+   "fix": "Show the 100 ms as a short flash or a 0.1 s tick, or add a timescale to the dial so the on-screen figure and the motion agree.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:45",
+   "severity": "major",
+   "problem": "'An hour by default' for the orphan grace period is not in any quoted source, and the stage repeats 'grace period: 1 hour' at 1:54.",
+   "fix": "Quote the default from the config, or say 'one hour in this configuration'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:45",
+   "severity": "major",
+   "problem": "The 'an hour by default' grace period appears in the narration and on stage, but the quoted source shows only the comparison, not the default.",
+   "fix": "Cite the default in the source, or remove the number from both the narration and the 'grace period: 1 hour' label.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "2:18",
+   "severity": "major",
+   "problem": "A teal #1 reappears in the slot emptied at 1:47, so a viewer may read deleted data coming back.",
+   "fix": "Show the conflicting writer's #1 in its own lane above the rim, not in a slot already marked deleted.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:08",
+   "severity": "major",
+   "problem": "The 5,000-pointer manifest is drawn taller than the stage: its top edge and header run off the top of the frame from about 0:08 to 0:13.",
+   "fix": "Scale the manifest to fit the stage, or show a shortened list with an ellipsis.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:36",
+   "severity": "major",
+   "problem": "The snapshot card reads start 0, limit 40 (four fragments), but the snapshot shown at 0:41 covers #2–#9, which is positions 20–99. A viewer comparing the two gets contradictory ranges.",
+   "fix": "Use the #2–#9 range on the card, or label the card as a separate example.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "'threshold: 16' and '6 × (1 + … + 16) = 816' are invented numbers shown beside the real '20–25 pointers' figure without an example label. The 816 also assumes a floor of 1, while the chart draws a higher floor.",
+   "fix": "Label the numbers as an illustrative example, or drop the threshold and the 816 comparison.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "The stage goes almost blank for about two seconds (1:14 to 1:16) just before the narration says 'the log becomes a shallow tree'.",
+   "fix": "Keep the fragments on stage and let the root fold into the tree, so the picture builds instead of resetting.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:39",
+   "severity": "major",
+   "problem": "The snapshot-pointer card covers the tree and holds still for about ten seconds, so the folding it describes is never seen on the tree.",
+   "fix": "Shrink the card to the side and animate the four pointers folding into one while the narration speaks.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "'threshold: 16' and '6 x (1 + ... + 16) = 816' sit in the same frame as 'real root: 20-25 pointers = 2 kB'. The 16 and the factor 6 appear in no quoted source and are not labelled as an example, so the frame gives two thresholds.",
+   "fix": "Label the 16 and the 6 as an illustrative example and explain the factor (six cycles of 16 writes), or use the real 20-25 figure in the calculation.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "2:19",
+   "severity": "major",
+   "problem": "'The pointer moves, the data stays' sits over a static diagram. The single conditional write named in the narration (2:17–2:23) is never drawn, so the closing idea is only asserted.",
+   "fix": "Animate the conditional write that repoints the manifest while the data stays put.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "A red X appears over fragment #4 with no narration to explain a rejected write.",
+   "fix": "Add a short label such as 'rejected', or remove the X.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'One tiny record' is shown as an empty box, so the picture does not show what the record holds.",
+   "fix": "Show the manifest's fragment list or a version tag inside the box.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The narration says fragments 'need no coordination', but ch2 at 0:33 says they are written with a write-if-absent condition, which is coordination of a kind.",
+   "fix": "Say fragments need no lock or shared state, not no coordination.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "'That tool is far too precious to spend on bulk data' gives a scarcity reason for create-only writes. The quoted sources show only that fragments use PutMode::IfNotExist, not any limit on conditional writes.",
+   "fix": "Replace the rationale with the source's reason: fragments are written once and never shared, so they need no version check.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The S3 tag is drawn as v5, v6, v7, which read as counters. The source describes a content digest ('exactly matches a specific, previous digest'), so a viewer may learn that tags count up.",
+   "fix": "Draw a short hash such as 'etag 9f2c...' in place of the v-numbers, and say 'digest' on screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The 'one tiny record' box is drawn empty from 0:48 to 0:53 with only a v6 badge, so the line about the authority record shows no record.",
+   "fix": "Draw one manifest-style row inside the box, or drop the box.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "'Its name is derived from its sequence number, so nobody can quietly overwrite' credits the name with the protection. The protection is the write-if-absent condition.",
+   "fix": "Reword so the condition does the protecting and the name makes the key shared.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "A red X and a green check both sit on the #7 name slot, and the viewer cannot tell which means refused.",
+   "fix": "Label the refusal and the acceptance separately.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The label 'a checksum of the whole log' runs into the edge of the draft panel.",
+   "fix": "Wrap the label or move it clear of the panel.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "A grey scrollbar-like bar sits on the manifest panel during the rejection and clips 'stored tag'.",
+   "fix": "Remove the bar or give it a label.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "A red X over ten dashed slots under the batch manager is unlabelled, so the 'one file per append' point reads as an error.",
+   "fix": "Caption the X (for example '10 files: not this') or use a crossed-out file icon.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The 'only if the name is free' caption is covered by the red-dashed #7 slot for about a second.",
+   "fix": "Hold the slot until the caption clears, or move the caption above the rim.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The setsum circle sits still while the narration says the fragment's checksum is added. No value changes until the stage flips to v8.",
+   "fix": "Show a number on the setsum that ticks up as the fragment's checksum is folded in.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:42",
+   "severity": "minor",
+   "problem": "'Leader election' is used and shown as 'election: best effort' without ever being defined.",
+   "fix": "Add one line defining the leader as the single writer allowed to write.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "A red X appears over the dashed batch slots at 0:16-0:17, and nothing on stage or in the narration explains it.",
+   "fix": "Caption the X ('not one file per append') or remove it.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The red-dashed #7 slot covers the word 'free' in 'only if the name is free' at 0:41. A red X appears at 0:42 and vanishes before the green check, with no explanation.",
+   "fix": "Move the label clear of the slot and drop the X, or caption it as a rejected attempt if that is what it shows.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The setsum circle and the draft sit still from about 1:02 to 1:15 while the narration says the fragment's checksum is folded into the running total. No value changes on stage.",
+   "fix": "Show the setsum value changing when #7's checksum is added (for example 55 to 55 + x), then hold.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:54",
+   "severity": "minor",
+   "problem": "'S3' is first named in the narration at ch2 1:54 ('about five-sevenths of what S3 allows') and never introduced. Chapter 1 says only 'a bucket'.",
+   "fix": "Introduce 'object storage, such as Amazon S3' in ch1 line 0 at 0:00.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "The green arrow between the manifest and the collector points left for about a second and then right, so the hand-off reads as reversed.",
+   "fix": "Keep the arrow pointing one way for the whole hand-off.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The stage says 'the tiles are still there' where the narration says files.",
+   "fix": "Change 'tiles' to 'files'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:57",
+   "severity": "minor",
+   "problem": "'Older than 1 hour: deleted' overlaps the bucket rim, and 'proved unreferenced: deleted' sits on the stage's left edge at 1:48.",
+   "fix": "Reposition both labels inside the stage margins.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "'A timestamp' in the cursor is not in the quoted source lines.",
+   "fix": "Cite the cursor field, or drop 'timestamp'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The on-stage caption reads 'the tiles are still there'. 'Tiles' should be 'files'.",
+   "fix": "Change the word.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:57",
+   "severity": "minor",
+   "problem": "The leader line from 'orphan, 2 hours old' runs through the 'older than 1 hour: deleted' caption.",
+   "fix": "Route the leader line around the caption or move the caption.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "In phase 2 the hand-off arrow points from the manifest back toward the collector for about two seconds while the narration says 'hands the work to the writer', then reverses at about 1:27.",
+   "fix": "Draw the arrow from collector to manifest from the start of the phase.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "'the tiles are still there' is set in a dark grey that is nearly invisible on the dark stage (1:31-1:36).",
+   "fix": "Use the same bright label colour as the other phase annotations.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:45",
+   "severity": "minor",
+   "problem": "The narration says orphans are deleted after 'an hour by default'. No quoted line shows that default; the cited lines show only the branch condition.",
+   "fix": "Cite the line that sets the default, or add it to the sources.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "2:08",
+   "severity": "minor",
+   "problem": "The stalled writer's teal #1 sits in the bucket from 2:08 to 2:23, although #0 and #1 were deleted at 1:47. A viewer sees #1 come back with no explanation.",
+   "fix": "Draw the stalled writer's #1 in a separate empty slot so it cannot be read as the deleted fragment.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'That is fine for a hundred fragments' is not in the quoted sources.",
+   "fix": "Cite the latency claim, or soften it to what the source supports.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "'Threshold: 16' sits beside 'real root: 20-25 pointers' and reads as a second threshold.",
+   "fix": "Label 16 as an example threshold.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The 'lopsided' tree is drawn symmetric. Only the root's four direct pointers show any lopsidedness.",
+   "fix": "Draw the tail branch visibly shallower, or make the direct-pointer path longer.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:36",
+   "severity": "minor",
+   "problem": "'Depth', 'start' and 'limit' are not in the quoted lines, and the card's 22, 1, 0 and 40 show before any 'made-up' tag.",
+   "fix": "Cite the pointer fields, or tag the card as an example when it first appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The bracket labelled 'old rows: never change again / an example: 12 pointers' covers only the eight old rows (#2 to #9), so the label and the bracket disagree on the count.",
+   "fix": "Label the bracket '8 old pointers' and the whole manifest '12 pointers'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "'5,000 pointers = 329 kB per rewrite' stays on screen while the chart shows 96 writes totalling 4,656 pointer rewrites, so a viewer can take the two figures as the same example.",
+   "fix": "Move the 329 kB figure out of the chart frame, or caption the chart '96 writes, one pointer added each'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "2:23",
+   "severity": "minor",
+   "problem": "'Nothing in it depends on a lock service' sits beside a leader election (ch2 1:40) that is part of the design. The book never says that the election is best effort for efficiency only, so the claim reads as contested without being flagged.",
+   "fix": "Say that correctness never depends on the election, which is what the source supports.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "The scrub's magnifier shows '14' and the scale shows '47' with no label saying what they sum.",
+   "fix": "Label what each magnifier reading adds up, or simplify the scrub display.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:49",
+   "severity": "minor",
+   "problem": "The w1-w6 and r1-r6 rows have no 'write' or 'read' label.",
+   "fix": "Add 'writes' and 'reads' headers above the two rows.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:01",
+   "severity": "minor",
+   "problem": "'One idea, five ways' is never counted. The labels snapshots, fragments, cursors and setsum appear, but nothing ties them to the five.",
+   "fix": "Number the five labels as they appear.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:23",
+   "severity": "minor",
+   "problem": "'Linearizable' is not in the quoted intro lines.",
+   "fix": "Cite the README line that uses the word, or drop it.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:01",
+   "severity": "minor",
+   "problem": "'one idea, five ways' is never enumerated, on stage or in the narration, so a viewer cannot count the five.",
+   "fix": "Name the five as they appear (immutable files, one pointer, cursors, snapshots, setsum), or drop the count.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2 at 1:28–1:41: the second writer holds its old tag 'v7', the stored manifest is 'v8', and the write is refused. The label 'v7 does not match v8' and then 'contention error, not an overwrite' land on the words, and this one picture is the mechanism the whole book depends on.",
+ "confidence": "Medium-high. I viewed all 42 frame pages and 15 per-second sheets, and graded from the measured numbers, the transcripts, and the quoted sources as given. I did not open the repository, so the source checks rest on the quotes in the evidence. I could not hear the recording, so sound is judged from the measurements and the script. I did not read the grader-*.jsonl files in the folder.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 8.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 7,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most lines carry a verbatim quote that supports them, and the README figures check out: 2,000 ops/s, 5/7 of S3, 329 kB at 5k pointers, a 2 kB root, and the 100 ms batch. Three numbers are not held to the same standard. Chapter 3 at 1:45 gives the orphan grace period as 'an hour by default', and no quoted source gives that default. Chapter 4 at 1:10 introduces a 'threshold: 16' and '6 × (1 + … + 16) = 816' that are unlabelled, and the snapshot card at 1:36 (start 0, limit 40) contradicts the #2–#9 snapshot shown at 0:41.",
+   "depth": "The mechanisms are concrete: a conditional PUT on the manifest's tag, create-only fragment names, cursor pins with a cutoff rule, three-phase collection with an orphan grace period, snapshots written off the hot path, and setsum arithmetic. The trade-offs are named: latency for throughput at ch2 0:11, best-effort election at ch2 1:40, and checksums that detect a split log rather than prevent it at ch3 2:08. Chapter 5 slides toward gloss, with made-up integers and a generic 'you will meet that shape again' at 2:09.",
+   "clarity": "Each chapter makes one main point, and most terms are introduced before use: cursor at ch3 0:22, fragment at ch1 1:17, and setsum as 'a checksum you can add up' at ch5 0:14. 'Linearizable' is first spoken at ch5 2:23 and only defined on the stage at 2:32. The stage says 'the tiles are still there' at ch3 1:31 where the narration says files, and ch3 1:38–2:08 and ch4 1:36–1:49 pack several ideas into one sentence.",
+   "story": "The arc holds. The overwrite problem at ch1 0:20 is answered by the tag check at ch2 1:28. The storage rent at ch3 0:00 is paid off by garbage collection. The quadratic manifest at ch4 0:00 is answered by snapshots. Ch5 2:01 returns to ch1's 'remember the shape' as 'one idea, five ways', and the closing line 'A bucket, some files that never change, one header, and a sum that has to balance' is worth remembering. It loses a point because ch5 is mostly recap of earlier beats.",
+   "visual": "Most frames are legible and the diagrams carry the idea: the rejected stale tag at ch2 1:28–1:41, the cursor pins and cutoff at ch3 0:45–0:57, and the sawtooth at ch4 1:02. Held back by the tall manifest at ch4 0:08–0:13, which runs off the top of the stage, and by a cluster of small collisions: an empty 'one tiny record' box at ch1 0:49, an unexplained red X at ch1 0:58, a label running into the draft panel at ch2 1:00–1:15, a grey scrollbar-like bar clipping 'stored tag' at ch2 1:30–1:40, and a label on the bucket rim at ch3 1:57.",
+   "sync": "Labels land on their words. The measured median lag is 0.3–0.5 s after the word, and some labels come early: 'now durable' at ch2 1:16, the cutoff at ch3 0:47, '2,000' at ch2 2:00, and 'not durable' at ch4 1:58. The one clear lapse is at ch5 2:19–2:23, where 'the pointer moves, the data stays' sits over a diagram that never moves while the narration describes a single conditional write moving the pointer.",
+   "sound": "The recording is clean: -17.3 to -17.5 LUFS in every chapter, peaks under -1.5 dB, no slips, and pauses of 1.4–1.6 s. The script is written for the ear, with 'five-sevenths of what S3 allows' and 'three hundred twenty-nine kilobytes' spelled out. It is held back because 28 of 58 lines had to be sped up and then slowed back to 168 wpm before measurement, so most lines sit at the top of the band (usually 164–168 wpm) and sound rushed.",
+   "curiosity": "The model 'pile up immutable data and let one conditional write move the pointer that names it' (ch5 2:09–2:23) is reusable, and ch3 2:08's 'a stalled writer can split the log; checksums detect that, not prevent it' leaves a real question. The sources name files and functions to open next. It holds back because the question ch3 raises about what stops the collector deleting too early gets only 'one deleter' at 1:57."
+  },
+  {
+   "accuracy": "Most lines trace to a quote that says the same thing: the 2,000 operations a second and the five-sevenths cap (ch2 2:00), 329 kB for 5,000 pointers (ch4 0:09), and the phase order of garbage collection (ch3 0:57 to 1:34). Not traceable to the quoted lines: the one-hour orphan grace default (ch3 1:45 to 1:58), 'a timestamp' in a cursor (ch3 0:22), 'depth, start and limit' in a snapshot pointer (ch4 1:36), and 'linearizable' (ch5 2:23). The 'threshold: 16' chart at ch4 1:10 sits beside 'real root: 20-25 pointers' without being marked as an example.",
+   "depth": "These are real mechanisms, not an overview: the conditional write, write-if-absent fragment names, the crash points in garbage-collection phase one, reader and writer stalls that fail or split the log (ch3 2:08 to 2:23), and the quadratic manifest cost (96 writes give 4,656 pointer rewrites; the sawtooth gives 6 x (1+...+16) = 816, both checked). It is held back at ch2 1:00 to 1:08, where 'adds the fragment's checksum' is narrated but no value on the stage changes, and at ch4 1:39 to 1:49, where the card's 22, 1, 0 and 40 appear before the 'made-up' tag does.",
+   "clarity": "Terms are introduced as they appear with on-stage glosses (parquet, orphan, cursor, 'setsum = a checksum you can add up'), and the callbacks help a newcomer. It is held back at ch3 2:18 to 2:23, where a teal #1 reappears in the slot emptied at 1:47 and reads as deleted data coming back; at ch5 1:49 to 1:58, where the w1-w6 and r1-r6 rows have no 'write' or 'read' label; and at ch4 1:25, where the 'lopsided' tree is drawn symmetric.",
+   "story": "The callbacks are strong: ch1 0:00 'a bucket that cannot lock' pays off at ch5 2:23 'nothing in it depends on a lock service'; ch1 1:39 'remember the shape' returns as 'one idea, five ways' at ch5 2:01; ch3's question 'who is finished with a record?' (0:11) is answered by the phases; and ch4's folding is carried into ch5 0:46 ('that is what makes the folding in the last chapter safe'). The closing line is memorable. It is held back because the 'five ways' are never counted on stage.",
+   "visual": "The diagram language is consistent, captions are legible at 22 px, and the last frames of ch1 (1:51) and ch4 (2:26) are clean. It is held back by unexplained red X marks (ch1 0:58 on fragment #4; ch2 0:17 over the message slots), labels overlapping shapes (ch2 0:41, ch2 1:30, ch3 1:57), and the ch4 1:39 card that hides the tree it describes.",
+   "sync": "Measured label lag is 0.3 to 0.5 s, the picture stays within 38 ms of the sound, and motion lands on the named thing in most places (ch1 0:20, writer B arrives on 'the second one wins'; ch2 1:16, 'now durable'; ch3 0:47, the cutoff line). It is held back because the stage goes almost blank at ch4 1:14 to 1:16 just before 'the log becomes a shallow tree', the card holds still at ch4 1:39 to 1:49, and the setsum circle sits static through the checksum step at ch2 1:00 to 1:08.",
+   "sound": "The recording is clean: about -17 LUFS, peaks between -1.5 and -1.8 dB, no slips, pauses up to 1.6 s, and no music to compete with the voice. It is held back by pace. Chapters average 142 to 146 wpm, which is in band, but most lines sit at 167 to 168, the top of the band. About 28 lines across the five chapters were time-stretched because the voice ran fast, which a listener hears as a rush.",
+   "curiosity": "Each chapter ends on an idea a viewer can repeat: 'a file full of plans nobody acted on is a note you can throw away' (ch3 1:09) and 'the pointer moves, the data stays' (ch5 2:20). Every claim cites a file and line, so the code is the obvious next thing to open."
+  },
+  {
+   "accuracy": "Most claims are traced to quotes that support them: conditional writes, the setsum rules, the cutoff at 20, the three GC phases, the 5/7 throughput. Held back by three things. The 'far too precious' rationale for create-only writes (ch1 0:41) has no source. The 'an hour by default' grace period (ch3 1:45) appears in no quoted line. The on-stage 'threshold: 16' sits beside a real root of 20-25 pointers (ch4 1:10), and the batch wait labelled 100 ms is drawn as an eight-second dial (ch2 0:19-0:27).",
+   "depth": "The mechanisms are real and the numbers are checkable: 2,000 ops a second at 5/7 of S3 (ch2 1:54-2:09), 329 kB for 5,000 pointers (ch4 0:09), 4,656 pointer rewrites against 816 (ch4 0:24, 1:11). The edge cases are the strongest part: the crashed collector that leaves only a note (ch3 1:09), the stalled reader whose pin points at deleted data and the stalled writer that splits the log (ch3 2:08-2:23), and the orphan recovery (ch4 2:01). The setsum is shown as made-up integers, which is honest, but the real hash is never described.",
+   "clarity": "The sequence is easy to follow and the picture arrives with each term. The gaps are in the narration: S3 is first named at ch2 1:54 and never introduced, and 'leader election' (ch2 1:40) is not explained. The ch4 '6 x (1 + ... + 16) = 816' has an unexplained factor, and the ch4 bracket that says '12 pointers' covers eight rows (0:31).",
+   "story": "Each chapter answers the question the last one raised. Two writers overwrite (ch1 0:20), so a stale tag is refused (ch2 1:28). Readers pin positions (ch3 0:11), so the manifest grows (ch4 0:00), so the sum is checked (ch5 0:00). The close calls back to 'Remember the shape' from ch1 0:39. The weak point is that 'one idea, five ways' is never counted on stage.",
+   "visual": "The frames are clean and carry the mechanism: the two-writer overwrite (ch1 0:20-0:29), the rejected stale write (ch2 1:20-1:41), the cutoff at 20 with candidates shaded (ch3 0:47-0:57), the tree with its lopsided tail (ch4 1:16-1:37), and the scale that balances (ch5 0:30-0:34). They are held back by an empty 'one tiny record' box (ch1 0:48-0:53), unexplained red X marks (ch2 0:16 and 0:42), a 'free' label covered by the #7 slot (ch2 0:41), and near-invisible grey text (ch3 1:31).",
+   "sync": "Labels lag the spoken word by 0.3-0.5 s in chapters 1-4, none is late, and no number comes early. The frames agree with the words: the 2,000 bar fills at 2:00 and reaches 5/7 at 2:03 (ch2), the orphan labels arrive at 1:50 (ch3), and 'tail: found in the root' appears at 1:28 (ch4). The blemishes are the phase-2 arrow that points back toward the collector for about two seconds (ch3 1:24-1:26) and the setsum circle that stays still while the narration says it adds up (ch2 1:00-1:15).",
+   "sound": "Loudness is steady, at -17.3 to -17.5 LUFS in every chapter, with pauses under 1.6 s, and every word was heard as written. The voice runs at 164-168 wpm on most lines, and 4-7 lines per chapter had to be time-stretched to reach that. The narrator therefore sits at the top of the 110-170 band with no margin, and a newcomer hears fast delivery. There is no music or effects, which suits this format.",
+   "curiosity": "The chapters end on sharp hooks: 'recovery becomes something you skip' (ch4 2:15), 'nothing in it depends on a lock service' (ch5 2:23), and the sum check that counts what arrived (ch5 1:46-2:01). The source list gives a file and line for each claim, so a curious viewer can go and read the code."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.75,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 7,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 8,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

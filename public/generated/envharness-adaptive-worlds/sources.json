@@ -1,0 +1,1011 @@
+{
+ "version": 1,
+ "slug": "envharness-adaptive-worlds",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A membrane around the world",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Agents get their learning signal from the environment they act in, and an environment stops helping once it has nothing more to teach.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "agents rely on their respective environments to acquire learning signals"
+      },
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "it has nothing more to teach once the agent learns to solve the existing tasks"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Environments behave identically whatever the agent's skill, so they repeat the same lesson.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "behaving identically regardless of which agent interacts with them or how much that agent has improved"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "EnvHarness is a programmable layer that wraps a static environment and customizes it without modifying the environment itself.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "a programmable layer that transforms an existing, static environment into a dynamically customized one without modifying the environment itself"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The shared environment interface is reset, step, observe, evaluate and get_env_state.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "ActionableEnv docstring",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/core/actionable_env.py",
+       "lines": "40",
+       "quote": "The Gymnasium-like step loop"
+      },
+      {
+       "label": "ActionableEnv.get_env_state",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/core/actionable_env.py",
+       "lines": "128",
+       "quote": "get_env_state(self) -> Any:"
+      },
+      {
+       "label": "Appendix C.1",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "reset(seed, options) initializes an episode"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The agent keeps using the standard interface while EnvHarness mediates the exchange.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "The agent continues to use the standard interface, but EnvHarness mediates this interaction."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "An EnvHarness is itself an ActionableEnv that wraps another one, so layers stack and the agent cannot tell.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "EnvHarness module docstring",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/core/envharness.py",
+       "lines": "31",
+       "quote": "EnvHarness IS-A ActionableEnv that wraps another ActionableEnv"
+      },
+      {
+       "label": "Section 2.2 (Composition)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "Because all EnvHarness components share a standard interface, they compose freely."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The base environment's native transitions and original verifier stay frozen under the wrappers.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 3 caption",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "The underlying base environment (native state transitions and original task verifier) remains completely frozen"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The original verifier keeps the verdict; a wrapper can change the start, for example by completing early subgoals in advance.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7 (Conclusion)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "every reshaped environment safely retains its trusted, human-built verifier"
+      },
+      {
+       "label": "Section 2.2 (Stage)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "completing early subgoals in advance to shorten the task horizon"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "One interface layer applies to all five benchmarks, and reshaping is conditioned on the policy's diagnosed weaknesses.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "apply consistently across all five benchmarks"
+      },
+      {
+       "label": "Section 6.1",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "conditions the reshaping on the diagnosed weaknesses of the current policy"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "We evaluate our framework on five benchmarks spanning four distinct domains"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Pre-roll and three gates",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A Stage changes only the initial state; the evaluation function is unchanged.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2 (Stage)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "Under this transformation, only the initial state changes."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The paper's Stage is the released code's Setup class, which replays a fixed action list after reset.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "class Setup",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/setup.py",
+       "lines": "41",
+       "quote": "class Setup(EnvHarness):"
+      },
+      {
+       "label": "Setup docstring",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/setup.py",
+       "lines": "42",
+       "quote": "Replay a fixed action sequence on every reset to land on a mutated"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Setup resets the base environment, replays each action through step, and returns the post-replay observation as the first one.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Setup.reset",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/setup.py",
+       "lines": "83",
+       "quote": "self.inner.step(a)"
+      },
+      {
+       "label": "Setup docstring",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/setup.py",
+       "lines": "57-58",
+       "quote": "The Observation returned to the agent reflects the POST-replay state"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The paper's Contract is the released code's Rules class, which applies the action, transition and observation hooks.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "class Rules",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/rules.py",
+       "lines": "77",
+       "quote": "class Rules(EnvHarness):"
+      },
+      {
+       "label": "Appendix A, Table 6",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "| Contract | Rules | rules_code |"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "At the action gate a Rules subclass can pass an action, rewrite it, or return a Blocked result.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Rules.filter_action",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/rules.py",
+       "lines": "93",
+       "quote": "def filter_action(self, action: Action, env_state: Any) -> Action | Blocked:"
+      },
+      {
+       "label": "Appendix C.3 (Rules)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "return a typed Blocked result before it reaches the inner environment"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A blocked action does not reach the inner environment; the policy gets the current, re-observed state with the reason.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Rules.step, Blocked branch",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/rules.py",
+       "lines": "128",
+       "quote": "A blocked action leaves the env unchanged, so re-observe and"
+      },
+      {
+       "label": "Appendix C.3 (Rules)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "blocked actions leave the environment untouched and return the current"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "On a real step Rules reads the post-step state, applies the transition hook, then the observation hook.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Rules.step",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/rules.py",
+       "lines": "152",
+       "quote": "post_state = self.inner.get_env_state()"
+      },
+      {
+       "label": "Rules.step",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/rules.py",
+       "lines": "153",
+       "quote": "transformed = self.modify_transition(filtered, raw_response, post_state)"
+      },
+      {
+       "label": "Rules.step",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/rules.py",
+       "lines": "154",
+       "quote": "new_obs = self.filter_observation(transformed.observation, post_state)"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The final evaluation is not touched by the three hooks, but the per-step reward comes from the transition hook and can be rewritten.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Rules.step return",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/rules.py",
+       "lines": "157",
+       "quote": "reward=transformed.reward"
+      },
+      {
+       "label": "test_subclass_can_override_modify_transition",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "tests/test_rules_hooks.py",
+       "lines": "108",
+       "quote": "reward=raw_response.reward * 2.0,"
+      },
+      {
+       "label": "test_subclass_can_override_modify_transition",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "tests/test_rules_hooks.py",
+       "lines": "118",
+       "quote": "assert out.reward == 1.0"
+      },
+      {
+       "label": "run_episode, Trace.success",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/orchestration/runner.py",
+       "lines": "289",
+       "quote": "success=eval_result.success,"
+      },
+      {
+       "label": "test_subclass_can_override_modify_transition",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "tests/test_rules_hooks.py",
+       "lines": "62",
+       "quote": "reward=0.5, terminated=False, truncated=False)"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The paper assumes the world resets to the same state every time. It leaves out live services, where a sent email or a placed order can't be undone.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2 (Validate)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "we assume the base environment supports deterministic resets during the validation phase"
+      },
+      {
+       "label": "Appendix H (Limitations)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "This excludes environments backed by a live service or any other non-resettable backend"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Stitching a longer horizon",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "An agent must learn to carry a goal past the point where it would otherwise stop.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2 (Chain)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "This requires the agent to learn to carry its goal past the point where it would otherwise have stopped."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Link composes two actionable environments into one longer episode, and works for any pair of them.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5 (Chain)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "joining two randomly paired base environments into a single, extended episode"
+      },
+      {
+       "label": "Link module docstring",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/link.py",
+       "lines": "46",
+       "quote": "Link works for ANY pair of"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Link calls only the ActionableEnv interface: reset, step, observe, evaluate, get_env_state and close.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Link module docstring",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/link.py",
+       "lines": "42",
+       "quote": "Link only ever calls the ActionableEnv ABC:"
+      },
+      {
+       "label": "Link module docstring",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/link.py",
+       "lines": "43",
+       "quote": "reset / step / observe / evaluate / get_env_state / close"
+      },
+      {
+       "label": "Link module docstring",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/link.py",
+       "lines": "43-44",
+       "quote": "It never imports any concrete Bridge class"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Link resets environment B only at the handoff, so environment A runs alone first.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Link.reset",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/link.py",
+       "lines": "182",
+       "quote": "Always start in stage A. env_b is NOT reset here -- we lazy-reset"
+      },
+      {
+       "label": "Appendix C.3 (Link)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "lazily at the handoff point"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "When A ends, Link records A's verdict and masks A's termination, so the composite decides when the episode ends.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Link._step_a",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/link.py",
+       "lines": "274",
+       "quote": "self._a_success = bool(self.env_a.evaluate().success)"
+      },
+      {
+       "label": "Link._step_a",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/link.py",
+       "lines": "267",
+       "quote": "mask sub-env termination; only"
+      },
+      {
+       "label": "Appendix C.3 (Link)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "so that only the composite decides when the episode ends"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "B's first observation may carry a banner and a bounded tail of A's last observation text, which the policy had already received, so no hidden state crosses.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Link.__init__ default",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/link.py",
+       "lines": "131",
+       "quote": "carry_chars: int = 1500"
+      },
+      {
+       "label": "Link._splice_handoff",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/link.py",
+       "lines": "525",
+       "quote": "if last_obs_a is not None and last_obs_a.text:"
+      },
+      {
+       "label": "Link._splice_handoff",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/link.py",
+       "lines": "529",
+       "quote": "[end of previous task A -- excerpt of last observation]"
+      },
+      {
+       "label": "Link._splice_handoff",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/link.py",
+       "lines": "522",
+       "quote": "observation.text (string-only, so it works for any env regardless"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The same policy keeps acting through the second environment under one shared step budget.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix C.3 (Link)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "under a shared step budget"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The composite succeeds only when both legs' own verifiers succeed.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Link._step_b",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/harnesses/link.py",
+       "lines": "351",
+       "quote": "combined = self._a_success and b_success"
+      },
+      {
+       "label": "Appendix C.3 (Link)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "evaluate() succeeds only if both sub-tasks succeed"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Chain alone cut steps but did not raise success. Stage, Contract and Chain together reached 54.30 success in 43.12 steps.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 5, Original Envs row",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "| Original Envs | 49.88 | 55.01 |"
+      },
+      {
+       "label": "Table 5, Chain Only row",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "| EnvHarness ( Chain Only) | 49.63 | 41.96 |"
+      },
+      {
+       "label": "Section 5 (Chain)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "Their standalone SR (49.63) is marginally below the 49.88 baseline."
+      },
+      {
+       "label": "Table 5",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "| Combined Skills ( Stage / Contract + Chain ) | 54.30 | 43.12 |"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The diagnostic lathe",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The rigger treats the policy as a black box and first runs five unmodified baseline rollouts per task.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "which treats the target policy as a black box"
+      },
+      {
+       "label": "Appendix E.3 (Observe)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "Before its first proposal the designer sees $K=5$ rollouts"
+      },
+      {
+       "label": "OrchestratorConfig.compute_baseline",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/orchestration/orchestrator.py",
+       "lines": "148",
+       "quote": "If True (default), at the start of EACH task run K unmutated rollouts of"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Failures show the weaknesses to fix, and successes show which capabilities are intact and where they begin to fail.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2 (Observe)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "While failures expose the specific weaknesses to be addressed within this task, successes help define the boundaries of these flaws"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The diagnosis names a targetable weakness such as a repetitive action loop, a parsing failure on long observations, or a misread tool constraint.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2 (Diagnose)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "focusing on systemic issues such as repetitive action loops, failures in parsing long observations, or misread tool constraints"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The designer model emits a Python rules_code string and optional in_env_actions that Setup replays.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "PROPOSE_TOOL description",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/agents/harness_agent.py",
+       "lines": "129",
+       "quote": "Emit a Candidate consisting of (a) a Python source string"
+      },
+      {
+       "label": "PROPOSE_TOOL in_env_actions",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/agents/harness_agent.py",
+       "lines": "133",
+       "quote": "Actions the Setup harness REPLAYS via inner.step() before"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The runner stacks Rules over Setup over the base environment, and each episode runs in its own subprocess.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "build_env_stack",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/orchestration/runner.py",
+       "lines": "140",
+       "quote": "env = Setup(inner=env, actions=list(cand.in_env_actions))"
+      },
+      {
+       "label": "build_env_stack",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/orchestration/runner.py",
+       "lines": "142",
+       "quote": "env = load_rules_instance(cand.rules_code, inner=env)"
+      },
+      {
+       "label": "SubprocessRunner",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/orchestration/runner.py",
+       "lines": "49",
+       "quote": "spawn a fresh Python subprocess per episode"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Code that fails to compile returns an error trace before the benchmark is reset, and a crashing episode does not stop the search.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "run_episode",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/orchestration/runner.py",
+       "lines": "182",
+       "quote": "RulesCodeError surfaces a compile error before"
+      },
+      {
+       "label": "Appendix C.3 (Rules)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "faulty generated code crashes an episode rather than the framework"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Five fresh rollouts are judged together on success rate, failure distribution and timeout count, never on one trace.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix E.3 (Validate)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "Each candidate is evaluated on a fresh set of $K=5$ rollouts"
+      },
+      {
+       "label": "Appendix E.3 (Validate)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "failure distribution, and timeout count"
+      },
+      {
+       "label": "Appendix E.3 (Validate)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "never from a single trace"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Accept keeps the candidate, refine sends traces back to writing, and reject asks for a different proposal.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "DECIDE_TOOL description",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/agents/harness_agent.py",
+       "lines": "207",
+       "quote": "REJECT (start fresh with a different design)"
+      },
+      {
+       "label": "Orchestrator._iterate, REFINE branch",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/orchestration/orchestrator.py",
+       "lines": "590",
+       "quote": "candidate = self.harness_agent.refine(candidate, traces_for_candidate, ctx)"
+      },
+      {
+       "label": "Orchestrator._iterate, REJECT branch",
+       "repo": "google-research/envharness@fab7d57441f06b75c73a900e04561d4d7600f361",
+       "path": "envharness/orchestration/orchestrator.py",
+       "lines": "442",
+       "quote": "candidate = self.harness_agent.propose(ctx)"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Design costs 1.46M tokens against GenEnv's 38K on ALFWorld, but the rollouts dominate either budget: 228.0M against 64.2M in all, where GenEnv's rollouts are simulated.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix G (compute overhead)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "Design is nonetheless a small share of either budget, and rollouts dominate."
+      },
+      {
+       "label": "Appendix G, design tokens",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "EnvHarness spends far more on design than the single-pass baselines (1.46M vs. 38K on ALFWorld)"
+      },
+      {
+       "label": "Table 11, ALFWorld, GenEnv row",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "| ALFWorld | GenEnv | 38K | 64.2M | 64.2M |"
+      },
+      {
+       "label": "Table 11, ALFWorld, EnvHarness row",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "| EnvHarness | 1.46M | 226.6M | 228.0M |"
+      },
+      {
+       "label": "Appendix E.3",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "this write-and-validate loop runs at most 5 times per instance"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The lesson moves with the learner",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Held-out evaluation uses instances disjoint from training, so skills must earn their result on unseen tasks.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "Training and evaluation episodes are strictly disjoint on every benchmark"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "evaluate the skill-equipped policy agent on the held-out instances"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "On ALFWorld the average rises from 62.4 to 68.3, and the held-out (out-of-distribution) gain is 9.0 points.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 2, Improvement row (OOD column is +9.0)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "| Improvement | +2.9 | +9.0 | +5.9 |"
+      },
+      {
+       "label": "Table 2, Original Envs row (Avg 62.4)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "| Original Envs | 63.3  2.8 | 61.4  4.3 | 62.4  3.4 |"
+      },
+      {
+       "label": "Table 2, EnvHarness Envs row (Avg 68.3)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "| EnvHarness Envs | 66.2   0.3 | 70.4   2.3 | 68.3   1.3 |"
+      },
+      {
+       "label": "Table 4 caption",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "held-out instance types"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "On WebArena the average rises from 38.5 to 41.6 under the same policy and extraction protocol.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 2, Original Envs and EnvHarness Envs rows (WebArena avg is last column)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "| Original Envs | 63.3  2.8 | 61.4  4.3 | 62.4  3.4 | | 38.7  9.7 | 35.2  1.3 | 44.6  3.0 | 35.4  4.0 | 38.5  3.1 |"
+      },
+      {
+       "label": "Table 2, EnvHarness Envs row (WebArena avg is last column)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "| EnvHarness Envs | 66.2   0.3 | 70.4   2.3 | 68.3   1.3 | | 40.6   4.7 | 37.4   0.3 | 50.8   1.5 | 37.7  3.1 | 41.6   1.8 |"
+      },
+      {
+       "label": "Table 2, Improvement row",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "| +1.9 | +2.2 | +6.2 | +2.3 | +3.1 |"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "all baselines share the same seed instances, environment count, extraction pipeline, and policy model"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "On SWE-bench Verified, success rises from 49.88 to 52.58 and average steps fall from 55.01 to 49.61, both against skills from the original environments.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 3, Original Envs row",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "| Original Envs | 49.88  2.59 | 55.01  1.69 |"
+      },
+      {
+       "label": "Table 3, EnvHarness Envs row",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "| EnvHarness Envs | 52.58   2.72 | 49.61   2.49 |"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "OfficeQA exact match rises from 54.40 to 56.20 and SpreadsheetBench Pass@1 from 45.88 to 49.15, so the interface works across domains.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 3, Original Envs row (OfficeQA EM, SpreadsheetBench Pass@1)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "| Original Envs | 49.88  2.59 | 55.01  1.69 | | 54.40  1.84 | 55.77  1.59 | | 45.88  1.19 | 61.47  0.59 |"
+      },
+      {
+       "label": "Table 3, EnvHarness Envs row",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "| EnvHarness Envs | 52.58   2.72 | 49.61   2.49 | | 56.20   2.34 | 57.73   2.29 | | 49.15   0.36 | 62.48   0.27 |"
+      },
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "EnvHarness generalizes across domains through a domain-agnostic interface."
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "The reshaped worlds are a real optimization signal too. Reinforcement learning lifts ALFWorld in-distribution success from eighty-one point four to eighty-seven point nine. Held-out success dips slightly.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 4, Original Envs row",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "| Original Envs | 81.4 | 89.6 | 85.5 | 75.6 | 66.0 |"
+      },
+      {
+       "label": "Table 4, EnvHarness Envs row",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "| EnvHarness Envs | 87.9 | 88.8 | 88.4 | 79.2 | 67.4 |"
+      },
+      {
+       "label": "Section 5 (RL)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "provide a highly effective, independent optimization signal for online policy learning"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "At 300 training environments, co-evolving EnvHarness reaches 54.79, against 52.13 for original and 50.37 for generated environments.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5 (Environment scaling, 300 environments)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "totaling 15 skills at 300 environments"
+      },
+      {
+       "label": "Section 5 (Environment scaling)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "EnvHarness climbs from 47.67 to 54.79"
+      },
+      {
+       "label": "Section 5 (Environment scaling)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "the same budget yields only 52.13 on original environments and 50.37 on generated ones"
+      },
+      {
+       "label": "Section 5 (Environment scaling)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "enabling the environments and the policy to co-evolve"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Each accepted lesson moves the learner's boundary, and each round diagnoses flaws the earlier policy did not yet show.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix F.2",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "Each round of the loop diagnoses flaws the previous policy did not yet show"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "The loop observes, diagnoses, writes and validates, and targets the learner's current capability boundary.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "EnvRigger operates systematically through four distinct stages: Observe, Diagnose, Write, and Validate"
+      },
+      {
+       "label": "Section 5 (Environment scaling)",
+       "url": "https://arxiv.org/abs/2608.19880",
+       "quote": "is fundamentally more effective than unconditioned environment scaling"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

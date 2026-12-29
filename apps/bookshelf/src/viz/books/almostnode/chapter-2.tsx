@@ -1,608 +1,670 @@
-// A Filesystem in RAM
-//
-// Grounding: packages/almostnode/src/virtual-fs.ts — FSNode { type,
-// content?: Uint8Array, children?: Map, mtime, ino }, mkdirSync/writeFileSync/
-// readFileSync, toSnapshot()/VirtualFS.fromSnapshot(), watch() with
-// WatchEventType 'change' | 'rename'; src/worker/runtime-worker.ts (init
-// restores a VFS snapshot inside the Web Worker, syncFile keeps it fresh);
-// src/worker-runtime.ts (comlink wrap, VFS change listeners). The project
-// files are the exact fixture from tests/dev-server-jsdom.test.ts.
-//
-// Centerpiece: a LIVING TREE. Calls arrive as chips on the left and the tree
-// grows node by node; a read probe walks root → children Map → leaf; then the
-// whole tree flattens into a snapshot tape, crosses a worker boundary, and
-// regrows on the other side. A watcher bell planted here rings again in
-// chapter 4 (hot reload).
+// almostnode, chapter 2: the memory tree. A disk dissolves into dust that becomes the root hub; the tree grows file
+// tiles whose byte bars are drawn to scale, is walked by a read, copied into a five-cell snapshot tape, regrown as a
+// twin inside a web worker, drifts when a folder is made, and rings its watcher bell.
+import { Timeline, ease, mulberry32, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
 import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, SceneState } from '../../core';
-import { Zone } from '../../primitives';
+  BAD,
+  Bell,
+  Branch,
+  CastDefs,
+  Chip,
+  DIM,
+  Disk,
+  Example,
+  GATE,
+  GATE_LIT,
+  Hub,
+  INK,
+  LayerStack,
+  REQ_LIT,
+  SOFT,
+  TREE,
+  TREE_LIT,
+  Tile,
+  Txt,
+  along,
+  blip,
+  clamp01,
+  lerp,
+  mix,
+  mono,
+  rgba,
+  span,
+  stag,
+  win,
+} from './cast';
+import recording from './chapter-2.voice.json';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
+const voice = voiceTrack(recording);
+const UID = 'almostnode-2';
+const D = voice.duration;
+const v = voice;
 
-// ---------------------------------------------------------------------------
-// Layout — call chips left, the tree center, FSNode card top right,
-// snapshot tape lower third, worker twin right.
-// ---------------------------------------------------------------------------
-
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
-
-interface TreeNode {
-  id: string;
-  label: string;
-  kind: 'dir' | 'file';
-  x: number;
-  y: number;
-  parent: string | null;
-  bytes?: number;
-}
-
-// the exact project the jsdom test writes into the VFS
-const NODES: TreeNode[] = [
-  { id: 'root', label: '/', kind: 'dir', x: 660, y: 175, parent: null },
-  { id: 'src', label: 'src/', kind: 'dir', x: 520, y: 285, parent: 'root' },
-  { id: 'index', label: 'index.html', kind: 'file', x: 815, y: 285, parent: 'root', bytes: 561 },
-  { id: 'main', label: 'main.jsx', kind: 'file', x: 385, y: 395, parent: 'src', bytes: 163 },
-  { id: 'app', label: 'App.jsx', kind: 'file', x: 540, y: 395, parent: 'src', bytes: 305 },
-  { id: 'style', label: 'style.css', kind: 'file', x: 690, y: 395, parent: 'src', bytes: 297 },
+// ── the example project (sizes in bytes, from the old scene's test) ────────
+type Id = 'root' | 'src' | 'index' | 'main' | 'app' | 'style';
+const FILES: { id: Id; name: string; bytes: number; path: string }[] = [
+  { id: 'index', name: 'index.html', bytes: 561, path: '/index.html' },
+  { id: 'main', name: 'main.jsx', bytes: 163, path: '/src/main.jsx' },
+  { id: 'app', name: 'App.jsx', bytes: 305, path: '/src/App.jsx' },
+  { id: 'style', name: 'style.css', bytes: 297, path: '/src/style.css' },
 ];
-const N = (id: string): TreeNode => NODES.find((n) => n.id === id)!;
+const BYTE_PX = 0.24; // px per byte for the byte bars
+const PARENT: Record<Id, Id | null> = { root: null, src: 'root', index: 'root', main: 'src', app: 'src', style: 'src' };
+const A: Record<Id, [number, number]> = { root: [640, 112], src: [430, 240], index: [880, 240], main: [230, 370], app: [430, 370], style: [630, 370] };
+const B: Record<Id, [number, number]> = { root: [392, 128], src: [255, 240], index: [560, 240], main: [115, 360], app: [255, 360], style: [395, 360] };
+const TW: Record<Id, [number, number]> = { root: [960, 184], src: [858, 264], index: [1080, 264], main: [752, 342], app: [858, 342], style: [964, 342] };
+const ROOT_R = 46;
+const SRC_R = 42;
+const TILE_S = 72;
+const KB = 0.85;
+const GHOST: [number, number] = [402, 240];
+const BOX = { x: 690, y: 92, w: 540, h: 362 };
+const BELL: [number, number] = [116, 112];
+const TAPE = ['/src', '/index.html', '/src/main.jsx', '/src/App.jsx', '/src/style.css'];
+const TAPE_IDS: Id[] = ['src', 'index', 'main', 'app', 'style'];
+const CELL = { w: 200, h: 50, gap: 10, y: 458 };
+const cellX = (i: number) => 640 + (i - 2) * (CELL.w + CELL.gap);
 
-const CALLS = [
-  { text: "mkdirSync('/src')", y: 150 },
-  { text: "writeFileSync('/index.html', …)", y: 200 },
-  { text: "writeFileSync('/src/App.jsx', …)", y: 250 },
-  { text: "readFileSync('/src/App.jsx')", y: 300 },
-  { text: 'toSnapshot()', y: 350 },
-  { text: "syncFile('/src/App.jsx')", y: 400 },
-] as const;
-const CALL_X = 48;
-const CALL_W = 278;
+// the disk's dust: points on its outline, each with a drift
+const DUST = (() => {
+  const rand = mulberry32(2024);
+  const pts: { x: number; y: number; dx: number; dy: number; r: number; d: number }[] = [];
+  const cx = 640;
+  const top = 222;
+  const rx = 140;
+  const ry = 44;
+  const h = 92;
+  for (let i = 0; i < 90; i++) {
+    const a = rand() * Math.PI * 2;
+    const k = rand();
+    let x: number;
+    let y: number;
+    if (k < 0.4) {
+      x = cx + Math.cos(a) * rx;
+      y = top + Math.sin(a) * ry;
+    } else if (k < 0.75) {
+      x = cx + Math.cos(a) * rx;
+      y = top + h + Math.abs(Math.sin(a)) * ry;
+    } else {
+      x = cx + (rand() < 0.5 ? -rx : rx);
+      y = top + rand() * h;
+    }
+    const ang = Math.atan2(y - 280, x - cx) + (rand() - 0.5) * 0.9;
+    const dist = 60 + rand() * 140;
+    pts.push({ x, y, dx: Math.cos(ang) * dist, dy: Math.sin(ang) * dist - 30 * rand(), r: 2 + rand() * 3, d: rand() });
+  }
+  return pts;
+})();
 
-// FSNode type card (verbatim from virtual-fs.ts)
-const CARD = { x: 880, y: 96, w: 316, h: 158 } as const;
-const CARD_LINES = [
-  'interface FSNode {',
-  "  type: 'file' | 'directory'",
-  '  content?: Uint8Array',
-  '  children?: Map<string, FSNode>',
-  '  mtime: number;  ino: number',
-  '}',
-] as const;
-
-// the read walk: root → src → App.jsx (order of nodes visited)
-const WALK: TreeNode[] = [N('root'), N('src'), N('app')];
-
-// snapshot tape — five file/dir entries sliding into cells
-const TAPE = { x: 120, y: 520, w: 640, h: 46, cellW: 124, gap: 6 } as const;
-const TAPE_ENTRIES = ['/src', '/index.html', '/src/main.jsx', '/src/App.jsx', '/src/style.css'] as const;
-const SHIP_DX = 120; // how far the tape slides toward the worker
-const TAPE_CELL_X = (i: number): number => TAPE.x + i * (TAPE.cellW + TAPE.gap);
-const TAPE_MID_Y = TAPE.y + TAPE.h / 2;
-const TREE_SCALE_SUNK = 0.9; // sunk nodes shrink only the box; labels stay 14px
-// sink order follows each node's x in the tree, so the nodes slide over the tape without crossing
-const SINK_CELL: Record<string, number> = { main: 0, src: 1, app: 2, style: 3, index: 4 };
-
-// worker zone + twin tree, laid out by hand so every label fits the zone
-const WORKER = { x: 890, y: 280, w: 350, h: 250 } as const;
-const TWIN_SCALE = 0.92;
-const TWIN: Record<string, { x: number; y: number }> = {
-  root: { x: 1065, y: 340 },
-  src: { x: 985, y: 410 },
-  index: { x: 1145, y: 410 },
-  main: { x: 950, y: 475 },
-  app: { x: 1060, y: 475 },
-  style: { x: 1170, y: 475 },
+// ── the moments ─────────────────────────────────────────────────────────────
+const t = {
+  assumes: v.on(0, 'assumes'),
+  disk: v.on(0, 'disk'),
+  noDown: v.on(0, 'no down there'),
+  thin: v.on(0, 'built out of thin air'),
+  L1: v.at(1),
+  trick: v.on(1, 'whole trick'),
+  recursive: v.on(1, 'one recursive value'),
+  either: v.on(1, 'A node is either'),
+  file: v.on(1, 'a file'),
+  raw: v.on(1, 'raw bytes'),
+  dir: v.on(1, 'a directory'),
+  map: v.on(1, 'map from names'),
+  more: v.on(1, 'more nodes'),
+  L2: v.at(2),
+  hub: v.on(2, 'new hub'),
+  parent: v.on(2, 'parent map'),
+  L3: v.at(3),
+  write: v.on(3, 'Write a file'),
+  typed: v.on(3, 'typed array'),
+  every: v.on(3, 'every byte'),
+  L4: v.at(4),
+  start: v.on(4, 'Start at the root'),
+  segment: v.on(4, 'each path segment'),
+  land: v.on(4, 'land on the node'),
+  L5: v.at(5),
+  back: v.on(5, 'bytes come straight back'),
+  noDisk: v.on(5, 'No disk'),
+  pointers: v.on(5, 'pointers chasing'),
+  L6: v.at(6),
+  flatten: v.on(6, 'flatten'),
+  oneCall: v.on(6, 'in one call'),
+  L7: v.at(7),
+  ship: v.on(7, 'Ship'),
+  worker: v.on(7, 'web worker'),
+  regrows: v.on(7, 'exact same tree'),
+  L8: v.at(8),
+  written: v.on(8, 'file written'),
+  sent: v.on(8, 'sent across'),
+  renames: v.on(8, 'Renames'),
+  folders: v.on(8, 'new folders'),
+  not: v.on(8, 'are not'),
+  drift: v.on(8, 'the copy'),
+  L9: v.at(9),
+  watchers: v.on(9, 'watchers'),
+  under: v.on(9, 'everything under it'),
+  subscribe: v.on(9, 'subscribe'),
+  rings: v.on(9, 'every write'),
+  remember: v.on(9, 'Remember'),
+  hot: v.on(9, 'hot reload'),
+  L10: v.at(10),
+  struct: v.on(10, 'data structure'),
+  manners: v.on(10, 'good manners'),
 };
-const twinPos = (n: TreeNode): { x: number; y: number } => TWIN[n.id];
+const APPEAR: Record<Id, number> = {
+  root: 0,
+  src: t.hub - 0.15,
+  index: t.write + 0.2,
+  main: t.write + 1.35,
+  app: t.write + 1.95,
+  style: t.write + 2.55,
+};
+const LAY = { at: t.L6 + 0.1, dur: 1.3 };
 
-// camera marks — every label must sit inside the view it is shown in
-const CAM_WIDE: CameraState = CAMERA_HOME;
-const CAM_CARD: CameraState = { x: 770, y: 200, k: 1.28 };
-const CAM_TREE: CameraState = { x: 622, y: 260, k: 1.1 };
-const CAM_WORKER: CameraState = { x: 640, y: 380, k: 1.06 };
-
-// ---------------------------------------------------------------------------
-// Timeline (~86s, eleven beats).
-// ---------------------------------------------------------------------------
-
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_WIDE, cameraInterp);
-
-  const diskU = tl.channel('diskU', 0); // the crossed-out disk
-  const diskOp = tl.channel('diskOp', 1);
-  const cardU = tl.channel('cardU', 0); // FSNode card
-  const call = CALLS.map((_, i) => tl.channel(`call${i}`, 0));
-
-  // per-node entrance channels (root first, then growth)
-  const nodeU = NODES.map((n) => tl.channel(`n_${n.id}`, 0));
-  const walkU = tl.channel('walkU', 0); // the read probe, 0..1 across WALK
-  const getChip = tl.channel('getChip', 0); // children.get('src') label
-  const bytesU = tl.channel('bytesU', 0); // Uint8Array flies back
-  const tapeU = tl.channel('tapeU', 0); // tree flattens into the tape
-  const shipU = tl.channel('shipU', 0); // tape slides toward the worker
-  const workerU = tl.channel('workerU', 0); // worker zone draws
-  const twinU = tl.channel('twinU', 0); // twin tree regrows (windowed)
-  const syncU = tl.channel('syncU', 0); // syncFile packet crosses
-  const twinGlow = tl.channel('twinGlow', 0);
-  const watchU = tl.channel('watchU', 0); // watch('/src') chip
-  const bellU = tl.channel('bellU', 0); // the bell rings (pulse)
-  const dimU = tl.channel('dimU', 0); // everything dims for the closer
-  const closeU = tl.channel('closeU', 0);
-
-  // — beat 1 · no down there —
-  tl.caption({
-    at: 0.5,
-    dur: 6.6,
-    text: 'Every line of Node code assumes a disk is down there somewhere. In a browser tab there is no down there — so the filesystem has to be built out of thin air.',
-  });
-  tl.tween(diskU, 1, { at: 0.8, dur: 1.2, ease: ease.draw });
-  tl.hold(7.1, 0.5);
-
-  // — beat 2 · one recursive value —
-  tl.caption({
-    at: 7.6,
-    dur: 6.6,
-    text: 'Here is the whole trick, in one recursive value. A node is either a file holding raw bytes, or a directory holding a map from names to more nodes.',
-  });
-  tl.tween(cam, CAM_CARD, { at: 7.8, dur: 1.3, ease: ease.move });
-  tl.tween(diskOp, 0, { at: 7.8, dur: 0.9, ease: ease.move });
-  tl.tween(cardU, 1, { at: 8.4, dur: 1.4, ease: ease.draw });
-  tl.tween(nodeU[0], 1, { at: 12.2, dur: 0.7, ease: ease.enter }); // the root appears
-  tl.hold(14.2, 0.4);
-
-  // — beat 3 · mkdir grows a hub —
-  tl.caption({
-    at: 14.6,
-    dur: 4.6,
-    text: 'Make a directory, and a new hub appears in its parent map.',
-  });
-  tl.tween(cam, CAM_TREE, { at: 14.7, dur: 1.3, ease: ease.move });
-  tl.tween(call[0], 1, { at: 15.0, dur: 0.5, ease: ease.enter });
-  tl.tween(nodeU[1], 1, { at: 16.0, dur: 0.8, ease: ease.enter }); // src/
-  tl.hold(19.2, 0.4);
-
-  // — beat 4 · writes hang leaves —
-  tl.caption({
-    at: 19.6,
-    dur: 6.2,
-    text: 'Write a file, and its bytes hang off the tree as a typed array — every byte accounted for, all of it in memory.',
-  });
-  tl.tween(call[1], 1, { at: 19.9, dur: 0.5, ease: ease.enter });
-  tl.tween(nodeU[2], 1, { at: 20.6, dur: 0.8, ease: ease.enter }); // index.html
-  tl.tween(call[2], 1, { at: 21.6, dur: 0.5, ease: ease.enter });
-  tl.tween(nodeU[3], 1, { at: 22.4, dur: 0.7, ease: ease.enter }); // main.jsx
-  tl.tween(nodeU[4], 1, { at: 23.0, dur: 0.7, ease: ease.enter }); // App.jsx
-  tl.tween(nodeU[5], 1, { at: 23.6, dur: 0.7, ease: ease.enter }); // style.css
-  tl.hold(25.8, 0.5);
-
-  // — beat 5 · reading is a walk —
-  tl.caption({
-    at: 26.3,
-    dur: 6.0,
-    text: 'Reading is a walk. Start at the root, look up each path segment in the children map, and land on the node.',
-  });
-  tl.tween(call[3], 1, { at: 26.6, dur: 0.5, ease: ease.enter });
-  tl.tween(walkU, 0.5, { at: 27.4, dur: 1.4, ease: ease.move }); // root → src
-  tl.tween(getChip, 1, { at: 27.6, dur: 0.5, ease: ease.pop });
-  tl.tween(walkU, 1, { at: 29.4, dur: 1.4, ease: ease.move }); // src → App.jsx
-  tl.tween(getChip, 0, { at: 30.6, dur: 0.6, ease: ease.move });
-  tl.hold(32.3, 0.4);
-
-  // — beat 6 · the bytes come back —
-  tl.caption({
-    at: 32.7,
-    dur: 5.6,
-    text: 'The bytes come straight back. No disk ever spins, because there is no disk — just pointers chasing pointers.',
-  });
-  tl.tween(bytesU, 1, { at: 33.2, dur: 1.6, ease: ease.linear });
-  tl.hold(38.3, 0.5);
-
-  // — beat 7 · flatten to a snapshot —
-  tl.caption({
-    at: 38.8,
-    dur: 6.2,
-    text: "And because the disk is a value, you can do something a real disk can't: flatten the entire filesystem into a snapshot, in one call.",
-  });
-  tl.tween(cam, CAM_WIDE, { at: 39.0, dur: 1.3, ease: ease.move });
-  tl.tween(call[4], 1, { at: 39.4, dur: 0.5, ease: ease.enter });
-  tl.tween(tapeU, 1, { at: 40.2, dur: 2.8, ease: ease.linear });
-  tl.hold(45.0, 0.5);
-
-  // — beat 8 · ship it to a worker —
-  tl.caption({
-    at: 45.5,
-    dur: 6.6,
-    text: 'Ship that snapshot into a web worker, and the exact same tree regrows on the other side — ready to run code without ever blocking the page.',
-  });
-  tl.tween(workerU, 1, { at: 45.8, dur: 1.2, ease: ease.draw });
-  tl.tween(shipU, 1, { at: 47.0, dur: 1.6, ease: ease.linear });
-  tl.tween(cam, CAM_WORKER, { at: 47.6, dur: 1.3, ease: ease.move });
-  tl.tween(twinU, 1, { at: 48.8, dur: 2.4, ease: ease.linear });
-  tl.hold(52.1, 0.5);
-
-  // — beat 9 · twins in step —
-  tl.caption({
-    at: 52.6,
-    dur: 5.4,
-    text: 'From then on every edit is synced across, file by file, so the twin never drifts from the original.',
-  });
-  tl.tween(call[5], 1, { at: 52.9, dur: 0.5, ease: ease.enter });
-  tl.tween(syncU, 1, { at: 53.6, dur: 1.8, ease: ease.linear });
-  tl.tween(twinGlow, 1, { at: 55.4, dur: 0.4, ease: ease.pop });
-  tl.tween(twinGlow, 0, { at: 56.4, dur: 0.8, ease: ease.move });
-  tl.hold(58.0, 0.4);
-
-  // — beat 10 · the watcher bell —
-  tl.caption({
-    at: 58.4,
-    dur: 7.0,
-    text: 'One more thing rides along: watchers. Anyone can subscribe to a directory, and every write rings their bell. Remember that bell — hot reload is going to live on it.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 58.6, dur: 1.3, ease: ease.move });
-  tl.tween(watchU, 1, { at: 59.2, dur: 0.6, ease: ease.enter });
-  tl.tween(bellU, 1, { at: 61.0, dur: 0.5, ease: ease.pop });
-  tl.tween(bellU, 0, { at: 62.2, dur: 0.6, ease: ease.move });
-  tl.tween(bellU, 1, { at: 63.0, dur: 0.5, ease: ease.pop });
-  tl.tween(bellU, 0, { at: 64.2, dur: 0.8, ease: ease.move });
-  tl.hold(65.4, 0.4);
-
-  // — beat 11 · the closer —
-  tl.caption({
-    at: 65.8,
-    dur: 5.6,
-    text: 'A filesystem, it turns out, is just a data structure with good manners.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 66.0, dur: 1.3, ease: ease.move });
-  tl.tween(dimU, 1, { at: 66.2, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 67.2, dur: 0.9, ease: ease.enter });
-  tl.hold(71.4, 1.4);
-
-  return {
-    tl,
-    cam,
-    diskU,
-    diskOp,
-    cardU,
-    call,
-    nodeU,
-    walkU,
-    getChip,
-    bytesU,
-    tapeU,
-    shipU,
-    workerU,
-    twinU,
-    syncU,
-    twinGlow,
-    watchU,
-    bellU,
-    dimU,
-    closeU,
-  };
+  voice.captions(tl);
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
+  return { tl, clock };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render helpers
-// ---------------------------------------------------------------------------
-
-function TreeNodeBox({
-  n,
-  u,
-  hot,
-  scale = 1,
-  at,
-  showBytes = true,
-}: {
-  n: TreeNode;
-  u: number;
-  hot?: boolean;
-  scale?: number;
-  at?: { x: number; y: number };
-  showBytes?: boolean;
-}) {
-  if (u <= 0) return null;
-  const p = at ?? { x: n.x, y: n.y };
-  const w = (n.kind === 'dir' ? 86 : 108) * scale;
-  const h = 40 * scale;
-  return (
-    <g opacity={u}>
-      <rect
-        x={p.x - w / 2}
-        y={p.y - h / 2}
-        width={w}
-        height={h}
-        rx={n.kind === 'dir' ? h / 2 : 8 * scale}
-        fill={colors.PANEL}
-        stroke={hot ? colors.WARM : n.kind === 'dir' ? colors.ACCENT : colors.GRID}
-        strokeWidth={hot ? 2.2 : 1.4}
-      />
-      <text x={p.x} y={p.y + 5} textAnchor="middle" fill={hot ? colors.WARM : colors.TEXT} fontSize={14} fontFamily={MONO}>
-        {n.label}
-      </text>
-      {showBytes && n.kind === 'file' && n.bytes !== undefined && scale > 0.7 && (
-        <text x={p.x} y={p.y + h / 2 + 15} textAnchor="middle" fill={colors.MUTED} fontSize={12}>
-          {n.bytes} B
-        </text>
-      )}
-    </g>
-  );
+/** where a node of the original tree is, and how big */
+function place(id: Id, T: number): { x: number; y: number; k: number } {
+  const lay = win(T, LAY.at, LAY.dur, ease.move);
+  let x = lerp(A[id][0], B[id][0], lay);
+  let y = lerp(A[id][1], B[id][1], lay);
+  let k = lerp(1, KB, lay);
+  if (id === 'root') {
+    // the hub made of dust: centre, then right (the directory half), then up to be the root
+    const toRight = win(T, t.either, 1.0, ease.move);
+    const toRoot = win(T, t.L2, 1.0, ease.move);
+    const hx = lerp(lerp(640, 860, toRight), A.root[0], toRoot);
+    const hy = lerp(lerp(280, 250, toRight), A.root[1], toRoot);
+    x = lerp(hx, x, toRoot);
+    y = lerp(hy, y, toRoot);
+    const big = lerp(60, 80, win(T, t.trick - 0.1, 1.0, ease.move)) / ROOT_R;
+    k = lerp(big, k, toRoot);
+  }
+  return { x, y, k };
 }
 
-// ---------------------------------------------------------------------------
-// Render — pure function of the sampled state.
-// ---------------------------------------------------------------------------
-
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const diskU = s.get(scene.diskU) * s.get(scene.diskOp);
-  const cardU = s.get(scene.cardU);
-  const walkU = s.get(scene.walkU);
-  const bytesU = s.get(scene.bytesU);
-  const tapeU = s.get(scene.tapeU);
-  const shipU = s.get(scene.shipU);
-  const workerU = s.get(scene.workerU);
-  const twinU = s.get(scene.twinU);
-  const syncU = s.get(scene.syncU);
-  const twinGlow = s.get(scene.twinGlow);
-  const watchU = s.get(scene.watchU);
-  const bellU = s.get(scene.bellU);
-  const dimU = s.get(scene.dimU);
-  const closeU = s.get(scene.closeU);
-  const machineOp = 1 - 0.94 * dimU;
-  const shipX = shipU * SHIP_DX;
+  const T = s.get(scene.clock);
+  const breathe = 0.5 + 0.5 * Math.sin(T * 1.3);
 
-  // where /src sits once the tree has sunk into the tape (its cell, shipped)
-  const srcCell = { x: TAPE_CELL_X(SINK_CELL.src) + TAPE.cellW / 2 + SHIP_DX, y: TAPE_MID_Y };
+  // ── line 0: the stack closes into band 1; the disk; its dust becomes the root ──
+  const fold = win(T, 0.2, 1.0, ease.move);
+  const toTop = win(T, 1.1, 1.0, ease.move);
+  const bandOut = 1 - win(T, t.L1, 0.6);
+  const diskIn = win(T, t.disk - 0.1, 0.5);
+  const dissolve = win(T, t.noDown - 0.05, 1.6, ease.move);
+  const gather = win(T, t.thin - 0.1, 1.2, ease.move);
+  const hubR = win(T, t.thin + 0.6, 0.8, ease.pop);
+  const lblDisk = Math.min(win(T, t.disk, 0.4), 1 - win(T, t.noDown - 0.1, 0.3));
+  const lblNone = span(T, t.noDown, t.L1 + 0.6, 0.4, 0.4);
 
-  // the read probe rides root → src → App.jsx; it sits under the node boxes, so it shows only on the edges
-  const probe =
-    walkU <= 0.5
-      ? { x: lerp(N('root').x, N('src').x, walkU * 2), y: lerp(N('root').y, N('src').y, walkU * 2) }
-      : { x: lerp(N('src').x, N('app').x, (walkU - 0.5) * 2), y: lerp(N('src').y, N('app').y, (walkU - 0.5) * 2) };
-  const walkHot = (id: string): boolean =>
-    (id === 'root' && walkU > 0) || (id === 'src' && walkU >= 0.45) || (id === 'app' && walkU >= 0.95);
+  // ── line 1: file and directory ──
+  const l1Out = 1 - win(T, t.L2, 0.5);
+  const title = Math.min(win(T, t.recursive - 0.1, 0.5), l1Out);
+  const fileIn = win(T, t.either, 1.0, ease.move);
+  const fileOp = Math.min(win(T, t.either, 0.4), l1Out);
+  const bytesIn = Math.min(win(T, t.raw - 0.1, 0.8), l1Out);
+  const dirLbl = Math.min(win(T, t.dir - 0.1, 0.5), l1Out);
+  const kids = Math.min(win(T, t.map - 0.1, 1.0, ease.move), l1Out);
 
-  // bytes fly App.jsx → the read call chip
-  const bytesP = {
-    x: lerp(N('app').x, CALL_X + CALL_W, bytesU),
-    y: lerp(N('app').y, CALLS[3].y + 15, bytesU),
+  // ── the tree ──
+  const lay = win(T, LAY.at, LAY.dur, ease.move);
+  const P = (id: Id) => place(id, T);
+  const appear = (id: Id) => (id === 'root' ? 1 : win(T, APPEAR[id], 0.45, ease.pop));
+  const rootR = ROOT_R * P('root').k * hubR;
+  const orbit = Math.min(win(T, t.recursive - 0.3, 0.8, ease.move), 1 - win(T, t.either - 0.1, 0.9, ease.move));
+
+  // chips (top left while the tree is big, top centre once it moves left)
+  const chipA = (at: number, out: number) => span(T, at - 0.1, out, 0.35, 0.3);
+  const curWrite = FILES.reduce((acc, f) => (T >= APPEAR[f.id] - 0.2 ? f : acc), FILES[0]);
+  const writeChip = chipA(t.write, t.L4 - 0.1);
+  const mkChip = chipA(t.L2 + 0.1, t.write - 0.15);
+  const readChip = chipA(t.L4, t.L6);
+  const exTag = win(T, t.write, 0.5);
+  const mapCard = Math.min(win(T, t.parent - 0.15, 0.5), 1 - win(T, t.L6, 0.5));
+  const mapRow2 = win(T, APPEAR.index, 0.4);
+  const sizesOp = 1 - win(T, t.L6, 0.5);
+
+  // ── line 4–5: the walk and the bytes back ──
+  const walk = [t.start - 0.05, t.segment + 0.4, t.land - 0.1];
+  const walkPts: [number, number][] = [
+    [P('root').x, P('root').y],
+    [P('src').x, P('src').y],
+    [P('app').x, P('app').y],
+  ];
+  const hop1 = win(T, walk[1], 0.6, ease.move);
+  const hop2 = win(T, walk[2], 0.6, ease.move);
+  const dotOp = Math.min(win(T, walk[0], 0.3), 1 - win(T, t.L6, 0.4));
+  const dot: [number, number] = hop2 > 0 ? along([walkPts[1], walkPts[2]], hop2) : along([walkPts[0], walkPts[1]], hop1);
+  const seg = (i: number) => win(T, walk[i], 0.3);
+  const walkLit = (i: number) => (i === 0 ? hop1 : hop2) * (1 - win(T, t.L6, 0.5));
+  const bytesBack = win(T, t.back - 0.1, 1.0, ease.move);
+  const backOp = Math.min(win(T, t.back - 0.1, 0.3), 1 - win(T, t.L6, 0.5));
+  const backLbl = span(T, t.back + 0.6, t.L6, 0.4, 0.4);
+  const ptrLbl = span(T, t.noDisk - 0.1, t.L6 + 0.3, 0.4, 0.4);
+  const arrows = win(T, t.pointers - 0.1, 0.5) * (1 - win(T, t.L6, 0.5));
+
+  // ── line 6–7: the snapshot tape and the twin ──
+  const snapChip = span(T, t.flatten - 0.1, t.L7 + 1.2, 0.4, 0.4);
+  const tapeP = win(T, t.flatten - 0.1, 2.2, ease.linear);
+  const shipP = win(T, t.ship + 0.2, 1.4, ease.move);
+  const tapeOp = 1 - win(T, t.ship + 1.2, 0.4);
+  const entries = Math.min(win(T, t.oneCall - 0.1, 0.4), 1 - win(T, t.ship, 0.4));
+  const boxIn = win(T, t.ship - 0.1, 0.7, ease.move);
+  const regrow = win(T, t.regrows - 0.1, 1.8, ease.linear);
+  const sameLbl = win(T, t.regrows + 0.8, 0.5);
+  const offLbl = win(T, t.worker + 0.4, 0.5);
+
+  // ── line 8: one file sent across; a new folder isn't ──
+  const sendP = win(T, t.written - 0.1, 1.5, ease.move);
+  const sendOp = span(T, t.written - 0.1, t.written + 1.5, 0.2, 0.3);
+  const twinFlash = blip(T, t.written + 1.3, 0.9);
+  const origFlash = blip(T, t.written - 0.15, 0.8);
+  const sentLbl = Math.min(win(T, t.sent - 0.1, 0.4), 1 - win(T, t.L9 + 2.0, 0.4));
+  const ghost = win(T, t.folders - 0.1, 0.6, ease.pop);
+  const notLbl = Math.min(win(T, t.not - 0.15, 0.4), 1 - win(T, t.L9 + 2.0, 0.4));
+  const drift = Math.min(win(T, t.drift - 0.1, 0.4, ease.pop), 1 - win(T, t.subscribe - 0.6, 0.4));
+
+  // ── line 9: the bell ──
+  const bellIn = win(T, t.watchers - 0.2, 0.6, ease.pop);
+  const watchChip = win(T, t.subscribe - 0.1, 0.4);
+  const cord = win(T, t.subscribe, 0.7, ease.draw);
+  const ringAt = t.rings + 0.75;
+  const pulse = win(T, t.rings - 0.05, 0.8, ease.linear);
+  const pulseOp = span(T, t.rings - 0.05, t.rings + 0.8, 0.1, 0.15);
+  const ringU = (T - ringAt) / 1.6;
+  const ring = ringU > 0 && ringU < 1 ? Math.sin(ringU * Math.PI * 6) * 18 * (1 - ringU) : 0;
+  const bellGlow = blip(T, ringAt, 1.6) + blip(T, t.remember + 0.2, 1.2) * 0.5;
+  const appWrite = blip(T, t.rings - 0.15, 0.8);
+  const ringLbl = Math.min(win(T, t.rings + 0.2, 0.4), 1 - win(T, t.L10 + 0.1, 0.4));
+  const rememberLbl = Math.min(win(T, t.remember - 0.1, 0.4), 1 - win(T, t.L10 + 0.1, 0.4));
+  const hotLbl = Math.min(win(T, t.hot - 0.1, 0.4), 1 - win(T, t.L10 + 0.1, 0.4));
+  const directLbl = Math.min(win(T, t.under + 0.6, 0.4), 1 - win(T, t.L10 + 0.1, 0.4));
+
+  // ── line 10 ──
+  const fin1 = win(T, t.struct - 0.15, 0.5);
+  const fin2 = win(T, t.manners - 0.1, 0.5);
+
+  const nodeOp = (id: Id) => (id === 'root' ? 1 : appear(id));
+  const lit = (id: Id) => {
+    let l = 0;
+    if (id === 'root') l = Math.max(seg(0) * (1 - hop1), 0.15 * breathe);
+    if (id === 'src') l = hop1 * (1 - hop2) + blip(T, t.rings + 0.3, 0.6);
+    if (id === 'app') l = hop2 * (1 - win(T, t.L6, 0.5));
+    return l;
   };
 
-  // sync packet: call chip → across the boundary → stops on the twin app node's top edge
-  const twinApp = twinPos(N('app'));
-  const syncEnd = { x: twinApp.x, y: twinApp.y - 18 - 9 };
-  const syncP = {
-    x: lerp(CALL_X + CALL_W, syncEnd.x, syncU),
-    y: lerp(CALLS[5].y + 15, syncEnd.y, syncU),
-  };
+  const twinNode = (id: Id, i: number) => stag(regrow, i, 6, 1.2);
+  const ids: Id[] = ['root', 'src', 'index', 'main', 'app', 'style'];
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        {/* beat 1 — the disk that isn't there */}
-        <g opacity={diskU}>
-          <ellipse cx={640} cy={330} rx={150} ry={44} fill="none" stroke={colors.MUTED} strokeWidth={1.6} />
-          <ellipse cx={640} cy={300} rx={150} ry={44} fill={colors.PANEL} stroke={colors.MUTED} strokeWidth={1.6} />
-          <line x1={500} y1={400} x2={780} y2={230} stroke={colors.NEGATIVE} strokeWidth={4} opacity={clamp01(diskU * 2 - 0.8)} />
-          <line x1={500} y1={230} x2={780} y2={400} stroke={colors.NEGATIVE} strokeWidth={4} opacity={clamp01(diskU * 2 - 0.8)} />
-          {/* the label sits on a solid chip so the cross-out stops at its edge */}
-          <rect x={560} y={288} width={160} height={24} rx={6} fill={colors.PANEL} />
-          <text x={640} y={306} textAnchor="middle" fill={colors.MUTED} fontSize={15}>
-            /dev/sda
-          </text>
-        </g>
+    <g>
+      <CastDefs uid={UID} />
 
-        <g opacity={machineOp}>
-          {/* FSNode card — verbatim from virtual-fs.ts */}
-          <g opacity={cardU}>
-            <rect x={CARD.x} y={CARD.y} width={CARD.w} height={CARD.h} rx={12} fill={colors.PANEL} stroke={colors.SECONDARY} strokeWidth={1.4} />
-            <text x={CARD.x + 18} y={CARD.y - 10} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-              virtual-fs.ts
-            </text>
-            {CARD_LINES.map((line, i) => (
-              <text key={i} x={CARD.x + 18} y={CARD.y + 30 + i * 22} fill={i === 2 || i === 3 ? colors.ACCENT : colors.TEXT} fontSize={14} fontFamily={MONO}>
-                {line}
-              </text>
+      {/* line 0: the four layers close up into band 1 */}
+      {fold < 1 && (
+        <LayerStack cx={600} cy={318} w={640} bandH={84} gap={18} lit={[1, 0.3, 0.3, 0.3]} op={[1, 1 - fold, 1 - fold, 1 - fold]} rise={[1, 1 - fold, 1 - fold, 1 - fold]} nameSize={34} />
+      )}
+      {fold >= 1 && bandOut > 0.01 && (() => {
+        const x = lerp(280, 440, toTop);
+        const y = lerp(429, 56, toTop);
+        const w = lerp(640, 400, toTop);
+        const h = lerp(84, 64, toTop);
+        return (
+          <g opacity={bandOut}>
+            <rect x={x} y={y} width={w} height={h} rx={16} fill={mix('#1e232b', TREE, 0.25)} stroke={TREE_LIT} strokeWidth={3} />
+            <rect x={x + 12} y={y + 12} width={10} height={h - 24} rx={5} fill={TREE} />
+            <Txt x={x + 56} y={y + h / 2 + 1} size={30} color={TREE_LIT} weight={800} font={mono}>1</Txt>
+            <Txt x={x + 92} y={y + h / 2 + 1} size={34} color="#ffffff" weight={700} anchor="start">filesystem</Txt>
+          </g>
+        );
+      })()}
+      {diskIn > 0.01 && dissolve < 1 && (
+        <g opacity={diskIn * (1 - dissolve)}>
+          <Disk x={640} y={222} s={2} color={SOFT} />
+          <Txt x={640} y={176} size={80} color={SOFT} weight={800} opacity={1 - dissolve * 2}>?</Txt>
+        </g>
+      )}
+      {dissolve > 0.01 && gather < 1 && (
+        <g>
+          {DUST.map((p, i) => {
+            const ox = p.x + p.dx * dissolve;
+            const oy = p.y + p.dy * dissolve + Math.sin(T * 1.5 + p.d * 6) * 6 * dissolve;
+            const g = clamp01((gather - p.d * 0.35) / 0.65);
+            const x = lerp(ox, 640, g);
+            const y = lerp(oy, 280, g);
+            return <circle key={i} cx={x} cy={y} r={p.r * (1 - g * 0.5)} fill={mix(SOFT, TREE_LIT, Math.max(dissolve * 0.4, g))} opacity={(0.25 + 0.6 * (1 - dissolve * 0.5)) * (1 - g * g)} />;
+          })}
+        </g>
+      )}
+      <Txt x={640} y={436} size={36} color={INK} weight={600} opacity={lblDisk}>
+        Node expects a disk
+      </Txt>
+      <Txt x={640} y={436} size={36} color={BAD} weight={700} opacity={lblNone}>
+        the tab has none
+      </Txt>
+
+      {/* line 1: one recursive value */}
+      <Txt x={640} y={92} size={44} color={TREE_LIT} weight={800} font={mono} opacity={title}>
+        FSNode
+      </Txt>
+      {fileOp > 0.01 && (
+        <g opacity={fileOp}>
+          <Tile x={lerp(640, 400, fileIn)} y={lerp(280, 240, fileIn)} s={lerp(70, 150, fileIn)} uid={UID} />
+          <g opacity={bytesIn}>
+            {['3c', '21', '64', '6f', '63', '74', '79', '70'].map((b, i) => (
+              <g key={i} transform={`translate(${210 + i * 48} ${376 + (1 - stag(bytesIn, i, 8, 2)) * 14})`} opacity={stag(bytesIn, i, 8, 2)}>
+                <rect x={0} y={-21} width={44} height={42} rx={6} fill="#132238" stroke={TREE_LIT} strokeWidth={1.5} />
+                <Txt x={22} y={1} size={22} color={INK} font={mono} weight={600}>{b}</Txt>
+              </g>
             ))}
           </g>
-
-          {/* call chips */}
-          {CALLS.map((c, i) => {
-            const u = s.get(scene.call[i]);
-            if (u <= 0) return null;
-            return (
-              <g key={c.text} opacity={u * 0.95}>
-                <rect x={CALL_X} y={c.y - 4 * (1 - u)} width={CALL_W} height={34} rx={8} fill={colors.BG} stroke={colors.GRID} />
-                <text x={CALL_X + 10} y={c.y + 18} fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-                  {c.text}
-                </text>
-              </g>
-            );
-          })}
-
-          {/* tree edges */}
-          {NODES.filter((n) => n.parent).map((n) => {
-            const u = s.get(scene.nodeU[NODES.indexOf(n)]);
-            const p = N(n.parent!);
-            const hot = walkHot(n.id) && walkHot(p.id);
-            return (
-              <line
-                key={`e-${n.id}`}
-                x1={p.x}
-                y1={p.y + 20}
-                x2={n.x}
-                y2={n.y - 20}
-                stroke={hot ? colors.WARM : colors.GRID}
-                strokeWidth={hot ? 2.2 : 1.3}
-                opacity={u * (1 - tapeU)}
-              />
-            );
-          })}
-
-          {/* the read probe, drawn under the node boxes so it slides between them */}
-          {walkU > 0 && walkU < 1 && <circle cx={probe.x} cy={probe.y} r={6} fill="none" stroke={colors.WARM} strokeWidth={2.2} />}
-
-          {/* the children.get chip for the walk, parked in clear space under the tree */}
-          <g opacity={s.get(scene.getChip)}>
-            <rect x={428} y={436} width={184} height={26} rx={7} fill={colors.BG} stroke={colors.WARM} />
-            <text x={520} y={453} textAnchor="middle" fill={colors.WARM} fontSize={14} fontFamily={MONO}>
-              {walkU <= 0.5 ? "children.get('src')" : "children.get('App.jsx')"}
-            </text>
-          </g>
-
-          {/* tree nodes — they sink toward the tape as tapeU rises */}
-          {NODES.map((n, i) => {
-            const u = s.get(scene.nodeU[i]);
-            const cellI = SINK_CELL[n.id] ?? 0;
-            const tapeP = { x: TAPE_CELL_X(cellI) + TAPE.cellW / 2 + shipX, y: TAPE_MID_Y };
-            const sinkU = n.id === 'root' ? 0 : clamp01(tapeU * 1.4 - cellI * 0.08);
-            const at = { x: lerp(n.x, tapeP.x, sinkU), y: lerp(n.y, tapeP.y, sinkU) };
-            return (
-              <TreeNodeBox
-                key={n.id}
-                n={n}
-                u={u * (n.id === 'root' ? 1 - 0.7 * tapeU : 1)}
-                hot={walkHot(n.id) && walkU > 0 && tapeU < 0.1}
-                scale={1 - (1 - TREE_SCALE_SUNK) * sinkU}
-                at={at}
-              />
-            );
-          })}
-
-          {/* the returning bytes */}
-          {bytesU > 0 && bytesU < 1 && (
-            <g>
-              <circle cx={bytesP.x} cy={bytesP.y} r={8} fill={colors.POSITIVE} stroke={colors.BG} strokeWidth={1.5} />
-              <text x={bytesP.x} y={bytesP.y - 14} textAnchor="middle" fill={colors.POSITIVE} fontSize={12} fontFamily={MONO}>
-                Uint8Array(305)
-              </text>
-            </g>
-          )}
-
-          {/* the snapshot tape rail */}
-          <g opacity={clamp01(tapeU * 3) * (1 - shipU * 0.4)}>
-            <rect x={TAPE.x - 8 + shipX} y={TAPE.y - 8} width={TAPE.w + 16} height={TAPE.h + 16} rx={10} fill="none" stroke={colors.GRID} strokeDasharray="5 5" />
-            <text x={TAPE.x - 8 + shipX} y={TAPE.y + TAPE.h + 30} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-              {'VFSSnapshot · files: [{ path, content }]'}
-            </text>
-          </g>
-          {/* tape cell outlines under the sunk nodes */}
-          {TAPE_ENTRIES.map((_, i) => (
-            <rect
-              key={i}
-              x={TAPE_CELL_X(i) + shipX}
-              y={TAPE.y}
-              width={TAPE.cellW}
-              height={TAPE.h}
-              rx={8}
-              fill="none"
-              stroke={colors.SECONDARY}
-              opacity={clamp01(tapeU * 1.4 - i * 0.08) * 0.7}
-            />
-          ))}
-
-          {/* the worker zone + twin tree */}
-          <Zone x={WORKER.x} y={WORKER.y} w={WORKER.w} h={WORKER.h} label="Web Worker · runtime-worker.ts" kind="group" u={workerU} color={colors.SECONDARY} />
-          <g opacity={clamp01(workerU * 2 - 0.5)}>
-            <text x={WORKER.x + 16} y={WORKER.y + WORKER.h - 14} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-              VirtualFS.fromSnapshot(snapshot)
-            </text>
-          </g>
-          {/* dashed ghost slots hold the worker's place until each twin node regrows */}
-          {NODES.map((n, i) => {
-            const u = clamp01(twinU * (NODES.length + 1) - NODES.indexOf(n)) * s.get(scene.nodeU[i]);
-            const p = twinPos(n);
-            const w = (n.kind === 'dir' ? 86 : 108) * TWIN_SCALE;
-            const h = 40 * TWIN_SCALE;
-            return (
-              <rect
-                key={`ghost-${n.id}`}
-                x={p.x - w / 2}
-                y={p.y - h / 2}
-                width={w}
-                height={h}
-                rx={n.kind === 'dir' ? h / 2 : 8 * TWIN_SCALE}
-                fill="none"
-                stroke={colors.GRID}
-                strokeDasharray="4 4"
-                opacity={clamp01(workerU * 2 - 0.5) * 0.7 * (1 - u)}
-              />
-            );
-          })}
-          {NODES.map((n, i) => {
-            const order = NODES.indexOf(n);
-            const u = clamp01(twinU * (NODES.length + 1) - order) * s.get(scene.nodeU[i]);
-            if (u <= 0) return null;
-            const p = twinPos(n);
-            return (
-              <g key={`twin-${n.id}`}>
-                {n.parent && (
-                  <line
-                    x1={twinPos(N(n.parent)).x}
-                    y1={twinPos(N(n.parent)).y + 18 * TWIN_SCALE}
-                    x2={p.x}
-                    y2={p.y - 18 * TWIN_SCALE}
-                    stroke={colors.GRID}
-                    strokeWidth={1}
-                    opacity={u}
-                  />
-                )}
-                <TreeNodeBox n={n} u={u} scale={TWIN_SCALE} at={p} hot={twinGlow > 0.2 && n.id === 'app'} showBytes={false} />
-              </g>
-            );
-          })}
-
-          {/* the sync packet */}
-          {syncU > 0 && syncU < 1 && (
-            <g>
-              <circle cx={syncP.x} cy={syncP.y} r={7} fill={colors.ACCENT} stroke={colors.BG} strokeWidth={1.5} />
-              <text x={twinApp.x + 40} y={syncEnd.y - 4} textAnchor="middle" fill={colors.ACCENT} fontSize={12} fontFamily={MONO}>
-                syncFile
-              </text>
-            </g>
-          )}
-
-          {/* the watcher bell on /src — rides the sunk /src cell on the tape */}
-          <g opacity={watchU}>
-            <rect x={srcCell.x - 64} y={srcCell.y - 60} width={128} height={26} rx={8} fill={colors.BG} stroke={bellU > 0.15 ? colors.WARM : colors.GRID} strokeWidth={1.2 + bellU} />
-            <text x={srcCell.x} y={srcCell.y - 42} textAnchor="middle" fill={bellU > 0.15 ? colors.WARM : colors.MUTED} fontSize={14} fontFamily={MONO}>
-              {"watch('/src')"}
-            </text>
-            {bellU > 0.02 && (
-              <circle cx={srcCell.x} cy={srcCell.y} r={26 + 18 * bellU} fill="none" stroke={colors.WARM} strokeWidth={2} opacity={(1 - bellU) * 0.8} />
-            )}
-            <text x={srcCell.x + 72} y={srcCell.y - 42} fill={colors.WARM} fontSize={14} fontFamily={MONO} opacity={bellU}>
-              'change'
-            </text>
-          </g>
+          <Txt x={400} y={452} size={32} color={INK} weight={700} opacity={win(T, t.file - 0.1, 0.4)}>
+            file: raw bytes
+          </Txt>
         </g>
+      )}
+      {kids > 0.01 && (
+        <g opacity={kids}>
+          <Branch a={[860, 250]} b={[770, 380]} u={kids} />
+          <Branch a={[860, 250]} b={[950, 380]} u={kids} />
+          <Hub x={770} y={380} r={32 * kids} uid={UID} />
+          <Tile x={950} y={380} s={56 * kids} uid={UID} />
+          <Txt x={860} y={452} size={32} color={INK} weight={700} opacity={dirLbl}>
+            directory: name → node
+          </Txt>
+        </g>
+      )}
+      {kids <= 0.01 && dirLbl > 0.01 && (
+        <Txt x={860} y={452} size={32} color={INK} weight={700} opacity={dirLbl}>
+          directory: name → node
+        </Txt>
+      )}
 
-        {/* the closer */}
-        <g opacity={closeU}>
-          <rect x={340} y={280} width={600} height={120} rx={14} fill={colors.PANEL} stroke={colors.POSITIVE} strokeWidth={1.5} />
-          <text x={640} y={332} textAnchor="middle" fill={colors.TEXT} fontSize={22} fontWeight={650}>
-            A filesystem is a data structure
-          </text>
-          <text x={640} y={366} textAnchor="middle" fill={colors.MUTED} fontSize={15} fontFamily={MONO}>
-            {'FSNode → children: Map → content: Uint8Array'}
+      {/* one recursive value: small copies of the node circling it */}
+      {orbit > 0.01 &&
+        [0, 1, 2, 3, 4, 5].map((i) => {
+          const p = P('root');
+          const a = T * 0.7 + (i * Math.PI) / 3;
+          const rr = 170 * orbit;
+          const x = p.x + Math.cos(a) * rr;
+          const y = p.y + Math.sin(a) * rr * 0.62;
+          return i % 2 === 0 ? (
+            <Hub key={i} x={x} y={y} r={20} uid={UID} opacity={orbit} />
+          ) : (
+            <Tile key={i} x={x} y={y} s={34} uid={UID} opacity={orbit} />
+          );
+        })}
+
+      {/* the root's own map */}
+      {mapCard > 0.01 && (
+        <g opacity={mapCard}>
+          <rect x={740} y={52} width={210} height={40 + 38 * (mapRow2 > 0.01 ? 2 : 1) + 6} rx={12} fill="#101a28" stroke={rgba(TREE_LIT, 0.8)} strokeWidth={2} />
+          <Txt x={845} y={72} size={22} color={TREE_LIT} weight={700} font={mono}>children: Map</Txt>
+          <line x1={740} y1={92} x2={950} y2={92} stroke={rgba(TREE_LIT, 0.4)} />
+          <Txt x={758} y={112} size={24} color={mix(INK, REQ_LIT, seg(1) * (1 - hop2))} font={mono} weight={700} anchor="start">src/ →</Txt>
+          <Txt x={758} y={150} size={24} color={INK} font={mono} weight={700} anchor="start" opacity={mapRow2}>index.html →</Txt>
+          <line x1={740} y1={80} x2={A.root[0] + 46} y2={A.root[1] - 10} stroke={rgba(TREE_LIT, 0.5)} strokeWidth={2} strokeDasharray="4 5" opacity={1 - lay} />
+        </g>
+      )}
+
+      {/* the tree: branches, then nodes */}
+      {ids.map((id) => {
+        const p = PARENT[id];
+        if (!p) return null;
+        const a = P(p);
+        const b = P(id);
+        const u = id === 'src' ? win(T, APPEAR.src - 0.3, 0.4, ease.draw) : win(T, APPEAR[id] - 0.3, 0.35, ease.draw);
+        const wl = id === 'src' ? walkLit(0) : id === 'app' ? walkLit(1) : 0;
+        return <Branch key={id} a={[a.x, a.y]} b={[b.x, b.y]} u={u} lit={Math.max(wl, id === 'src' || id === 'app' ? pulseOp * 0.9 : 0)} />;
+      })}
+      {ghost > 0.01 && (
+        <g>
+          <Branch a={[P('root').x, P('root').y]} b={GHOST} u={ghost} dashed />
+          <Hub x={GHOST[0]} y={GHOST[1]} r={36 * ghost} uid={UID} dashed label="new/" labelSize={22} />
+        </g>
+      )}
+      {arrows > 0.01 &&
+        [0, 1].map((i) => {
+          const a = walkPts[i];
+          const b = walkPts[i + 1];
+          const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+          const r = i === 0 ? SRC_R * P('src').k : (TILE_S * P('app').k) / 2;
+          const tip: [number, number] = [b[0] - Math.cos(ang) * r, b[1] - Math.sin(ang) * r];
+          return (
+            <g key={i} opacity={arrows}>
+              <line x1={a[0]} y1={a[1]} x2={tip[0]} y2={tip[1]} stroke={REQ_LIT} strokeWidth={4} strokeDasharray="10 8" strokeDashoffset={-T * 30} />
+              <path d={`M ${tip[0]} ${tip[1]} l ${-Math.cos(ang - 0.45) * 18} ${-Math.sin(ang - 0.45) * 18} M ${tip[0]} ${tip[1]} l ${-Math.cos(ang + 0.45) * 18} ${-Math.sin(ang + 0.45) * 18}`} stroke={REQ_LIT} strokeWidth={4} strokeLinecap="round" />
+            </g>
+          );
+        })}
+      {ids.map((id) => {
+        const p = P(id);
+        const op = nodeOp(id);
+        if (id === 'root') {
+          return (
+            <Hub key={id} x={p.x} y={p.y} r={rootR} uid={UID} lit={lit(id)} label={T > t.L2 + 0.6 ? '/' : undefined} labelSize={30} labelOpacity={win(T, t.L2 + 0.6, 0.4)} />
+          );
+        }
+        if (id === 'src') {
+          return <Hub key={id} x={p.x} y={p.y} r={SRC_R * p.k * op} uid={UID} lit={lit(id)} label="src/" labelSize={lerp(24, 22, lay)} labelOpacity={op} />;
+        }
+        const f = FILES.find((ff) => ff.id === id);
+        if (!f) return null;
+        const flash = id === 'app' ? Math.max(origFlash, appWrite) : 0;
+        return (
+          <Tile key={id} x={p.x} y={p.y} s={TILE_S * p.k * op} uid={UID} lit={lit(id)} flash={flash} label={f.name} labelSize={lerp(24, 22, lay)} labelOpacity={op} />
+        );
+      })}
+
+      {/* byte bars, to scale: 0.24 px per byte */}
+      {sizesOp > 0.01 &&
+        FILES.map((f, i) => {
+          const p = P(f.id);
+          const g = win(T, t.typed - 0.1 + i * 0.25, 0.7, ease.move);
+          if (g <= 0.01) return null;
+          const w = f.bytes * BYTE_PX * g;
+          const y = p.y + TILE_S / 2 + 46;
+          const x0 = p.x - (f.bytes * BYTE_PX) / 2;
+          return (
+            <g key={f.id} opacity={sizesOp}>
+              <rect x={x0} y={y - 7} width={w} height={14} rx={3} fill={TREE_LIT} opacity={0.9 + blip(T, t.every + i * 0.15, 0.8) * 0.1} />
+              {Array.from({ length: Math.floor(w / 6) }, (_, k) => (
+                <line key={k} x1={x0 + (k + 1) * 6} y1={y - 7} x2={x0 + (k + 1) * 6} y2={y + 7} stroke="#173352" strokeWidth={1} />
+              ))}
+              <Txt x={p.x} y={y + 28} size={22} color={SOFT} font={mono} weight={600} opacity={win(T, t.typed + 0.5 + i * 0.25, 0.4)}>
+                {`${f.bytes} B`}
+              </Txt>
+            </g>
+          );
+        })}
+      <Example x={lerp(880, 60, lay)} y={lerp(394, 62, lay)} anchor={lay > 0.5 ? 'start' : 'middle'} opacity={exTag * (lay > 0.45 && lay < 0.55 ? 0 : 1)}>
+        an example project
+      </Example>
+
+      {/* chips */}
+      <Chip x={80} y={66} anchor="start" text="mkdirSync('/src')" size={26} rim={TREE_LIT} opacity={mkChip} />
+      <Chip x={80} y={66} anchor="start" text={`writeFileSync('${curWrite.path}', …)`} size={24} rim={TREE_LIT} opacity={writeChip} />
+      {readChip > 0.01 && (
+        <g opacity={readChip}>
+          <rect x={80} y={66 - 21} width={430} height={42} rx={16} fill="#151a22" stroke={TREE_LIT} strokeWidth={2} />
+          <text x={98} y={67} fontSize={24} fontFamily={mono} fontWeight={600} dominantBaseline="middle">
+            <tspan fill={INK}>readFileSync('</tspan>
+            <tspan fill={mix(INK, REQ_LIT, seg(0))}>/</tspan>
+            <tspan fill={mix(INK, REQ_LIT, seg(1))}>src</tspan>
+            <tspan fill={mix(INK, REQ_LIT, seg(1))}>/</tspan>
+            <tspan fill={mix(INK, REQ_LIT, seg(2))}>App.jsx</tspan>
+            <tspan fill={INK}>')</tspan>
           </text>
         </g>
-      </Camera>
-    </>
+      )}
+      {/* the walking dot */}
+      {dotOp > 0.01 && (
+        <g opacity={dotOp}>
+          <circle cx={dot[0]} cy={dot[1]} r={22} fill={rgba(REQ_LIT, 0.25)} />
+          <circle cx={dot[0]} cy={dot[1]} r={11} fill={REQ_LIT} stroke="#eaffea" strokeWidth={2} />
+        </g>
+      )}
+      {/* the same bytes back to the call */}
+      {backOp > 0.01 && (() => {
+        const from = P('app');
+        const x = lerp(from.x - (305 * BYTE_PX) / 2, 98, bytesBack);
+        const y = lerp(from.y + TILE_S / 2 + 46, 112, bytesBack);
+        return (
+          <g opacity={backOp}>
+            <rect x={x} y={y - 7} width={305 * BYTE_PX} height={14} rx={3} fill={REQ_LIT} />
+            <Txt x={x + 305 * BYTE_PX + 14} y={y} size={24} color={INK} weight={600} anchor="start" opacity={backLbl}>
+              305 B · the same bytes back
+            </Txt>
+          </g>
+        );
+      })()}
+      <Txt x={200} y={180} size={28} color={REQ_LIT} weight={700} opacity={ptrLbl}>
+        no disk, just pointers
+      </Txt>
+
+      {/* line 6: the snapshot tape */}
+      <Chip x={640} y={62} text="toSnapshot() — one call" size={26} rim={TREE_LIT} opacity={snapChip} />
+      {tapeP > 0.01 && tapeOp > 0.01 &&
+        TAPE.map((path, i) => {
+          const u = stag(tapeP, i, 5, 1.4);
+          if (u <= 0.01) return null;
+          const src = place(TAPE_IDS[i], T);
+          const cx = lerp(src.x, cellX(i), ease.move(u));
+          const cy = lerp(src.y, CELL.y, ease.move(u));
+          const w = lerp(40, CELL.w, ease.move(u));
+          // then into the worker box
+          const gx = lerp(cx, 960, shipP);
+          const gy = lerp(cy, 400, shipP);
+          const gw = lerp(w, 60, shipP);
+          return (
+            <g key={path} opacity={tapeOp}>
+              <rect x={gx - gw / 2} y={gy - CELL.h / 2} width={gw} height={CELL.h} rx={10} fill="#0f2036" stroke={TREE_LIT} strokeWidth={2} />
+              <Txt x={gx} y={gy + 1} size={22} color={INK} font={mono} weight={600} opacity={clamp01((u - 0.6) / 0.4) * (1 - shipP)}>
+                {path}
+              </Txt>
+            </g>
+          );
+        })}
+      <Txt x={640} y={CELL.y + 54} size={26} color={SOFT} weight={600} opacity={entries}>
+        5 entries
+      </Txt>
+
+      {/* line 7: the web worker and the twin */}
+      {boxIn > 0.01 && (
+        <g opacity={boxIn} transform={`translate(${lerp(60, 0, boxIn)} 0)`}>
+          <rect x={BOX.x} y={BOX.y} width={BOX.w} height={BOX.h} rx={22} fill="rgba(74,144,217,0.07)" stroke={rgba(TREE_LIT, 0.7)} strokeWidth={2.5} />
+          <Txt x={BOX.x + BOX.w / 2} y={BOX.y + 34} size={30} color={INK} weight={700}>
+            web worker
+          </Txt>
+          {ids.map((id, i) => {
+            const p = PARENT[id];
+            const u = twinNode(id, i);
+            if (!p || u <= 0.01) return null;
+            return <Branch key={`b${id}`} a={TW[p]} b={TW[id]} u={u} />;
+          })}
+          {ids.map((id, i) => {
+            const u = twinNode(id, i);
+            if (u <= 0.01) return null;
+            const [x, y] = TW[id];
+            if (id === 'root' || id === 'src') return <Hub key={id} x={x} y={y} r={(id === 'root' ? 32 : 29) * ease.pop(u)} uid={UID} />;
+            return <Tile key={id} x={x} y={y} s={50 * ease.pop(u)} uid={UID} flash={id === 'app' ? twinFlash : 0} />;
+          })}
+          <Txt x={BOX.x + BOX.w / 2} y={BOX.y + 308} size={28} color={TREE_LIT} weight={600} opacity={sameLbl}>
+            same tree, regrown
+          </Txt>
+          <Txt x={BOX.x + BOX.w / 2} y={BOX.y + 340} size={22} color={DIM} weight={500} font={mono} opacity={offLbl}>
+            off by default: useWorker
+          </Txt>
+        </g>
+      )}
+
+      {/* line 8: a write is sent across */}
+      {sendOp > 0.01 && (() => {
+        const a = B.app;
+        const b = TW.app;
+        const pts: [number, number][] = [];
+        for (let k = 0; k <= 24; k++) {
+          const u = k / 24;
+          const x = lerp(a[0], b[0], u);
+          const y = lerp(a[1] + 36, b[1] + 30, u) + Math.sin(u * Math.PI) * 50;
+          pts.push([x, y]);
+        }
+        const [px, py] = along(pts, sendP);
+        return (
+          <g opacity={sendOp}>
+            <path d={`M ${pts.map((p) => p.join(' ')).join(' L ')}`} fill="none" stroke={rgba(REQ_LIT, 0.6)} strokeWidth={3} strokeDasharray="6 8" />
+            <rect x={px - 14} y={py - 14} width={28} height={28} rx={5} fill={REQ_LIT} stroke="#eaffea" strokeWidth={2} />
+          </g>
+        );
+      })()}
+      <Txt x={640} y={482} size={30} color={REQ_LIT} weight={700} opacity={sentLbl}>
+        write, delete: sent
+      </Txt>
+      <Txt x={640} y={520} size={30} color={BAD} weight={700} opacity={notLbl}>
+        rename, new folder: not sent
+      </Txt>
+      {drift > 0.01 && (
+        <g opacity={drift}>
+          <rect x={640 - 170} y={62 - 24} width={340} height={48} rx={24} fill="rgba(251,113,133,0.12)" stroke={BAD} strokeWidth={2} />
+          <Txt x={640} y={63} size={28} color={BAD} weight={800}>
+            ≠ the copy can drift
+          </Txt>
+        </g>
+      )}
+
+      {/* line 9: the watcher bell */}
+      {cord > 0.01 && (
+        <path
+          d={`M ${BELL[0] + 30} ${BELL[1] + 56} Q ${BELL[0] + 70} ${BELL[1] + 140} ${B.src[0] - 34} ${B.src[1] + 4}`}
+          fill="none"
+          stroke={GATE}
+          strokeWidth={3}
+          strokeDasharray={220}
+          strokeDashoffset={220 * (1 - cord)}
+        />
+      )}
+      {pulseOp > 0.01 && (() => {
+        const pts: [number, number][] = [
+          [B.app[0], B.app[1]],
+          [B.src[0], B.src[1]],
+          [BELL[0] + 30, BELL[1] + 56],
+        ];
+        const [px, py] = along(pts, pulse);
+        return <circle cx={px} cy={py} r={12} fill={GATE_LIT} opacity={pulseOp} stroke="#fff4cc" strokeWidth={2} />;
+      })()}
+      <Bell x={BELL[0]} y={BELL[1]} s={0.92} uid={UID} ring={ring + Math.sin(T * 0.9) * 1.5} opacity={bellIn} glow={bellGlow} />
+      <Chip x={640} y={62} text="watch('/src', recursive)" size={26} rim={GATE} color={GATE_LIT} opacity={watchChip} />
+      <Txt x={640} y={482} size={30} color={GATE_LIT} weight={700} opacity={ringLbl}>
+        write → bell rings
+      </Txt>
+      <Txt x={568} y={108} size={22} color={SOFT} weight={500} opacity={directLbl}>
+        not recursive:
+      </Txt>
+      <Txt x={568} y={135} size={22} color={SOFT} weight={500} opacity={directLbl}>
+        direct children only
+      </Txt>
+      <Txt x={640} y={520} size={30} color={INK} weight={700} opacity={rememberLbl}>
+        remember the bell
+        <tspan fill={DIM} fontWeight={500} opacity={hotLbl}>{'  · hot reload'}</tspan>
+      </Txt>
+
+      {/* line 10 */}
+      <Txt x={640} y={482} size={34} color={INK} weight={800} opacity={fin1}>
+        a filesystem = a data structure
+      </Txt>
+      <Txt x={640} y={522} size={28} color={TREE_LIT} weight={600} opacity={fin2}>
+        files: bytes · directories: maps
+      </Txt>
+    </g>
   );
 }
 

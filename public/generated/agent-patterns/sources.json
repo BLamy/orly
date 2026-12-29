@@ -1,0 +1,1015 @@
+{
+ "version": 1,
+ "slug": "agent-patterns",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Manager-Worker: the fan and the tape",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A parent entity spawns several specialist children, waits for them, and synthesizes their results.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Pattern summary (Manager-Worker page)",
+       "url": "https://electric.ax/docs/agents/entities/patterns/manager-worker",
+       "quote": "Pattern: a parent agent spawns multiple specialist children, waits for all to complete, and synthesizes results"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The manager spawns three fixed workers, an optimist, a pessimist and a pragmatist, and sends each the same question with a different system prompt.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Registration (description)",
+       "url": "https://electric.ax/docs/agents/entities/patterns/manager-worker",
+       "quote": "Manager agent that spawns optimist, pessimist, and pragmatist workers to analyze any question from multiple perspectives"
+      },
+      {
+       "label": "How it works",
+       "url": "https://electric.ax/docs/agents/entities/patterns/manager-worker",
+       "quote": "each with a different system prompt"
+      },
+      {
+       "label": "How it works",
+       "url": "https://electric.ax/docs/agents/entities/patterns/manager-worker",
+       "quote": "Sends the same question to all three as initialMessage"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The manager records each child in its children state with a key, the child's entity URL and its role.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Required state",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/manager-worker.md",
+       "lines": "38",
+       "quote": "child's entityUrl, populated after spawn"
+      },
+      {
+       "label": "Required state",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/manager-worker.md",
+       "lines": "39",
+       "quote": "specialist role (matches key)"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The manager asks to be woken when each child completes, and it returns without waiting for the workers.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Collecting results",
+       "url": "https://electric.ax/docs/agents/entities/patterns/manager-worker",
+       "quote": "Do not wait for worker output inside the same wake"
+      },
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/manager-worker.md",
+       "lines": "113",
+       "quote": "Parent is re-invoked when each child completes."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Between wakes an entity has no process, no memory and no running handler, and its state lives in its stream.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Waking entities, intro",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "website/docs/agents/usage/waking-entities.md",
+       "lines": "11",
+       "quote": "Between wakes the entity is idle — no process, no memory, no running handler."
+      },
+      {
+       "label": "How it works",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "website/docs/agents/index.md",
+       "lines": "47",
+       "quote": "The runtime projects that stream into a typed local DB of collections"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Each child's completion arrives as its own wake and is matched to that child by URL, so the order of completion does not change the result.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Collecting results",
+       "url": "https://electric.ax/docs/agents/entities/patterns/manager-worker",
+       "quote": "On each later child-completion wake, store"
+      },
+      {
+       "label": "Collecting results (code)",
+       "url": "https://electric.ax/docs/agents/entities/patterns/manager-worker",
+       "quote": "entry.url === finished.url"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Each later child-completion wake records one answer and returns, and the synthesis runs only once all workers have reported.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Collecting results",
+       "url": "https://electric.ax/docs/agents/entities/patterns/manager-worker",
+       "quote": "Once all workers have reported, run the reduce/synthesis step."
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "On a repeat question the manager reuses its existing children with observe and send, and does not spawn new ones.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "How it works",
+       "url": "https://electric.ax/docs/agents/entities/patterns/manager-worker",
+       "quote": "On subsequent calls, the tool reuses existing children via ctx.observe() and child.send() instead of spawning new ones"
+      },
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/manager-worker.md",
+       "lines": "111",
+       "quote": "Always read `ctx.db.collections.children?.get(id)` before `ctx.spawn`"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "After all child reports are recorded, the manager's model runs one synthesis step over them.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "How it works",
+       "url": "https://electric.ax/docs/agents/entities/patterns/manager-worker",
+       "quote": "Runs a synthesis step after all child-completion wakes have been recorded"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "Manager-worker gives a fixed set of roles the same subject, handled in parallel, and the entity's stream records each step as it happens.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "When this pattern applies",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/manager-worker.md",
+       "lines": "25",
+       "quote": "Each specialist examines the same subject from a different angle."
+      },
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/manager-worker.md",
+       "lines": "114",
+       "quote": "never sequential awaits when the children are independent"
+      },
+      {
+       "label": "System overview",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "website/docs/agents/index.md",
+       "lines": "33",
+       "quote": "is appended to the entity's stream as it happens"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Map-Reduce: one worker per chunk",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The number of map workers is set by the input, one per chunk, not fixed in the code.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Intro",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/map-reduce.md",
+       "lines": "13",
+       "quote": "Worker count depends on input size, not fixed."
+      },
+      {
+       "label": "Intro",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/map-reduce.md",
+       "lines": "3",
+       "quote": "Unlike `manager-worker`, the worker count varies per input (one per chunk)."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The input is split into chunks that are processed in parallel by independent workers.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Intro",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/map-reduce.md",
+       "lines": "3",
+       "quote": "Split input into chunks, process all chunks in parallel with independent workers"
+      },
+      {
+       "label": "Section 3 (MapReduce paper, input splits)",
+       "url": "https://research.google.com/archive/mapreduce-osdi04.pdf#page=4",
+       "quote": "The input splits can be processed in parallel by different machines."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The map step starts one worker per chunk at once, and each child id includes a counter that only counts up, so two spawns do not share a name.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Handler skeleton (map loop)",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/map-reduce.md",
+       "lines": "72",
+       "quote": "const id = `chunk-${i}-${Date.now()}-${spawnNum}`"
+      },
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/map-reduce.md",
+       "lines": "114",
+       "quote": "All workers start, then reduce collects."
+      },
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/map-reduce.md",
+       "lines": "113",
+       "quote": "Spawn counter guarantees unique IDs across invocations."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Eight spawns, eight rows on the tape, and the parent goes dark. The status says mapping, and the child rows record which chunk each worker has. Together they hold the plan.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Checklist MR1",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/map-reduce.md",
+       "lines": "123",
+       "quote": "`state.children` tracks chunk index and url per spawned worker."
+      },
+      {
+       "label": "Handler skeleton (map loop)",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/map-reduce.md",
+       "lines": "82",
+       "quote": "children_insert({ row: { key: id, url: child.entityUrl, chunk: i } })"
+      },
+      {
+       "label": "Waking entities, intro",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "website/docs/agents/usage/waking-entities.md",
+       "lines": "11",
+       "quote": "Between wakes the entity is idle"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Each result is read by child id, and each wake is recorded against its own child, so the order of arrival does not change the merged result.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Handler skeleton (reduce)",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/map-reduce.md",
+       "lines": "93",
+       "quote": "return { id, chunk: row.chunk, text: row.output ?? \"\" }"
+      },
+      {
+       "label": "How it works",
+       "url": "https://electric.ax/docs/agents/entities/patterns/map-reduce",
+       "quote": "You will be woken as each finishes with its output in finished_child.response."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The reduce runs only after every worker has reported; it reads all child outputs in parallel and merges them into one result.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/map-reduce.md",
+       "lines": "126",
+       "quote": "reduce runs only from later `runFinished` wakes after all workers have reported"
+      },
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/map-reduce.md",
+       "lines": "127",
+       "quote": "Reduce uses `Promise.all` over all spawned children."
+      },
+      {
+       "label": "How it works",
+       "url": "https://electric.ax/docs/agents/entities/patterns/map-reduce",
+       "quote": "The LLM synthesizes results once all workers have reported in via wake events."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The spawn counter is read at the start of each run and saved at the end, so a second run's child ids continue the count and cannot match the first run's.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Handler skeleton (map loop)",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/map-reduce.md",
+       "lines": "67",
+       "quote": "const startCounter = counterRow.count"
+      },
+      {
+       "label": "Handler skeleton (map loop)",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/map-reduce.md",
+       "lines": "85",
+       "quote": "count: startCounter + chunks.length"
+      },
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/map-reduce.md",
+       "lines": "113",
+       "quote": "Spawn counter guarantees unique IDs across invocations."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "A chunk with no output gets an empty string, so the merged result has a blank section where that chunk should be.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Handler skeleton (reduce)",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/map-reduce.md",
+       "lines": "93",
+       "quote": "text: row.output ?? \"\""
+      },
+      {
+       "label": "Wake types",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "website/docs/agents/reference/wake-event.md",
+       "lines": "88",
+       "quote": "when the child completes or fails"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Pipeline: one stage per wake",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Pipeline fits work that must run in a fixed order, where each stage needs the previous stage's output.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "When this pattern applies",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/pipeline.md",
+       "lines": "11",
+       "quote": "Work that must be done in a specific order."
+      },
+      {
+       "label": "When this pattern applies",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/pipeline.md",
+       "lines": "12",
+       "quote": "Each stage depends on the previous stage"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The pipeline keeps a status that moves through idle, stage_1 to stage_N, and done, and rejects out-of-order moves.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Required state",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/pipeline.md",
+       "lines": "32",
+       "quote": "\"idle\", \"stage_1\", \"stage_2\", \"stage_N\", \"done\""
+      },
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/pipeline.md",
+       "lines": "103",
+       "quote": "rejects out-of-order moves."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Stage one spawns a single preprocessor worker with the raw input, the parent returns, and the pipeline advances one stage per child-completion wake.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Handler skeleton",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/pipeline.md",
+       "lines": "47",
+       "quote": "You are the preprocessor. Clean the input"
+      },
+      {
+       "label": "Handler skeleton",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/pipeline.md",
+       "lines": "85",
+       "quote": "continue this pipeline from the later runFinished wake"
+      },
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/pipeline.md",
+       "lines": "106",
+       "quote": "The parent advances one stage per child-completion wake."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The preprocessor cleans the input, the stage's response from its completion wake becomes the next stage's input, and the status moves exactly one step.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/pipeline.md",
+       "lines": "105",
+       "quote": "Store `finished_child.response` and use it as the next stage input."
+      },
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/pipeline.md",
+       "lines": "103",
+       "quote": "rejects out-of-order moves."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The analyzer's initial message is the previous stage's output, and the analyzer is the second stage.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Handler skeleton",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/pipeline.md",
+       "lines": "79",
+       "quote": "initialMessage: currentInput"
+      },
+      {
+       "label": "Handler skeleton",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/pipeline.md",
+       "lines": "48",
+       "quote": "You are the analyzer. Analyze the cleaned input"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The third stage is the synthesizer, which writes the final report, and then the status is set to done.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Handler skeleton",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/pipeline.md",
+       "lines": "49",
+       "quote": "You are the synthesizer. Produce the final report"
+      },
+      {
+       "label": "Handler skeleton",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/pipeline.md",
+       "lines": "88",
+       "quote": "transition(ctx.db, PIPELINE_TRANSITIONS, \"done\")"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "A pipeline does not spawn every stage at once, and because its status only moves forward, a re-wake does not restart from stage one.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Anti-patterns",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/pipeline.md",
+       "lines": "123",
+       "quote": "Spawning all stages at once."
+      },
+      {
+       "label": "Anti-patterns",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/pipeline.md",
+       "lines": "124",
+       "quote": "On re-wake, logic restarts from stage 1; already-completed stages re-run."
+      },
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/pipeline.md",
+       "lines": "103",
+       "quote": "rejects out-of-order moves."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "A pipeline fits a fixed number of stages known up front, each feeding the next.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "When this pattern applies",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/pipeline.md",
+       "lines": "13",
+       "quote": "Number of stages is known up front."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Dispatcher: classify and route",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Incoming requests vary in kind, and each kind needs a different specialist entity type.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "When this pattern applies",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/dispatcher.md",
+       "lines": "13",
+       "quote": "Incoming requests vary in kind (research question vs coding question vs data analysis vs ...)."
+      },
+      {
+       "label": "Intro",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/dispatcher.md",
+       "lines": "14",
+       "quote": "A different specialist entity type handles each kind."
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The dispatcher's first job is the decision. Its model reads each message and picks a type — not an answer, just who should answer.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Intro",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/dispatcher.md",
+       "lines": "3",
+       "quote": "chosen dynamically by the LLM per request"
+      },
+      {
+       "label": "When this pattern applies",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/dispatcher.md",
+       "lines": "15",
+       "quote": "the LLM decides which type to spawn based on the request"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "A specialist of the chosen type is spawned per dispatch, with an id from a dispatch counter kept in state, so rapid dispatches do not collide.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/dispatcher.md",
+       "lines": "100",
+       "quote": "Dispatch counter in state."
+      },
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/dispatcher.md",
+       "lines": "100",
+       "quote": "`Date.now()` alone is not unique under rapid dispatch"
+      },
+      {
+       "label": "Handler skeleton (dispatch tool)",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/dispatcher.md",
+       "lines": "76",
+       "quote": "const childId = `dispatch-${counter}-${Date.now()}`"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Then the tool returns immediately: started, it says — I will continue when this finishes. The dispatcher goes dark, holding a waiting status and its child rows.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Handler skeleton (dispatch tool)",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/dispatcher.md",
+       "lines": "87",
+       "quote": "I will continue when it finishes."
+      },
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/dispatcher.md",
+       "lines": "103",
+       "quote": "The tool starts child work and returns"
+      },
+      {
+       "label": "Checklist D4",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/dispatcher.md",
+       "lines": "113",
+       "quote": "`children` row captures the specialist `type`, URL, status, and response."
+      },
+      {
+       "label": "Handler skeleton (dispatch tool)",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/dispatcher.md",
+       "lines": "84",
+       "quote": "transition(ctx.db, DISPATCHER_TRANSITIONS, \"waiting\")"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "A dispatched specialist keeps running after the dispatcher returns, and the dispatcher handles its answer in a later wake.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/dispatcher.md",
+       "lines": "103",
+       "quote": "continuation happens in the handler's later wake"
+      },
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/dispatcher.md",
+       "lines": "103",
+       "quote": "Durable continuation only."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "A specialist's completion wakes the dispatcher, which records the child's status and forwards the specialist's answer on.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Handler skeleton",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/dispatcher.md",
+       "lines": "57",
+       "quote": "draft.status = finished.run_status"
+      },
+      {
+       "label": "No local state",
+       "url": "https://electric.ax/docs/agents/entities/patterns/dispatcher",
+       "quote": "forwards specialist output to the user"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "A type that is not registered is either checked against a known list first, or its spawn error is caught.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/dispatcher.md",
+       "lines": "104",
+       "quote": "Validate against a known type list or catch spawn errors."
+      },
+      {
+       "label": "Checklist D5",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/dispatcher.md",
+       "lines": "114",
+       "quote": "Unregistered types cause opaque errors."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Use a dispatcher when requests differ in kind and each needs a different specialist entity type.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Trigger phrase table",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/pattern-triggers.md",
+       "lines": "14",
+       "quote": "different types of requests"
+      },
+      {
+       "label": "Intro",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/dispatcher.md",
+       "lines": "14",
+       "quote": "A different specialist entity type handles each kind."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The map, and the crash test",
+   "claims": [
+    {
+     "id": "c5-1",
+     "claim": "Question one: do the children run all at once, or one after another? The fan and the shatter run all at once. The rail runs one stage after another. The switch starts each request as it comes.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Disambiguation flow, question 2",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/pattern-triggers.md",
+       "lines": "26",
+       "quote": "One after another → pipeline."
+      },
+      {
+       "label": "Disambiguation flow, question 3",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/pattern-triggers.md",
+       "lines": "27",
+       "quote": "or `dispatcher` (per-request)"
+      },
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/dispatcher.md",
+       "lines": "103",
+       "quote": "The tool starts child work and returns"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "A fixed set of roles or stages is set in the code, and chunks or requests are set by the input.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Disambiguation flow, question 3",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/pattern-triggers.md",
+       "lines": "27",
+       "quote": "Fixed set (e.g. {economic, political, social})"
+      },
+      {
+       "label": "When this pattern applies",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/pipeline.md",
+       "lines": "13",
+       "quote": "Number of stages is known up front."
+      },
+      {
+       "label": "Intro",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/map-reduce.md",
+       "lines": "13",
+       "quote": "Worker count depends on input size, not fixed."
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "The four trigger phrases each point to one pattern: multiple perspectives, process in parallel, step by step, and classify and route.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Trigger phrase table",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/pattern-triggers.md",
+       "lines": "11",
+       "quote": "multiple perspectives"
+      },
+      {
+       "label": "Trigger phrase table",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/pattern-triggers.md",
+       "lines": "13",
+       "quote": "process in parallel"
+      },
+      {
+       "label": "Trigger phrase table",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/pattern-triggers.md",
+       "lines": "12",
+       "quote": "step by step"
+      },
+      {
+       "label": "Trigger phrase table",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/pattern-triggers.md",
+       "lines": "14",
+       "quote": "classify and route"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Every step, state change and result is appended to the entity's stream as it happens, and a wake is persisted before it is delivered.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "System overview",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "website/docs/agents/index.md",
+       "lines": "33",
+       "quote": "is appended to the entity's stream as it happens"
+      },
+      {
+       "label": "The mental model",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "website/docs/agents/usage/waking-entities.md",
+       "lines": "22",
+       "quote": "This is the durability guarantee"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "On a wake the runtime loads the entity’s state and calls the same handler fresh. The guards stop twins: the manager checks its children before it spawns, and the counter prevents duplicate ids.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "The mental model, step 3",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "website/docs/agents/usage/waking-entities.md",
+       "lines": "23",
+       "quote": "The runtime picks up the wake, loads the entity's state, and calls your handler"
+      },
+      {
+       "label": "The mental model",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "website/docs/agents/usage/waking-entities.md",
+       "lines": "26",
+       "quote": "the same handler function is called fresh on every wake"
+      },
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/manager-worker.md",
+       "lines": "111",
+       "quote": "Always read `ctx.db.collections.children?.get(id)` before `ctx.spawn`"
+      },
+      {
+       "label": "Required state",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/map-reduce.md",
+       "lines": "44",
+       "quote": "The spawn counter prevents duplicate child IDs across re-wakes"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "A wake can run the handler again, so each step has to be safe to repeat. The manager-worker and pipeline patterns check the children table before each spawn.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Coalescing and idempotency",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "website/docs/agents/usage/waking-entities.md",
+       "lines": "152",
+       "quote": "Handlers must be safe to re-run with the same input"
+      },
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/manager-worker.md",
+       "lines": "111",
+       "quote": "Always read `ctx.db.collections.children?.get(id)` before `ctx.spawn`"
+      },
+      {
+       "label": "Invariants",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "packages/agents-runtime/skills/designing-entities/references/patterns/pipeline.md",
+       "lines": "107",
+       "quote": "Spawn-once guard on each stage."
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "That's the series: streams, state that syncs to whoever observes it, and four shapes of coordination picked with two questions. Wakes can repeat, so guards matter.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "System overview",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "website/docs/agents/index.md",
+       "lines": "33",
+       "quote": "observed in real time by any number of users and entities"
+      },
+      {
+       "label": "Coalescing and idempotency",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "website/docs/agents/usage/waking-entities.md",
+       "lines": "152",
+       "quote": "at-least-once delivery"
+      },
+      {
+       "label": "Coalescing and idempotency",
+       "repo": "electric-sql/electric@3f9809fb0bd894cb74470d434749673492ad7acf",
+       "path": "website/docs/agents/usage/waking-entities.md",
+       "lines": "152",
+       "quote": "Handlers must be safe to re-run with the same input"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

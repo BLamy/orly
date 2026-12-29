@@ -5,6 +5,44 @@
   "subtitle": "Getting useful work from a model you never trust — untrusted-monitor protocols, as a game",
   "animal": "animal.webp",
   "accent": "#e07b1a",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,14 +52,14 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        22.233,
-        39.962,
-        53.208,
-        69.543,
-        90.627,
-        112.686
+        24.819,
+        45.793,
+        56.832,
+        75.645,
+        99.149,
+        123.4
       ],
-      "duration": 130.31
+      "duration": 143.551
     },
     {
       "number": 2,
@@ -31,13 +69,13 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        16.173,
-        31.834,
-        46.858,
-        62.624,
-        80.62
+        17.743,
+        35.345,
+        52.12,
+        66.82,
+        82.759
       ],
-      "duration": 96.502
+      "duration": 101.363
     },
     {
       "number": 3,
@@ -47,13 +85,13 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        16.985,
-        34.83,
-        53.325,
-        72.644,
-        90.314
+        18.858,
+        34.078,
+        54.667,
+        76.149,
+        96.403
       ],
-      "duration": 105.094
+      "duration": 113.413
     },
     {
       "number": 4,
@@ -63,13 +101,13 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        19.783,
-        34.18,
-        51.049,
-        68.198,
-        90.245
+        22.035,
+        31.092,
+        50.994,
+        62.675,
+        76.833
       ],
-      "duration": 106.906
+      "duration": 87.223
     },
     {
       "number": 5,
@@ -79,14 +117,14 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        18.402,
-        37.071,
-        56.622,
-        78.449,
-        106.812,
-        122.95
+        15.064,
+        35.441,
+        57.244,
+        71.424,
+        103.068,
+        117.926
       ],
-      "duration": 141.735
+      "duration": 134.754
     }
   ]
 }

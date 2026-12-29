@@ -1,0 +1,982 @@
+{
+ "version": 1,
+ "slug": "electric-forest-loop",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A Claim Is Not Evidence",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A coding agent finishes a task, runs its tests, and reports back: it works. Two words, and both of them are doing a lot of lifting.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "The one rule",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "13",
+       "quote": "A builder being satisfied is a **claim**"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Code the evidence never ran is unproven until a run reaches it, so reading the diff cannot settle whether it works.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "The one rule, critic sufficiency",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "55-56",
+       "quote": "Unexecuted diff is either unproven (demand a run that exercises it) or dead (demand deletion)"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The repository's one rule: a builder being satisfied is a claim, and a deterministic recording of the run that satisfied them is evidence.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "The one rule",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "13-14",
+       "quote": "A deterministic recording of the run that satisfied them is **evidence**"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Evidence here means the whole session, captured: a replay of the browser run, with every click and request, or the event log the system writes about itself, with every action and state change.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Evidence: two layers, stream row",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "275",
+       "quote": "every dispatched action (append-only, offset-addressed, canonical JSON events)"
+      },
+      {
+       "label": "Evidence: two layers, browser row",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "276",
+       "quote": "Replay QA journey actions, epic-closing exploration, rrweb timeline, console/network findings"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Each claim is tied to a point in the session where it worked, and the doctrine requires a citation that anyone can jump to.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "The one rule",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "24-25",
+       "quote": "here is the session where it worked, in full"
+      },
+      {
+       "label": "Citation currency",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "289-290",
+       "quote": "A finding without a citation anyone can jump to is not a finding"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Two agents work each try. The builder implements and records. The critic is a fresh session, and its job is to break the claim. If the tries keep failing, a judge steps in.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Roles: progress critic",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "61-62",
+       "quote": "another fresh, read-only session, distinct from every builder and critic whose reports it reviews"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Only the critic can set a task to verified; the builder and other agents cannot.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Task lifecycle",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "151",
+       "quote": "only the critic sets this"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Builder's Workshop",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A task is a folder whose spec is its readme.md, and the folder is the task's whole workshop, not only its spec.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Builder protocol, step 5",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "217-218",
+       "quote": "a task folder is the task's whole workshop, not just its spec"
+      },
+      {
+       "label": "verify-task.js: orient",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/verify-task.js",
+       "lines": "102",
+       "quote": "whose spec is its readme.md; its committed evidence lives in evidence/ inside it"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Self-validation in the task's work/ folder is not evidence, and work/ is gitignored so it never enters history.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Builder protocol, step 5",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "216-217",
+       "quote": "nothing here is evidence"
+      },
+      {
+       "label": ".gitignore: per-task scratch space",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".gitignore",
+       "lines": "11",
+       "quote": "only readme.md and evidence/ are history"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Durable artifacts go in the task's evidence/ folder and are committed; only readme.md and evidence/ are history.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "The three roles: builder",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "39",
+       "quote": "durable artifacts in evidence/ (committed)"
+      },
+      {
+       "label": ".gitignore: per-task scratch space",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".gitignore",
+       "lines": "11",
+       "quote": "only readme.md and evidence/ are history"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Gates run in ascending cost: format and lint, then typecheck, tests, and build; any failure returns to the top.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Builder protocol, step 4",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "180",
+       "quote": "Gates in ascending cost, any failure returns to the top"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "A failure at any stage sends the builder back to the top, and a fix applied mid-pipeline never re-earned the earlier gates.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "The gauntlet",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "501",
+       "quote": "A failure at ANY stage returns the builder to the top"
+      },
+      {
+       "label": "The gauntlet",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "502-503",
+       "quote": "a fix applied mid-pipeline never re-earned the earlier gates"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Any failure returns the builder to the top, any fix restarts the chain, and one fresh auditor runs the whole chain on the final candidate.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Builder protocol, step 6",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "219",
+       "quote": "One fresh auditor runs format/lint, typecheck,"
+      },
+      {
+       "label": "Builder protocol, step 6: a fix",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "222",
+       "quote": "Any fix creates a new candidate and restarts the ordered chain"
+      },
+      {
+       "label": "Builder protocol, step 4",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "180",
+       "quote": "Gates in ascending cost, any failure returns to the top"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Then comes the run that counts. The builder runs its journeys once more, under recording, and makes sure every behavior the diff changes actually executes during it.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Builder protocol, step 6",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "221",
+       "quote": "do not rerun an unchanged passing root gate during the evidence run"
+      },
+      {
+       "label": "Builder protocol, step 6",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "219-220",
+       "quote": "One fresh auditor runs format/lint, typecheck, tests, and build sequentially in ascending cost"
+      },
+      {
+       "label": "Builder protocol, step 7",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "225-226",
+       "quote": "Make the run count: every behavior the diff changes must execute"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The durable artifacts of a run (event-log dumps, digest files, Playwright traces) go into the task folder's evidence/ and are committed.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Builder protocol, step 7",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "228",
+       "quote": "digest files, Playwright traces) go in the task folder"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The builder writes the claim as a Verification log entry: commit hash, exact commands, evidence, and one paragraph on what the run demonstrates.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Builder protocol, step 8",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "229-230",
+       "quote": "commit hash, exact commands run, evidence"
+      },
+      {
+       "label": "Builder protocol, step 8",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "231-232",
+       "quote": "one paragraph stating what the run demonstrates"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "work/ is ignored by version control, so only the spec, the evidence and the claim are history.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": ".gitignore: per-task scratch space",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".gitignore",
+       "lines": "11",
+       "quote": "only readme.md and evidence/ are history"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Critic Attacks",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The critic is a fresh session that never implemented the work, and it reads the claim, the diff and the evidence in order to refute them.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Roles: critic",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "50",
+       "quote": "a fresh session, never the one that implemented"
+      },
+      {
+       "label": "Critic charter",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "314",
+       "quote": "Your goal is to refute"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "A fresh skeptic cross-examines every finding, and the lead critic never gets to convict on its own.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "verify-task.js: verdict",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/verify-task.js",
+       "lines": "159",
+       "quote": "The lead critic never gets to convict on its own"
+      },
+      {
+       "label": "Critic charter, no-fire list",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "388-389",
+       "quote": "Re-check every finding once before raising it"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "For each acceptance criterion the falsifier states a prediction about program state before inspecting it.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "verify-task.js: lead critic, step 2",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/verify-task.js",
+       "lines": "127",
+       "quote": "For EVERY criterion below, state a falsifiable prediction before inspection"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The critic interrogates the actual recorded session the builder cited rather than rerunning it, and can evaluate expressions and read console and network at a moment.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Critic charter",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "320-321",
+       "quote": "interrogate the builder's run so the verdict rests on what actually happened, not on a different rerun"
+      },
+      {
+       "label": "Replay MCP tools: Evaluate",
+       "url": "https://docs.replay.io/basics/replay-mcp/tools",
+       "quote": "Evaluate a synchronous JavaScript expression at an execution point"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The sufficiency check holds the diff against the evidence hunk by hunk and asks whether each changed piece of code ever ran.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Critic charter, sufficiency",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "55",
+       "quote": "find changed code the evidence never exercised"
+      },
+      {
+       "label": "Critic charter, coverage",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "350-351",
+       "quote": "For each changed hunk: did the journey exercise its behavior"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Executed hunks are fine; unexercised code is either unproven, needing a run that reaches it, or dead and deleted.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Roles: critic, sufficiency",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "55-56",
+       "quote": "Unexecuted diff is either unproven (demand a run that exercises it) or dead (demand deletion)"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The critic hunts for fixtures the run depended on, such as golden values computed by the code under test, and breaks the implementation in a scratch worktree to see that the builder's tests go red.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Critic charter, mock and environment hunt",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "358",
+       "quote": "computed by the code under test at test time (self-licking test"
+      },
+      {
+       "label": "Critic charter, sabotage",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "370",
+       "quote": "break the implementation in a scratch worktree and"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The sabotage step expects the focused tests to go red, and a measuring apparatus that survives its mutation is blocking.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "verify-task.js: lead critic, step 5",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/verify-task.js",
+       "lines": "127",
+       "quote": "A measuring apparatus that survives its relevant mutation is blocking"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The critic reruns the task's attacks with its own inputs and fuzzes parsing and merge code with malformed, out-of-order, concurrent and truncated input.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Critic charter",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "367",
+       "quote": "with your own seeds and inputs, never the builder's"
+      },
+      {
+       "label": "Critic charter, fuzz",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "369",
+       "quote": "malformed events, out-of-order appends, concurrent writers, truncated streams"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Each finding is cross-examined, the verdict is verified, refuted or needs-evidence, and every finding cites a point; the two example sentences are the critic charter's own.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Critic charter, verdict",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "391",
+       "quote": "VERDICT: verified | refuted | needs-evidence"
+      },
+      {
+       "label": "Critic charter: every finding cites a point",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "346",
+       "quote": "\"The sync is flaky\" is an opinion; \"client B's state digest diverges"
+      },
+      {
+       "label": "Critic charter: every finding cites a point",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "347",
+       "quote": "at offset 0000000000000000_0000000000004821"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "The diff is not proven until every changed line is executed, waived or gone, so the critic demands the recording account for each changed line.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Critic charter, coverage",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "354-355",
+       "quote": "The diff isn't proven until every changed line is executed, waived, or gone"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Budget and the Loud Stop",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The loop takes the top task, builds it, submits the diff, claim and evidence, faces the critic, and a refuted task is reworked with the critic's report as context.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Roles: builder",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "47-48",
+       "quote": "submits three things: the diff, a claim, and recorded evidence of the final happy run"
+      },
+      {
+       "label": "work-queue.js: implement",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "690",
+       "quote": "rework: true, report"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Reworks come in rounds of three: the progress critic is called after failed runs 3, 6 and 9, and each refuted run uses one attempt.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": ".eforest/loop.md: runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "99",
+       "quote": "Audits are mandatory after failed runs 3, 6, and 9"
+      },
+      {
+       "label": "work-queue.js: auditCheckpoint",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "573",
+       "quote": "run % 3 !== 0 ||"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The progress critic gets the complete reports of the latest three runs in run order, so oldest first, and rules on whether the loop is converging or death-spiraling.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "work-queue.js: runs in order",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "313",
+       "quote": "validRun(run, firstRun + index)"
+      },
+      {
+       "label": ".eforest/loop.md: progress critic",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "65-66",
+       "quote": "decides whether the loop is genuinely converging or death-spiraling"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Is the rework converging? Findings closed or narrowed by a general invariant, new failures that go deeper, and no regression: that is progress. Renamed findings and repeated counterexamples: that is a death spiral.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Progress critic",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "66",
+       "quote": "deeper or more compositional new counterexamples"
+      },
+      {
+       "label": "Progress critic",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "67-68",
+       "quote": "Renamed findings, narrow exceptions, repeated counterexamples"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Only a progressing ruling earns the next window of attempts, and the check fires again after attempt six and after attempt nine.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Progress critic",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "69",
+       "quote": "A `progressing` verdict earns only the next window"
+      },
+      {
+       "label": ".eforest/loop.md: runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "99",
+       "quote": "Audits are mandatory after failed runs 3, 6, and 9"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Any other ruling is a halt, on the spot. And ten attempts is the ceiling for one task shape. A tenth failure splits the task.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": ".eforest/loop.md: runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "102",
+       "quote": "Ten is the absolute ceiling for one task shape, not a default allocation"
+      },
+      {
+       "label": "Progress critic",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "70-71",
+       "quote": "A failed run 10 triggers one atomic decomposition probation"
+      },
+      {
+       "label": "Progress critic",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "68-69",
+       "quote": "Uncertain means stop"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "If the decomposition probation fails, or the progress critic is uncertain, the loop stops.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Project states",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "164",
+       "quote": "run 10 and its one global three-run decomposition probation fail to verify any complete"
+      },
+      {
+       "label": "Progress critic",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "docs/doctrine/evidence.md",
+       "lines": "47",
+       "quote": "Uncertain means stop."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Every final stop lands in the same place: the loop flips the project status to invalid loop, writes down exactly why, commits, and the ring freezes. A tenth failure splits the task first.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "work-queue.js: handleCeiling",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "514",
+       "quote": "await workflow('decompose-task'"
+      },
+      {
+       "label": "work-queue.js: flipInvalid",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "444",
+       "quote": "record this exact statusReason"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "invalid_loop is a loud stop: the loop never resumes itself, and routing around the stop would itself refute the loop.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": ".eforest/loop.md: project states",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "248",
+       "quote": "Routing around it is itself a refutation of the loop"
+      },
+      {
+       "label": ".eforest/loop.md: operating hours",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "29",
+       "quote": "It never self-resumes"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "The loop must stop rather than weaken its evidence to make progress; it never weakens evidence to manufacture progress.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": ".eforest/loop.md: operating hours",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "29-30",
+       "quote": "never weakens evidence to manufacture progress"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Why the Critic Beats a Reviewer",
+   "claims": [
+    {
+     "id": "c5-2",
+     "claim": "The critic's mock and environment hunt looks for goldens computed by the code under test and for a stream server left warm from development.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Critic charter, mock & env hunt",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "357-358",
+       "quote": "golden values computed by the code under test at test time"
+      },
+      {
+       "label": "Critic charter, mock & env hunt",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "360-361",
+       "quote": "a stream server left warm from development"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "If Replay is unavailable, browser evidence falls back loudly to Playwright and console checks, the claim says Replay: N/A, and no local recording is swapped in.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Evidence: fallback",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "305-306",
+       "quote": "browser evidence falls back loudly to Playwright plus console/network interrogation"
+      },
+      {
+       "label": "Evidence: fallback",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "307",
+       "quote": "Never silently substitute a local"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "The critic interrogates the cited run with Replay tools for uncaught exceptions, network, console and any moment, alongside the event log and digests.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Replay MCP tools: UncaughtException",
+       "url": "https://docs.replay.io/basics/replay-mcp/tools",
+       "quote": "Uncaught runtime exceptions"
+      },
+      {
+       "label": "Replay MCP tools: NetworkRequest",
+       "url": "https://docs.replay.io/basics/replay-mcp/tools",
+       "quote": "For data bugs, an agent checks NetworkRequest for API calls that failed"
+      },
+      {
+       "label": "Replay MCP tools: Evaluate",
+       "url": "https://docs.replay.io/basics/replay-mcp/tools",
+       "quote": "but at any moment in the recording"
+      },
+      {
+       "label": "The one rule",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "23",
+       "quote": "the deterministic event log a durable stream produces about itself"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Then one lead critic runs the attacks in turn: falsify, audit every changed hunk, hunt mocks, sabotage a scratch copy, run the task's own attacks, and fuzz.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "verify-task.js: lead critic",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/verify-task.js",
+       "lines": "123",
+       "quote": "One lead critic owns the whole finite threat model"
+      },
+      {
+       "label": "verify-task.js: lead critic, step 7",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/verify-task.js",
+       "lines": "127",
+       "quote": "ONLY if steps 1-6 produce no blocking finding, run exactly ONE registered task-specific cold clone"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "And because a refutation is also a claim, every finding is cross-examined by yet another skeptic before the verdict. Nothing in this loop — not even the criticism — gets taken on faith.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "verify-task.js: verdict",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/verify-task.js",
+       "lines": "159",
+       "quote": "You are the fresh SKEPTIC/JUDGE"
+      },
+      {
+       "label": "Workflows: verify-task",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "425-426",
+       "quote": "A single fresh skeptic/judge batch-cross-examines every finding"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "That is the whole argument. A passive reviewer grades the story. An adversarial critic interrogates the recorded run and breaks a copy on purpose — and only one of those catches the defect the diff never mentions.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Critic charter",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "320",
+       "quote": "Do not re-drive the app to check a browser claim"
+      },
+      {
+       "label": "Critic charter",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "320-321",
+       "quote": "interrogate the builder's run so the verdict rests on what actually happened, not on a different rerun"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "So here is the loop: a claim tethered to evidence, a workshop that records it, six attacks, a budget for the rework, and only the critic can say verified.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": ".eforest/loop.md: the critic",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "57",
+       "quote": "The lead shares one disposable worktree across focused attacks"
+      },
+      {
+       "label": "Task lifecycle",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "151",
+       "quote": "only the critic sets this"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "Believe a bug report for free. Make it works pay its way — with a session your team can open, watch, and interrogate. That is the electric forest loop, and it is why an adversary catches what a reader cannot.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Replay MCP overview: connecting",
+       "url": "https://docs.replay.io/basics/replay-mcp/overview",
+       "quote": "The Authorization header is only required for recordings that belong to a team; public recordings work without it"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
